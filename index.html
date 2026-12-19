@@ -740,6 +740,61 @@ html[data-theme="midnight"]{color-scheme:dark;--bg:#130a26;--surface:#201240;--s
 .orders-note{border-radius:14px;background:var(--surface-alt);padding:12px 14px;
   font-size:14px;font-weight:700;color:var(--dim);line-height:1.55}
 
+/* ===== Admin order management: approve/deny, filter, search, progress ===== */
+.tab-badge{display:inline-flex;align-items:center;margin-left:8px;border-radius:999px;
+  background:#dc2626;color:#fff;padding:2px 10px;font-size:12px;font-weight:900;vertical-align:2px}
+.pending-banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-radius:18px;
+  border:2px solid var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--surface));
+  padding:14px 18px;font-weight:800;line-height:1.5}
+.pending-banner .grow{flex:1;min-width:min(260px,100%)}
+.pending-banner button{border-radius:14px;background:var(--amber);color:#2a1454;
+  padding:11px 18px;font-weight:900}
+.ord-tools{display:grid;gap:12px}
+.ord-search{width:100%;border-radius:14px;border:1px solid var(--border);background:var(--surface);
+  padding:13px 18px;font-weight:700;outline:none;color:var(--text)}
+.ord-search:focus{border-color:var(--accent)}
+.ord-filters{display:flex;flex-wrap:wrap;gap:8px}
+.ord-chip{border-radius:14px;border:1px solid var(--border);background:var(--surface);
+  padding:9px 14px;font-weight:900;color:var(--dim);font-size:14px}
+.ord-chip .cnt{margin-left:6px;border-radius:999px;background:var(--surface-alt);
+  padding:1px 8px;font-size:12px;color:var(--text)}
+.ord-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--accent);color:#fff}
+.ord-chip[aria-pressed="true"] .cnt{background:rgba(255,255,255,.22);color:#fff}
+.seller-card.pending{border:2px solid var(--amber);
+  box-shadow:0 10px 24px -12px color-mix(in srgb,var(--amber) 70%,transparent)}
+.pending-tag{border-radius:999px;background:#dc2626;color:#fff;padding:4px 12px;
+  font-size:12px;font-weight:900}
+.ord-progress{display:flex;margin-top:18px}
+.op-step{flex:1;min-width:0;text-align:center;position:relative;padding-top:2px}
+.op-step::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;
+  background:var(--border);border-radius:999px}
+.op-step:first-child::before{display:none}
+.op-step.done::before,.op-step.cur::before{background:var(--green)}
+.op-dot{position:relative;z-index:1;margin:0 auto;display:flex;height:26px;width:26px;
+  align-items:center;justify-content:center;border-radius:999px;background:var(--surface-alt);
+  color:var(--dim);font-size:12px;font-weight:900;border:2px solid var(--border)}
+.op-step.done .op-dot{background:var(--green);border-color:var(--green);color:#fff}
+.op-step.cur .op-dot{background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.op-lab{display:block;margin-top:6px;font-size:11.5px;font-weight:900;color:var(--dim);line-height:1.25}
+.op-step.done .op-lab,.op-step.cur .op-lab{color:var(--text)}
+.ord-main-actions{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.btn-approve,.btn-next,.btn-deny,.btn-reopen{flex:1;min-width:min(220px,100%);
+  display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+  padding:14px 18px;font-weight:900;font-size:15.5px;line-height:1.2;text-align:center}
+.btn-approve{background:#0b7a55;color:#fff}
+.btn-next{background:linear-gradient(to right,var(--grad-a),var(--grad-b));color:#fff}
+.btn-deny{background:#fef2f2;color:#b91c1c;border:2px solid #fecaca}
+.btn-reopen{background:var(--surface-alt);color:var(--text);border:2px solid var(--border)}
+.ord-done-note{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--green)}
+.ord-result-count{font-weight:800;color:var(--dim)}
+/* order success: WhatsApp par order bhejo */
+.btn-wa-big{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:14px;background:#1faa55;color:#fff;padding:17px 24px;font-weight:900;
+  font-size:18px;line-height:1.2;text-align:center;text-decoration:none;
+  box-shadow:0 14px 28px -12px rgba(31,170,85,.65)}
+.wa-note{flex:1 1 100%;font-weight:700;color:var(--dim);line-height:1.55}
+
 /* mobile header: menu button ke saath bhi shop ka naam pura dikhe */
 @media (max-width:480px){
   .header-in{gap:6px}
@@ -1014,6 +1069,33 @@ function waNumber(){
   var d = String(settings.whatsapp||"").replace(/\D/g,"");
   if(!d) return "";
   return d.length === 10 ? "91" + d : d;
+}
+/* Order ka WhatsApp message — customer ek tap mein shop ko bhejta hai */
+function orderWhatsAppText(o){
+  var lines = ["Namaste! Maine aapki website se order kiya hai 🧸", "",
+    "🧾 Order ID: " + o.id, "📦 Product:"];
+  (o.items || []).forEach(function(i){
+    lines.push("• " + i.name + " × " + i.qty + " — "
+      + (i.price == null ? "Price call par confirm hoga" : inr(i.price * i.qty)));
+  });
+  lines.push(o.total > 0
+    ? "💰 Total: " + inr(o.total) + " (Free Delivery)"
+      + (o.porItems ? " + baaki item ka price call par" : "")
+    : "💰 Total: Price call par confirm hoga (Free Delivery)");
+  if(o.coupon) lines.push("🎟️ Coupon: " + o.coupon + " (−" + inr(o.discount || 0) + ")");
+  lines.push("💵 Payment: " + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery"), "",
+    "👤 Naam: " + (o.name || ""),
+    "📱 Mobile: " + (o.mobile || ""),
+    "📍 Address: " + [o.address, o.city, o.state].filter(Boolean).join(", ")
+      + (o.pin ? " — " + o.pin : ""));
+  if(o.note) lines.push("📝 Note: " + o.note);
+  lines.push("", "Kripya mera order confirm kar dein 🙏");
+  return lines.join("\n");
+}
+function orderWaLink(o){
+  var wa = waNumber();
+  if(!wa || !o) return "";
+  return "https://wa.me/" + wa + "?text=" + encodeURIComponent(orderWhatsAppText(o));
 }
 function callNumber(){
   var d = String(settings.callNumber || settings.whatsapp || "").replace(/\D/g,"");
@@ -1461,13 +1543,19 @@ function orderStatusHtml(o){
   if(o.status === "Cancelled"){
     return head + '<p class="err-box">Ye order cancel ho gaya hai. Koi sawaal ho to humse baat karo.</p>';
   }
+  var reachedAt = {};
+  (o.history || []).forEach(function(h){ if(h && h.status && h.at) reachedAt[h.status] = h.at; });
+  if(!reachedAt.New && o.date) reachedAt.New = o.date;
   return head + '<ol class="timeline">' + steps.map(function(st, i){
       var done = i < idx || o.status === "Delivered";
       var cur = i === idx && o.status !== "Delivered";
+      var at = (done || cur) && reachedAt[st]
+        ? ' • ' + new Date(reachedAt[st]).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" })
+        : '';
       return '<li class="'+(done ? "done" : "")+(cur ? " current" : "")+'"><span class="dot">'
         + (done ? icon("check",14) : (i+1)) + '</span><span><span>'+labels[st]+'</span>'
         + (cur ? '<span class="cur-tag">Abhi yahan hai</span>' : '')
-        + '<span class="tl-sub">'+subs[st]+'</span></span></li>';
+        + '<span class="tl-sub">'+subs[st]+esc(at)+'</span></span></li>';
     }).join("") + '</ol>';
 }
 function wireTrack(){
@@ -2013,15 +2101,18 @@ function renderCheckout(){
       document.getElementById("coError").innerHTML = '<p class="err-box" role="alert">'+esc(error)+'</p>';
       return;
     }
+    var nowIso = new Date().toISOString();
     var order = {
-      id: "ORD" + Date.now().toString(36).toUpperCase().slice(-6),
-      date: new Date().toISOString(), name: name, mobile: phone, address: address,
+      id: "ORD" + Date.now().toString(36).toUpperCase().slice(-4)
+        + Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 2),
+      date: nowIso, name: name, mobile: phone, address: address,
       city: city, state: state, pin: pin, note: note,
       items: lines.map(function(l){ return { id:l.p.id, name:l.p.name, qty:l.qty, price:(l.p.price==null||l.p.price==="")?null:Number(l.p.price) }; }),
       subtotal: t.subtotal, discount: t.discount,
       coupon: t.coupon ? t.coupon.code : "",
       paymentMethod: (document.querySelector('input[name="payment"]:checked') || {}).value || "cod",
-      total: t.total, porItems: t.por, status: "New"
+      total: t.total, porItems: t.por, status: "New",
+      history: [{ status: "New", at: nowIso }]
     };
     orders.unshift(order); lsSet(LS.orders, orders);
     /* Checkout ki jaankari profile mein save — agli baar auto-fill hogi. */
@@ -2031,6 +2122,10 @@ function renderCheckout(){
     cart = {}; lsSet(LS.cart, cart);
     appliedCoupon = ""; lsSet(LS.coupon, "");
     lastOrder = order; view = "success"; renderView(); window.scrollTo(0,0);
+    /* Owner ka WhatsApp number set hai to order ka message turant kholo —
+       browser rok de to success screen ka green button fallback hai. */
+    var waLink = orderWaLink(order);
+    if(waLink){ try{ window.open(waLink, "_blank"); }catch(e){} }
   });
 }
 function renderSuccess(){
@@ -2045,11 +2140,14 @@ function renderSuccess(){
     + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID</span><span class="v font-display">'+esc(o.id)+'</span></p>'
-    + '<div class="success-btns"><button class="btn-grad" id="shopMore">Aur Toys Dekho 🧸</button>'
+    + '<div class="success-btns">'
+    + (wa ? '<a class="btn-wa-big" target="_blank" rel="noreferrer" href="' + esc(orderWaLink(o)) + '">'
+        + icon("msg",24) + '💬 WhatsApp Par Order Bhejo</a>'
+        + '<p class="wa-note">WhatsApp khula hoga — wahan <b>Send</b> dabate hi aapke order ki poori detail '
+        + '(product, paisa, naam, address) shop ko mil jayegi aur order jaldi confirm hoga. '
+        + 'WhatsApp nahi khula to upar wala green button dabao.</p>' : '')
+    + '<button class="btn-grad" id="shopMore">Aur Toys Dekho 🧸</button>'
     + '<button class="btn-outline" id="trackMine" style="flex:none;padding:14px 26px">📦 Mera Order Dekho</button>'
-    + (wa ? '<a class="btn-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='
-        + encodeURIComponent("Namaste! Maine order kiya hai. Order ID: " + o.id) + '">'
-        + icon("msg",20) + 'WhatsApp Par Baat Karo</a>' : '')
     + '</div></main>';
   document.getElementById("shopMore").addEventListener("click", function(){ scrollToId("shop"); });
   document.getElementById("trackMine").addEventListener("click", openOrders);
@@ -2059,6 +2157,7 @@ function renderSuccess(){
 "use strict";
 /* ---------- hidden admin (#admin + PIN) — Seller Area design ---------- */
 var adminUnlocked = false, adminTab = "orders";
+var adminOrderFilter = "All", adminOrderSearch = "";
 function sha256Hex(str){
   if(window.crypto && crypto.subtle && window.TextEncoder){
     return crypto.subtle.digest("SHA-256", new TextEncoder().encode("toys-store::" + str)).then(function(buf){
@@ -2134,22 +2233,22 @@ function renderPinGate(){
           ? 'Ye hissa sirf shop owner ke liye hai. Pehli baar apna PIN set karo — phir har baar wahi PIN lagega.'
           : 'Ye hissa sirf shop owner ke liye hai. Apna PIN daalo.')
       + '</p>'
-      + '<form id="pinForm"><div class="field"><input class="input pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
+      + '<form id="adminPinForm"><div class="field"><input class="input pin-input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
       + (firstTime
-          ? '<div class="field" style="margin-top:12px"><input class="input pin-input" id="pinInput2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="PIN phir se likho"></div>'
+          ? '<div class="field" style="margin-top:12px"><input class="input pin-input" id="adminPinInput2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="PIN phir se likho"></div>'
           : '')
-      + '<p class="pin-err hidden" id="pinErr"></p>'
+      + '<p class="pin-err hidden" id="adminPinErr"></p>'
       + '<button class="confirm-btn" type="submit">' + (firstTime ? 'PIN Set Karo Aur Kholo' : 'Kholo') + '</button></form>'
-      + '<button class="back-btn" id="pinBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
+      + '<button class="back-btn" id="adminPinBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
       + '</div></div>';
-    document.getElementById("pinBack").addEventListener("click", closeAdminGate);
-    document.getElementById("pinForm").addEventListener("submit", function(e){
+    document.getElementById("adminPinBack").addEventListener("click", closeAdminGate);
+    document.getElementById("adminPinForm").addEventListener("submit", function(e){
       e.preventDefault();
-      var val = document.getElementById("pinInput").value.trim();
-      var err = document.getElementById("pinErr");
+      var val = document.getElementById("adminPinInput").value.trim();
+      var err = document.getElementById("adminPinErr");
       function fail(msg){ err.textContent = msg; err.classList.remove("hidden"); }
       if(firstTime){
-        var val2 = document.getElementById("pinInput2").value.trim();
+        var val2 = document.getElementById("adminPinInput2").value.trim();
         if(val.length < 4){ fail("PIN kam se kam 4 digit ka rakho."); return; }
         if(val !== val2){ fail("Dono PIN match nahi ho rahe."); return; }
         sha256Hex(val).then(function(h){
@@ -2161,10 +2260,10 @@ function renderPinGate(){
       }
       Promise.all([sha256Hex(val), expectedPinHash()]).then(function(r){
         if(r[1] && r[0] === r[1]){ adminUnlocked = true; renderAdmin(); }
-        else { fail("Galat PIN hai, phir try karo."); document.getElementById("pinInput").value = ""; }
+        else { fail("Galat PIN hai, phir try karo."); document.getElementById("adminPinInput").value = ""; }
       });
     });
-    setTimeout(function(){ var i = document.getElementById("pinInput"); if(i) i.focus(); }, 60);
+    setTimeout(function(){ var i = document.getElementById("adminPinInput"); if(i) i.focus(); }, 60);
   });
 }
 function saveProducts(){ lsSet(LS.products, products); }
@@ -2181,7 +2280,7 @@ function confirmAction(msg, btnLabel, cb){
 }
 function renderAdmin(){
   var newCount = orders.filter(function(o){ return o.status === "New"; }).length;
-  var tabs = [["orders","Orders" + (newCount>0 ? " ("+newCount+" naye)" : "")],
+  var tabs = [["orders","Orders" + (newCount>0 ? '<span class="tab-badge">⏳ '+newCount+' pending</span>' : "")],
               ["analytics","📊 Analytics"],
               ["products","Products & Prices"],["coupons","🎟️ Coupons"],["settings","Store Settings"],["data","Export / Import"]];
   document.getElementById("adminView").innerHTML =
@@ -2302,61 +2401,235 @@ function adminAnalytics(){
   });
 }
 
-/* --- admin: orders --- */
+/* --- admin: orders (approve/deny + status progression + filter/search) --- */
+var ORDER_FLOW = ["New","Confirmed","Shipped","Out for Delivery","Delivered"];
+var ORDER_FLOW_LABELS = { New:"Order Aaya", Confirmed:"Confirm", Shipped:"Bhej Diya",
+  "Out for Delivery":"Delivery Par", Delivered:"Mil Gaya" };
+var ORDER_NEXT = {
+  New: { to:"Confirmed", label:"✅ Approve Karo — Order Confirm", cls:"btn-approve",
+         toast:"✅ Order approve ho gaya — status Confirmed ho gaya hai." },
+  Confirmed: { to:"Shipped", label:"📦 Bhej Diya — Shipped Karo", cls:"btn-next",
+         toast:"📦 Order shipped mark ho gaya hai." },
+  Shipped: { to:"Out for Delivery", label:"🚚 Delivery Ke Liye Nikla", cls:"btn-next",
+         toast:"🚚 Out for Delivery mark ho gaya hai." },
+  "Out for Delivery": { to:"Delivered", label:"🎉 Delivered Mark Karo", cls:"btn-approve",
+         toast:"🎉 Order delivered mark ho gaya hai." }
+};
+function setOrderStatus(idx, status, msg){
+  var o = orders[idx];
+  if(!o) return;
+  o.status = status;
+  if(!o.history) o.history = o.date ? [{ status:"New", at:o.date }] : [];
+  o.history.push({ status:status, at:new Date().toISOString() });
+  lsSet(LS.orders, orders);
+  /* customer ka purana track result saaf karo taaki naya status hi dikhe */
+  var tr = document.getElementById("trackResult");
+  if(tr) tr.innerHTML = "";
+  renderAdmin();
+  toast(msg || ("Status update ho gaya: " + status));
+}
+function orderProgressHtml(o){
+  if(o.status === "Cancelled"){
+    return '<p class="err-box">❌ Ye order cancel / deny ho gaya hai.</p>';
+  }
+  var idx = ORDER_FLOW.indexOf(o.status);
+  return '<div class="ord-progress" aria-label="Order kahan tak pahuncha">' + ORDER_FLOW.map(function(st, i){
+      var done = i < idx || o.status === "Delivered";
+      var cur = i === idx && o.status !== "Delivered";
+      return '<div class="op-step'+(done ? " done" : "")+(cur ? " cur" : "")+'">'
+        + '<span class="op-dot">' + (done ? icon("check",13) : (i+1)) + '</span>'
+        + '<span class="op-lab">' + ORDER_FLOW_LABELS[st] + '</span></div>';
+    }).join("") + '</div>';
+}
 function adminOrders(){
   var body = document.getElementById("adminBody");
   if(!orders.length){
     body.innerHTML = '<section class="seller-sec" aria-label="Orders"><div class="empty" style="margin-top:0">'
       + icon("package",48) + '<p class="t font-display" style="font-size:24px;font-weight:800">Abhi koi order nahi aaya</p>'
-      + '<p class="s">Jab customer order karega, woh yahan dikhega — naam, mobile, address sab ke saath.</p></div></section>';
+      + '<p class="s">Isi browser se hua order yahan dikhega — naam, mobile, address sab ke saath. '
+      + 'Yahin se aap order <b>Approve</b> ya <b>Deny</b> kar sakoge, aur product kahan tak pahuncha woh bhi yahin se update hoga. '
+      + 'ℹ️ Abhi orders isi browser mein save hote hain — har customer ke phone se order seedha yahan aaye, iske liye <b>Firebase</b> connect karna hoga. '
+      + 'Tab tak customer order ka WhatsApp message bhej sakta hai (Store Settings mein apna WhatsApp number daal do).</p></div></section>';
     return;
   }
-  var statuses = ["New","Confirmed","Shipped","Out for Delivery","Delivered","Cancelled"];
-  body.innerHTML = '<section class="seller-sec" aria-label="Orders"><ul style="list-style:none;padding:0;display:grid;gap:16px">'
-    + orders.map(function(o, idx){
-        var d = new Date(o.date);
-        var when = d.toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" });
-        var addr = [o.address, o.city, o.state].filter(Boolean).join(", ") + " — " + o.pin;
-        return '<li class="seller-card"><div class="order-top">'
-          + '<span class="order-code font-display">'+esc(o.id)+'</span>'
-          + '<span class="status-pill '+statusClass(o.status)+'">'+esc(o.status)+'</span>'
-          + '<span class="order-when">'+esc(when)+'</span>'
-          + '<span class="order-total font-display">'
-          + (o.total>0 ? inr(o.total) : "Price confirm karna hai")
-          + (o.porItems && o.total>0 ? '<span class="plus">+ call par price</span>' : '')
-          + '</span></div>'
-          + '<ul class="order-items">' + o.items.map(function(i){
-              return '<li><span>'+esc(i.name)+' <span class="q">× '+i.qty+'</span></span>'
-                + '<span>'+(i.price==null ? "Price on Request" : inr(i.price*i.qty))+'</span></li>';
-            }).join("") + '</ul>'
-          + '<div class="order-addr"><p class="b">'+esc(o.name)+' • '+esc(o.mobile)+'</p>'
-          + '<p class="d">'+esc(addr)+'</p>'
-          + (o.note ? '<p class="d">Note: '+esc(o.note)+'</p>' : '')
-          + '<p class="sm">'+(o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery")+' • Free Delivery' + (o.coupon ? ' • Coupon '+esc(o.coupon)+' (−'+inr(o.discount||0)+')' : '') + '</p></div>'
-          + '<div class="order-actions">'
-          + '<a class="btn-ink" href="tel:+91'+esc(o.mobile)+'">'+icon("phone",18)+'Call Karo</a>'
-          + '<a class="btn-wa-sm" target="_blank" rel="noreferrer" href="https://wa.me/91'+esc(o.mobile)+'?text='
-          + encodeURIComponent("Namaste " + o.name + " ji! Aapke order " + o.id + " ke baare mein baat karni thi.") + '">'
-          + icon("msg",18)+'WhatsApp</a>'
-          + '<button class="btn-del" data-delorder="'+idx+'" style="padding:10px 18px">Delete</button>'
-          + '<label class="status-wrap">Status <select class="status-sel" data-status="'+idx+'" aria-label="Order '+esc(o.id)+' ka status">'
-          + statuses.map(function(s){ return '<option'+(o.status===s?" selected":"")+'>'+s+'</option>'; }).join("")
-          + '</select></label></div></li>';
-      }).join("") + '</ul></section>';
-  Array.prototype.forEach.call(body.querySelectorAll("[data-status]"), function(sel){
-    sel.addEventListener("change", function(){
-      orders[Number(sel.getAttribute("data-status"))].status = sel.value;
-      lsSet(LS.orders, orders); renderAdmin(); toast("Status update ho gaya: " + sel.value);
-    });
+  var statuses = ORDER_FLOW.concat(["Cancelled"]);
+  var counts = { All: orders.length };
+  statuses.forEach(function(s){
+    counts[s] = orders.filter(function(o){ return o.status === s; }).length;
   });
-  Array.prototype.forEach.call(body.querySelectorAll("[data-delorder]"), function(b){
-    b.addEventListener("click", function(){
-      var idx = Number(b.getAttribute("data-delorder"));
-      confirmAction("Ye order delete kar dein?", "Haan, Delete Karo", function(){
-        orders.splice(idx, 1); lsSet(LS.orders, orders); renderAdmin(); toast("Order delete ho gaya.");
+  var filters = [["All","Sab Orders"],["New","⏳ Approval Pending"],["Confirmed","Confirmed"],
+    ["Shipped","Shipped"],["Out for Delivery","Out for Delivery"],["Delivered","Delivered"],["Cancelled","Cancelled"]];
+  if(filters.map(function(f){ return f[0]; }).indexOf(adminOrderFilter) < 0) adminOrderFilter = "All";
+  body.innerHTML = '<section class="seller-sec" aria-label="Orders">'
+    + '<p class="hint">ℹ️ Abhi orders <b>isi browser</b> mein save hote hain — jo order isi phone/browser se hua hai wahi yahan dikhega, '
+    + 'aur yahan status badalne par isi browser ke <b>Mere Orders</b> mein turant update ho jayega. '
+    + 'Har customer ke phone se order seedha yahan aaye aur approval/status uske phone par live dikhe — iske liye <b>Firebase</b> connect karna hoga.</p>'
+    + (counts.New > 0
+        ? '<div class="pending-banner"><span class="grow">⏳ <b>' + counts.New + ' naye order</b> approval ke liye pending hain. '
+          + 'Customer ko call karke confirm karo, phir <b>Approve</b> dabao — ya order na lena ho to <b>Deny</b> kar do.</span>'
+          + '<button id="showPending">Pending Orders Dekho</button></div>'
+        : '')
+    + '<div class="ord-tools">'
+    + '<input class="ord-search" id="ordSearch" type="search" placeholder="🔍 Order ID, customer ka naam, mobile, toy ya sheher se dhoondho…" '
+    + 'aria-label="Orders mein search karo" value="' + esc(adminOrderSearch) + '">'
+    + '<div class="ord-filters" role="group" aria-label="Status se filter karo">'
+    + filters.map(function(f){
+        return '<button class="ord-chip" data-ordfilter="' + f[0] + '" aria-pressed="'
+          + (adminOrderFilter === f[0]) + '">' + f[1]
+          + '<span class="cnt">' + counts[f[0]] + '</span></button>';
+      }).join("")
+    + '</div></div>'
+    + '<div id="ordList"></div></section>';
+
+  function drawList(){
+    var list = document.getElementById("ordList");
+    var q = adminOrderSearch.trim().toLowerCase();
+    var shown = orders.map(function(o, idx){ return { o:o, idx:idx }; }).filter(function(x){
+      if(adminOrderFilter !== "All" && x.o.status !== adminOrderFilter) return false;
+      if(!q) return true;
+      var hay = [x.o.id, x.o.name, x.o.mobile, x.o.city, x.o.state, x.o.pin, x.o.status]
+        .concat((x.o.items || []).map(function(i){ return i.name; }))
+        .join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if(!shown.length){
+      list.innerHTML = '<div class="empty" style="margin-top:0">' + icon("search",44)
+        + '<p class="t font-display" style="font-size:22px;font-weight:800">Is filter / search mein koi order nahi mila</p>'
+        + '<p class="s">Search saaf karke ya dusra status chunke phir dekho.</p>'
+        + '<button class="btn-grad" id="ordClear" style="margin-top:16px">Search Aur Filter Saaf Karo</button></div>';
+      document.getElementById("ordClear").addEventListener("click", function(){
+        adminOrderFilter = "All"; adminOrderSearch = ""; renderAdmin();
+      });
+      return;
+    }
+    list.innerHTML = '<p class="ord-result-count">' + shown.length + ' order dikh rahe hain'
+      + (adminOrderFilter !== "All" ? ' • Status: ' + esc(adminOrderFilter) : '')
+      + (q ? ' • Search: “' + esc(adminOrderSearch.trim()) + '”' : '') + '</p>'
+      + '<ul style="list-style:none;padding:0;display:grid;gap:16px;margin-top:12px">'
+      + shown.map(function(x){
+          var o = x.o, idx = x.idx;
+          var when = new Date(o.date).toLocaleString("en-IN",
+            { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" });
+          var addr = [o.address, o.city, o.state].filter(Boolean).join(", ") + (o.pin ? " — " + o.pin : "");
+          var next = ORDER_NEXT[o.status];
+          var mainBtns = "";
+          if(next){
+            mainBtns += '<button class="' + next.cls + '" data-advance="' + idx + '">' + next.label + '</button>';
+          }
+          if(o.status === "New"){
+            mainBtns += '<button class="btn-deny" data-deny="' + idx + '">❌ Deny Karo — Order Mat Lo</button>';
+          } else if(o.status !== "Delivered" && o.status !== "Cancelled"){
+            mainBtns += '<button class="btn-deny" data-deny="' + idx + '">Order Cancel Karo</button>';
+          } else if(o.status === "Cancelled"){
+            mainBtns += '<button class="btn-reopen" data-reopen="' + idx + '">↩️ Order Wapas Chalu Karo</button>';
+          } else if(o.status === "Delivered"){
+            mainBtns += '<span class="ord-done-note">' + icon("check",20) + 'Ye order customer ko mil chuka hai 🎉</span>';
+          }
+          return '<li class="seller-card' + (o.status === "New" ? " pending" : "") + '"><div class="order-top">'
+            + '<span class="order-code font-display">' + esc(o.id) + '</span>'
+            + '<span class="status-pill ' + statusClass(o.status) + '">' + esc(o.status) + '</span>'
+            + (o.status === "New" ? '<span class="pending-tag">⏳ Approval Pending</span>' : '')
+            + '<span class="order-when">' + esc(when) + '</span>'
+            + '<span class="order-total font-display">'
+            + (o.total > 0 ? inr(o.total) : "Price confirm karna hai")
+            + (o.porItems && o.total > 0 ? '<span class="plus">+ call par price</span>' : '')
+            + '</span></div>'
+            + '<ul class="order-items">' + o.items.map(function(i){
+                var prod = byId(i.id), img = prod && (prod.images || [])[0];
+                return '<li><span class="oi">' + (img ? '<img src="' + esc(img) + '" alt="">' : '')
+                  + '<span>' + esc(i.name) + ' <span class="q">× ' + i.qty + '</span></span></span>'
+                  + '<span>' + (i.price == null ? "Price on Request" : inr(i.price * i.qty)) + '</span></li>';
+              }).join("") + '</ul>'
+            + '<div class="order-addr"><p class="b">👤 ' + esc(o.name) + ' • 📱 ' + esc(o.mobile) + '</p>'
+            + '<p class="d">📍 ' + esc(addr) + '</p>'
+            + (o.note ? '<p class="d">Note: ' + esc(o.note) + '</p>' : '')
+            + '<p class="sm">' + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery")
+            + ' • Free Delivery'
+            + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '')
+            + (o.subtotal > 0 && o.discount > 0 ? ' • Kul ' + inr(o.subtotal) + ' mein se discount' : '')
+            + '</p></div>'
+            + orderProgressHtml(o)
+            + '<div class="ord-main-actions">' + mainBtns + '</div>'
+            + '<div class="order-actions">'
+            + '<a class="btn-ink" href="tel:+91' + esc(o.mobile) + '">' + icon("phone",18) + 'Call Karo</a>'
+            + '<a class="btn-wa-sm" target="_blank" rel="noreferrer" href="https://wa.me/91' + esc(o.mobile) + '?text='
+            + encodeURIComponent("Namaste " + o.name + " ji! Aapke order " + o.id + " ke baare mein baat karni thi.") + '">'
+            + icon("msg",18) + 'WhatsApp</a>'
+            + '<button class="btn-del" data-delorder="' + idx + '" style="padding:10px 18px">Delete</button>'
+            + '<label class="status-wrap">Status badlo <select class="status-sel" data-status="' + idx
+            + '" aria-label="Order ' + esc(o.id) + ' ka status">'
+            + statuses.map(function(s){
+                return '<option' + (o.status === s ? " selected" : "") + '>' + s + '</option>';
+              }).join("")
+            + '</select></label></div></li>';
+        }).join("") + '</ul>';
+
+    Array.prototype.forEach.call(list.querySelectorAll("[data-advance]"), function(b){
+      b.addEventListener("click", function(){
+        var idx = Number(b.getAttribute("data-advance"));
+        var next = ORDER_NEXT[orders[idx].status];
+        if(next) setOrderStatus(idx, next.to, next.toast);
       });
     });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-deny]"), function(b){
+      b.addEventListener("click", function(){
+        var idx = Number(b.getAttribute("data-deny"));
+        var o = orders[idx];
+        var isNew = o.status === "New";
+        confirmAction(
+          (isNew ? "Order " + o.id + " DENY kar dein? " : "Order " + o.id + " cancel kar dein? ")
+            + "Customer ke liye ye order cancelled ho jayega.",
+          isNew ? "Haan, Deny Karo" : "Haan, Cancel Karo",
+          function(){
+            setOrderStatus(idx, "Cancelled",
+              "❌ Order " + o.id + (isNew ? " deny" : " cancel")
+              + " ho gaya hai.");
+          });
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-reopen]"), function(b){
+      b.addEventListener("click", function(){
+        var idx = Number(b.getAttribute("data-reopen"));
+        setOrderStatus(idx, "New",
+          "↩️ Order " + orders[idx].id + " wapas chalu ho gaya — approval pending mein aa gaya hai.");
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-status]"), function(sel){
+      sel.addEventListener("change", function(){
+        setOrderStatus(Number(sel.getAttribute("data-status")), sel.value);
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-delorder]"), function(b){
+      b.addEventListener("click", function(){
+        var idx = Number(b.getAttribute("data-delorder"));
+        confirmAction("Ye order hamesha ke liye delete kar dein? Customer ke Mere Orders se bhi hat jayega.",
+          "Haan, Delete Karo", function(){
+            orders.splice(idx, 1); lsSet(LS.orders, orders); renderAdmin(); toast("Order delete ho gaya.");
+          });
+      });
+    });
+  }
+
+  var searchInput = document.getElementById("ordSearch");
+  searchInput.addEventListener("input", function(){
+    adminOrderSearch = searchInput.value;
+    drawList();
   });
+  Array.prototype.forEach.call(body.querySelectorAll("[data-ordfilter]"), function(chip){
+    chip.addEventListener("click", function(){
+      adminOrderFilter = chip.getAttribute("data-ordfilter");
+      Array.prototype.forEach.call(body.querySelectorAll("[data-ordfilter]"), function(c){
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+      drawList();
+    });
+  });
+  var pendingBtn = document.getElementById("showPending");
+  if(pendingBtn) pendingBtn.addEventListener("click", function(){
+    adminOrderFilter = "New";
+    renderAdmin();
+  });
+  drawList();
 }
 
 /* --- admin: products --- */
@@ -2589,8 +2862,11 @@ function adminSettings(){
     + '<div class="field"><label>Store Ka Naam</label><input class="input" id="setName" value="'+esc(settings.shopName)+'">'
     + '<p class="help">Apna brand naam yahan likh do — header aur footer mein dikhega.</p></div>'
     + '<div class="field"><label>Tagline</label><input class="input" id="setTag" value="'+esc(settings.tagline)+'"></div>'
-    + '<div class="field"><label>WhatsApp Number (optional)</label><input class="input" id="setWa" inputmode="tel" placeholder="10-digit WhatsApp number" value="'+esc(settings.whatsapp)+'">'
-    + '<p class="help">Number doge to order ke baad customer ko WhatsApp button dikhega.</p></div>'
+    + '<div class="field"><label>WhatsApp Number — Order Message Ke Liye</label><input class="input" id="setWa" inputmode="tel" placeholder="10-digit WhatsApp number" value="'+esc(settings.whatsapp)+'">'
+    + '<p class="help">📲 <b>Apna WhatsApp number yahan daalo taaki har order ka WhatsApp message aapko aaye.</b> '
+    + 'Customer order karte hi WhatsApp khulega jismein order ID, product, paisa, naam, mobile aur address pehle se likha hoga — '
+    + 'customer ko bas Send dabana hai. Number khaali rakha to ye button customer ko nahi dikhega. '
+    + 'Dhyaan do: ye setting isi browser mein save hoti hai — sab customers ko button dikhane ke liye number Muse ko bhejkar website par publish karwa lo (ya Firebase connect karo).</p></div>'
     + '<div class="field"><label>Call Number (optional)</label><input class="input" id="setCall" inputmode="tel" placeholder="10-digit number jis par customer call kare" value="'+esc(settings.callNumber||"")+'">'
     + '<p class="help">Khaali chhoda to WhatsApp number hi call ke liye use hoga. Dono khaali hon to Contact section mein call button nahi dikhega.</p></div>'
     + '<div class="field"><label>Email (optional)</label><input class="input" id="setEmail" inputmode="email" placeholder="e.g. shop@gmail.com" value="'+esc(settings.email||"")+'"></div>'
