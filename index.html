@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{
   color-scheme:light dark;
@@ -796,6 +798,19 @@ html[data-theme="midnight"]{color-scheme:dark;--bg:#130a26;--surface:#201240;--s
   box-shadow:0 14px 28px -12px rgba(31,170,85,.65)}
 .wa-note{flex:1 1 100%;font-weight:700;color:var(--dim);line-height:1.55}
 
+/* Firebase live status + customer WhatsApp confirmation */
+.firebase-status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border-radius:14px;
+  background:var(--surface-alt);padding:10px 14px;font-size:14px;font-weight:800;color:var(--dim)}
+.wa-confirm-note{margin:20px auto 0;max-width:34rem;border-radius:18px;background:#e7f8ee;
+  border:1px solid #b7e4c7;padding:16px 18px;font-weight:700;line-height:1.6;color:#14532d;text-align:left}
+@media (prefers-color-scheme:dark){.wa-confirm-note{background:#052e16;border-color:#166534;color:#bbf7d0}}
+.customer-wa-btn{flex:1 1 240px;justify-content:center;padding:13px 18px;font-size:15px}
+.wa-prompt{padding:28px 24px;text-align:center}
+.wa-prompt h2{font-size:24px;font-weight:800}
+.wa-prompt p{margin-top:10px;font-weight:600;color:var(--dim);line-height:1.6}
+.wa-prompt .btn-wa-big{margin-top:20px}
+.wa-prompt .later{margin-top:12px;padding:10px 18px;font-weight:900;color:var(--dim)}
+
 /* mobile header: menu button ke saath bhi shop ka naam pura dikhe */
 @media (max-width:480px){
   .header-in{gap:6px}
@@ -925,7 +940,7 @@ function icon(name, size){
 }
 
 /* ---------- data (same browser storage as before) ---------- */
-var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1" };
+var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1", myOrderIds:"toysStore.myOrderIds.v1" };
 var DEFAULT_FAQS = [
   { q:"Payment kaise karna hai?", a:"Cash on Delivery hai — toy aapke ghar pahunch jaye, tabhi cash dena hai. Online payment ki zaroorat nahi. UPI on Delivery bhi chun sakte hain, delivery ke time par UPI se payment ho jayega." },
   { q:"Delivery ka charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein. Koi extra charge nahi." },
@@ -938,7 +953,7 @@ var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye
   giveawayClaimed:0, giveawayTotal:300,
   deliveryText:"Delivery ka samay order confirmation call par bataya jayega. Delivery poore India mein bilkul FREE hai.",
   returnText:"Return ya replacement ke baare mein jaankari order confirmation call par di jayegi. Toy milne par check karke hi payment karein — Cash on Delivery mein paise tabhi dene hain jab toy haath mein aa jaye.",
-  faqs: DEFAULT_FAQS, coupons: [], gaId:"" };
+  faqs: DEFAULT_FAQS, coupons: [], gaId:"", productsInitialized:false, couponsInitialized:false, reviewsInitialized:false };
 var DEFAULT_PRODUCTS = [
   { id:"cube-track-51", name:"Cube Track Set — 51 Pieces", tagline:"Bullet train jo ulta bhi chalti hai!",
     description:"51 colorful interlocking cubes se apna khud ka track banao — seedha, ghumaavdaar, ya poora loop! White bullet train red-blue stripes ke saath track par daudti hai, loop mein ulti bhi ho jaati hai. Saath mein mini traffic light aur road signs, bilkul asli sadak jaisa maza. Har baar naya design, har baar nayi race.",
@@ -983,6 +998,19 @@ orders.forEach(function(o){
   if(o.status === "Pending") o.status = "New";
   if(!o.city) o.city = ""; if(!o.state) o.state = "";
 });
+/* Customer ke apne orders (admin ke saare orders se alag pehchan) */
+var myOrderIds = lsGet(LS.myOrderIds, null);
+if(!Array.isArray(myOrderIds)) myOrderIds = orders.map(function(o){ return o.id; });
+function customerOrders(){
+  var mob = (typeof profile !== "undefined" && profile && profile.mobile) ? profile.mobile : "";
+  return orders.filter(function(o){
+    return myOrderIds.indexOf(o.id) >= 0 || (mob && o.mobile === mob);
+  });
+}
+function saveMyOrders(){
+  lsSet(LS.myOrderIds, myOrderIds);
+  lsSet(LS.orders, customerOrders());
+}
 var view = "home", activeCat = "All Toys", searchQ = "", lastOrder = null;
 var sortBy = "featured", priceFilter = "all";
 var wishlist = lsGet(LS.wishlist, []);
@@ -1038,6 +1066,9 @@ function trackEvent(type, data){
     value: (data.value == null ? null : data.value), newVisitor: !!data.newVisitor });
   if(analytics.events.length > 1000) analytics.events = analytics.events.slice(-1000);
   try{ localStorage.setItem(LS.analytics, JSON.stringify(analytics)); }catch(e){}
+  if(typeof cloudTrackEvent === "function"){
+    try{ cloudTrackEvent(type, data); }catch(e){}
+  }
   if(typeof window.gtag === "function"){
     try{ window.gtag("event", type, { product_id: data.productId || undefined,
       product_name: data.productName || undefined, value: data.value || undefined }); }catch(e){}
@@ -1102,6 +1133,43 @@ function orderWaLink(o){
   var wa = waNumber();
   if(!wa || !o) return "";
   return "https://wa.me/" + wa + "?text=" + encodeURIComponent(orderWhatsAppText(o));
+}
+/* Customer ko uske number par jaane wala order confirmation/status message.
+   Automatic bhejna WhatsApp Business API ke bina mumkin nahi — Seller Area se
+   owner ek tap mein ye taiyaar message customer ke WhatsApp par bhejta hai. */
+function customerOrderWaText(o){
+  var shop = settings.shopName || "Premium Toys Store";
+  var statusLine = {
+    "New": "✅ Aapka order hamein mil gaya hai! Hum jald hi call karke order confirm karenge.",
+    "Confirmed": "✅ Badhai ho! Aapka order CONFIRM (approve) ho gaya hai. Toy pack karke jald bheja jayega.",
+    "Shipped": "📦 Aapka toy bhej diya gaya hai — jald hi aapke ghar pahunchega.",
+    "Out for Delivery": "🚚 Aapka toy delivery ke liye nikal gaya hai — aaj hi mil sakta hai, phone paas rakhein.",
+    "Delivered": "🎉 Aapka toy mil gaya hai! Dhanyavaad — pasand aaya ho to website par review zaroor likhein ⭐",
+    "Cancelled": "❌ Maaf kijiye, aapka order cancel ho gaya hai. Koi sawaal ho to isi number par message karein."
+  }[o.status] || "Aapke order ki jaankari:";
+  var lines = ["Namaste " + (o.name || "") + " ji! 🙏", shop + " se aapke order ki jaankari:", "",
+    statusLine, "", "🧾 Order ID: " + o.id, "📦 Product:"];
+  (o.items || []).forEach(function(i){
+    lines.push("• " + i.name + " × " + i.qty + " — "
+      + (i.price == null ? "Price call par confirm hoga" : inr(i.price * i.qty)));
+  });
+  lines.push(o.total > 0
+    ? "💰 Total: " + inr(o.total) + " (Free Delivery)"
+      + (o.porItems ? " + baaki item ka price call par" : "")
+    : "💰 Total: Price call par confirm hoga (Free Delivery)");
+  if(o.coupon) lines.push("🎟️ Coupon: " + o.coupon + " (−" + inr(o.discount || 0) + ")");
+  lines.push("💵 Payment: " + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery")
+    + " — paise toy milne par hi dene hain");
+  lines.push("📍 Address: " + [o.address, o.city, o.state].filter(Boolean).join(", ")
+    + (o.pin ? " — " + o.pin : ""));
+  lines.push("", "Order kahan pahuncha, website par Mere Orders mein bhi dekh sakte hain. Dhanyavaad! 🧸");
+  return lines.join("\n");
+}
+function customerWaLink(o){
+  if(!o || !o.mobile) return "";
+  var d = String(o.mobile).replace(/\D/g, "");
+  if(d.length === 10) d = "91" + d;
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(customerOrderWaText(o));
 }
 function callNumber(){
   var d = String(settings.callNumber || settings.whatsapp || "").replace(/\D/g,"");
@@ -1469,9 +1537,11 @@ function wireReviews(){
       document.getElementById("revError").innerHTML = '<p class="err-box" role="alert">' + esc(error) + '</p>';
       return;
     }
-    reviews.unshift({ id: "rev-" + Date.now().toString(36), name: name, rating: rating,
-      productId: p.id, productName: p.name, text: text, date: new Date().toISOString() });
+    var newReview = { id: "rev-" + Date.now().toString(36), name: name, rating: rating,
+      productId: p.id, productName: p.name, text: text, date: new Date().toISOString() };
+    reviews.unshift(newReview);
     saveReviews();
+    if(typeof cloudSaveReview === "function") cloudSaveReview(newReview);
     trackEvent("review_submitted", { productId: p.id, productName: p.name, value: rating });
     refreshReviews();
     toast("Dhanyavaad! Aapka review publish ho gaya ⭐");
@@ -1480,7 +1550,9 @@ function wireReviews(){
     b.addEventListener("click", function(){
       var id = b.getAttribute("data-del-review");
       reviews = reviews.filter(function(r){ return r.id !== id; });
-      saveReviews(); refreshReviews(); toast("Review hat gaya.");
+      saveReviews();
+      if(typeof cloudDeleteReview === "function") cloudDeleteReview(id);
+      refreshReviews(); toast("Review hat gaya.");
     });
   });
 }
@@ -1572,20 +1644,30 @@ function wireTrack(){
     var q = document.getElementById("trackInput").value.trim();
     var root = document.getElementById("trackResult");
     var digits = q.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
-    var found = orders.filter(function(o){
+    if(!q){ root.innerHTML = '<p class="err-box" role="alert">Order ID ya mobile number likho.</p>'; return; }
+    function showFound(found){
+      trackEvent("order_track", { value: found.length });
+      if(!found.length){
+        root.innerHTML = '<p class="err-box" role="alert">Is Order ID / mobile par koi order nahi mila. '
+          + 'Order ID sahi likha hai check karo — order ke baad wali screen par Order ID dikhta hai. '
+          + 'Phir bhi na mile to humse baat karo, hum call par bata denge.</p>';
+        return;
+      }
+      root.innerHTML = found.map(function(o){
+        return '<div class="seller-card" style="margin-top:14px">' + orderStatusHtml(o) + '</div>';
+      }).join("");
+    }
+    var localFound = orders.filter(function(o){
       return o.id.toLowerCase() === q.toLowerCase() || (digits.length === 10 && o.mobile === digits);
     });
-    trackEvent("order_track", { value: found.length });
-    if(!q){ root.innerHTML = '<p class="err-box" role="alert">Order ID ya mobile number likho.</p>'; return; }
-    if(!found.length){
-      root.innerHTML = '<p class="err-box" role="alert">Is Order ID / mobile par koi order nahi mila. '
-        + 'Order ID sahi likha hai check karo — order ke baad wali screen par Order ID dikhta hai. '
-        + 'Phir bhi na mile to humse baat karo, hum call par bata denge.</p>';
-      return;
+    if(typeof cloudLookupOrders === "function"){
+      root.innerHTML = '<p style="font-weight:800;color:var(--dim)">Order dhoondh rahe hain… 🔍</p>';
+      cloudLookupOrders(q, digits).then(function(cloudFound){
+        showFound(cloudFound && cloudFound.length ? cloudFound : localFound);
+      }, function(){ showFound(localFound); });
+    } else {
+      showFound(localFound);
     }
-    root.innerHTML = found.map(function(o){
-      return '<div class="seller-card" style="margin-top:14px">' + orderStatusHtml(o) + '</div>';
-    }).join("");
   });
 }
 function faqHtml(){
@@ -1800,7 +1882,7 @@ function renderBottomNav(){
     '<button data-nav="top">'+icon("home",20)+'Home</button>'
     + '<button data-nav="shop">'+icon("blocks",20)+'Toys</button>'
     + '<button id="navWish">'+icon("heart",20)+(wishlist.length ? "Wishlist ("+wishlist.length+")" : "Wishlist")+'</button>'
-    + '<button id="navOrders">'+icon("package",20)+(orders.length ? "Orders ("+orders.length+")" : "Orders")+'</button>'
+    + '<button id="navOrders">'+icon("package",20)+(customerOrders().length ? "Orders ("+customerOrders().length+")" : "Orders")+'</button>'
     + '<button id="navCart">'+icon("cart",20)+(n>0 ? "Cart ("+n+")" : "Cart")+'</button>';
   Array.prototype.forEach.call(nav.querySelectorAll("[data-nav]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-nav")); });
@@ -2057,7 +2139,7 @@ function renderCheckout(){
     + '<div class="co-grid"><form class="panel-card" id="checkoutForm" novalidate>'
     + '<h2 class="font-display">Delivery Details</h2><div class="form-grid">'
     + '<div class="field"><label for="coName">Poora Naam *</label><input class="input" id="coName" value="'+esc(profile.name || "")+'" autocomplete="name" placeholder="e.g. Priya Sharma"></div>'
-    + '<div class="field"><label for="coPhone">Mobile Number *</label><input class="input" id="coPhone" value="'+esc(profile.mobile || "")+'" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>'
+    + '<div class="field"><label for="coPhone">Mobile Number *</label><input class="input" id="coPhone" value="'+esc(profile.mobile || "")+'" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"><p class="help" style="margin-top:6px;font-size:13px;font-weight:700;color:var(--dim)">📱 WhatsApp wala number likho — order confirmation ka message isi number par aayega.</p></div>'
     + '<div class="field full"><label for="coAddress">Poora Address *</label><textarea class="input" id="coAddress" rows="3" autocomplete="street-address" placeholder="Ghar number, gali, area, landmark…">'+esc(profile.address || "")+'</textarea></div>'
     + '<div class="field"><label for="coCity">Sheher (City) *</label><input class="input" id="coCity" value="'+esc(profile.city || "")+'" autocomplete="address-level2" placeholder="e.g. Lucknow"></div>'
     + '<div class="field"><label for="coState">State *</label><input class="input" id="coState" value="'+esc(profile.state || "")+'" autocomplete="address-level1" placeholder="e.g. Uttar Pradesh"></div>'
@@ -2124,10 +2206,14 @@ function renderCheckout(){
       total: t.total, porItems: t.por, status: "New",
       history: [{ status: "New", at: nowIso }]
     };
-    orders.unshift(order); lsSet(LS.orders, orders);
+    orders.unshift(order);
+    if(myOrderIds.indexOf(order.id) < 0) myOrderIds.push(order.id);
+    saveMyOrders();
+    if(typeof cloudSaveOrder === "function") cloudSaveOrder(order);
     /* Checkout ki jaankari profile mein save — agli baar auto-fill hogi. */
     profile = { name:name, mobile:phone, address:address, city:city, state:state, pin:pin };
     lsSet(LS.profile, profile);
+    if(typeof startMyOrderListeners === "function") startMyOrderListeners();
     trackEvent("order_placed", { value: order.total });
     cart = {}; lsSet(LS.cart, cart);
     appliedCoupon = ""; lsSet(LS.coupon, "");
@@ -2150,6 +2236,10 @@ function renderSuccess(){
     + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + '<p class="wa-confirm-note">📱 <b>Aapke number ' + esc(o.mobile) + ' par order confirmation ka WhatsApp message aayega</b> — '
+    + 'order confirm hote hi hum aapke isi WhatsApp number par message bhejenge, jismein Order ID, product aur total hoga. '
+    + 'Order aage badhne (bhej diya / delivery par nikla) par bhi isi number par jaankari milegi. '
+    + 'Tab tak neeche wala green button dabakar apna order shop ko WhatsApp par bhej do, taaki order jaldi confirm ho.</p>'
     + '<div class="success-btns">'
     + (wa ? '<a class="btn-wa-big" target="_blank" rel="noreferrer" href="' + esc(orderWaLink(o)) + '">'
         + icon("msg",24) + '💬 WhatsApp Par Order Bhejo</a>'
@@ -2276,8 +2366,15 @@ function renderPinGate(){
     setTimeout(function(){ var i = document.getElementById("adminPinInput"); if(i) i.focus(); }, 60);
   });
 }
-function saveProducts(){ lsSet(LS.products, products); }
-function saveSettings(){ lsSet(LS.settings, settings); applySettings(); }
+function saveProducts(){
+  lsSet(LS.products, products);
+  if(typeof cloudSyncProducts === "function") cloudSyncProducts();
+}
+function saveSettings(){
+  lsSet(LS.settings, settings); applySettings();
+  if(typeof cloudSyncSettings === "function") cloudSyncSettings();
+  if(typeof cloudSyncCoupons === "function") cloudSyncCoupons();
+}
 function confirmAction(msg, btnLabel, cb){
   openOverlay('<div class="detail-wrap"><div class="detail-sheet animate-pop" role="dialog" aria-modal="true" style="max-width:28rem">'
     + '<div style="padding:28px 24px;text-align:center"><p style="font-weight:800;line-height:1.6;font-size:17px">'+esc(msg)+'</p>'
@@ -2298,26 +2395,29 @@ function renderAdmin(){
     + '<button class="back-btn" id="admBack">'+icon("chevL",20)+'Store Par Wapas</button>'
     + '<h1 class="font-display seller-h1">'+icon("store",36)+'Seller Area</h1>'
     + '<p class="sub">Orders dekho, prices set karo, store ka naam badlo — sab yahin se.</p>'
+    + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
     + '<div class="seller-top-actions"><button class="btn-softpill" id="admLock">🔒 Lock Karo</button></div>'
     + '<div class="tabs" role="group" aria-label="Seller sections">'
     + tabs.map(function(t){
         return '<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(adminTab===t[0])+'">'+t[1]+'</button>';
       }).join("") + '</div>'
     + '<div id="adminBody"></div>'
-    + '<p class="admin-note"><b>Note:</b> Admin mein kiye gaye changes isi browser mein save hote hain aur isi browser ki store par dikhte hain. Sab customers ke liye changes publish karne ke liye <b>Export / Import</b> tab se JSON export karke Muse ko bhej do — website update ho jayegi. Orders bhi isi browser mein save hote hain (customer WhatsApp button se order seedha aapko bhej sakta hai). PIN sirf aam visitor ko rokne ke liye hai — ye bank-jaisi security nahi hai, isliye admin link (website link ke peeche ?admin=1) customers ko mat bhejo aur apna PIN badal lo. Link kaam na kare to store ke logo par 5 baar jaldi-jaldi tap karne se bhi ye PIN wala page khul jata hai.</p>'
+    + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). PIN sirf aam visitor ko rokne ke liye hai — ye bank-jaisi security nahi hai, isliye admin link (website link ke peeche ?admin=1) customers ko mat bhejo.</p>'
     + '</main>';
   document.getElementById("admBack").addEventListener("click", closeAdminGate);
   document.getElementById("admLock").addEventListener("click", function(){ adminUnlocked = false; renderPinGate(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
     b.addEventListener("click", function(){ adminTab = b.getAttribute("data-tab"); renderAdmin(); });
   });
+  if(typeof startAdminCloudListeners === "function") startAdminCloudListeners();
   ({ orders: adminOrders, analytics: adminAnalytics, products: adminProducts, coupons: adminCoupons, settings: adminSettings, data: adminData })[adminTab]();
 }
 
 /* --- admin: analytics (isi browser ke counts + GA ka raasta) --- */
 function adminAnalytics(){
   var body = document.getElementById("adminBody");
-  var ev = analytics.events || [];
+  var ev = (typeof cloudAnalyticsEvents !== "undefined" && cloudAnalyticsEvents.length)
+    ? cloudAnalyticsEvents : (analytics.events || []);
   function count(type){ return ev.filter(function(e){ return e.type === type; }).length; }
   var pageViews = count("page_view"), productViews = count("product_view"),
       adds = count("add_to_cart"), checkouts = count("checkout_start"),
@@ -2368,7 +2468,7 @@ function adminAnalytics(){
     order_track:"Order track kiya 📦" };
   var recent = ev.slice(-10).reverse();
   body.innerHTML = '<section class="seller-sec" aria-label="Analytics">'
-    + '<p class="hint">📊 Ye counts <b>sirf isi browser</b> ke hain (tracking ' + esc(firstSeen) + ' se) — matlab is phone/browser par website kitni baar khuli, kya dekha gaya, kitne order hue. '
+    + '<p class="hint">📊 🔥 Firebase se <b>sab customers</b> ke events yahan aate hain — website kitni baar khuli, kaun sa toy dekha gaya, kitne order hue. Firebase na chale to isi browser ke counts dikhte hain (tracking ' + esc(firstSeen) + ' se). '
     + (gaOn
         ? 'Google Analytics connect hai (' + esc(String(settings.gaId).toUpperCase()) + ') — <b>sab customers</b> ka asal data Google Analytics app/website par dikhega.'
         : '<b>Sab customers</b> ka asal analytics (kul kitne users aaye, kahan se aaye) dekhne ke liye <b>Store Settings</b> mein apni Google Analytics Measurement ID (G-XXXXXXX) daal do — phir har visitor ka data Google Analytics mein dikhne lagega.')
@@ -2425,18 +2525,35 @@ var ORDER_NEXT = {
   "Out for Delivery": { to:"Delivered", label:"🎉 Delivered Mark Karo", cls:"btn-approve",
          toast:"🎉 Order delivered mark ho gaya hai." }
 };
+function promptCustomerWhatsApp(o){
+  /* Status badalte hi owner ko yaad dilao: customer ko uske number par
+     confirmation/status ka WhatsApp message bhejo (ek tap, taiyaar message). */
+  openOverlay('<div class="detail-wrap"><div class="detail-sheet animate-pop" role="dialog" aria-modal="true" style="max-width:28rem">'
+    + '<div class="wa-prompt"><p style="font-size:40px" aria-hidden="true">📲</p>'
+    + '<h2 class="font-display">Customer ko WhatsApp karo</h2>'
+    + '<p>Order <b>' + esc(o.id) + '</b> ka status ab <b>' + esc(o.status) + '</b> hai. '
+    + 'Customer <b>' + esc(o.name) + '</b> ko uske number <b>' + esc(o.mobile) + '</b> par '
+    + 'confirmation ka message bhejo — message taiyaar likha milega, bas <b>Send</b> dabana hai.</p>'
+    + '<a class="btn-wa-big" target="_blank" rel="noreferrer" href="' + esc(customerWaLink(o)) + '">'
+    + icon("msg",24) + '💬 Customer ko WhatsApp Karo</a>'
+    + '<button class="later" id="waPromptLater">Baad mein bhejunga</button>'
+    + '</div></div></div>');
+  document.getElementById("waPromptLater").addEventListener("click", closeOverlay);
+}
 function setOrderStatus(idx, status, msg){
   var o = orders[idx];
   if(!o) return;
   o.status = status;
   if(!o.history) o.history = o.date ? [{ status:"New", at:o.date }] : [];
   o.history.push({ status:status, at:new Date().toISOString() });
-  lsSet(LS.orders, orders);
+  saveMyOrders();
+  if(typeof cloudSaveOrder === "function") cloudSaveOrder(o);
   /* customer ka purana track result saaf karo taaki naya status hi dikhe */
   var tr = document.getElementById("trackResult");
   if(tr) tr.innerHTML = "";
   renderAdmin();
   toast(msg || ("Status update ho gaya: " + status));
+  promptCustomerWhatsApp(o);
 }
 function orderProgressHtml(o){
   if(o.status === "Cancelled"){
@@ -2456,10 +2573,9 @@ function adminOrders(){
   if(!orders.length){
     body.innerHTML = '<section class="seller-sec" aria-label="Orders"><div class="empty" style="margin-top:0">'
       + icon("package",48) + '<p class="t font-display" style="font-size:24px;font-weight:800">Abhi koi order nahi aaya</p>'
-      + '<p class="s">Isi browser se hua order yahan dikhega — naam, mobile, address sab ke saath. '
-      + 'Yahin se aap order <b>Approve</b> ya <b>Deny</b> kar sakoge, aur product kahan tak pahuncha woh bhi yahin se update hoga. '
-      + 'ℹ️ Abhi orders isi browser mein save hote hain — har customer ke phone se order seedha yahan aaye, iske liye <b>Firebase</b> connect karna hoga. '
-      + 'Tab tak customer order karte hi order ki poori detail ka WhatsApp message seedha aapke number 9970400154 par bhej sakta hai.</p></div></section>';
+      + '<p class="s">Customer jaise hi website se order karega, order yahan live aa jayega — naam, mobile, address sab ke saath. '
+      + 'Yahin se aap order <b>Approve</b> ya <b>Deny</b> kar sakoge, product kahan tak pahuncha woh update kar sakoge, '
+      + 'aur <b>“Customer ko WhatsApp Karo”</b> button se customer ke number par confirmation message bhej sakoge.</p></div></section>';
     return;
   }
   var statuses = ORDER_FLOW.concat(["Cancelled"]);
@@ -2471,9 +2587,10 @@ function adminOrders(){
     ["Shipped","Shipped"],["Out for Delivery","Out for Delivery"],["Delivered","Delivered"],["Cancelled","Cancelled"]];
   if(filters.map(function(f){ return f[0]; }).indexOf(adminOrderFilter) < 0) adminOrderFilter = "All";
   body.innerHTML = '<section class="seller-sec" aria-label="Orders">'
-    + '<p class="hint">ℹ️ Abhi orders <b>isi browser</b> mein save hote hain — jo order isi phone/browser se hua hai wahi yahan dikhega, '
-    + 'aur yahan status badalne par isi browser ke <b>Mere Orders</b> mein turant update ho jayega. '
-    + 'Har customer ke phone se order seedha yahan aaye aur approval/status uske phone par live dikhe — iske liye <b>Firebase</b> connect karna hoga.</p>'
+    + '<p class="hint">🔥 <b>Firebase live hai</b> — har customer ka order seedha yahan aata hai. '
+    + 'Approve/status badalne par customer ke phone par <b>Mere Orders</b> mein live update hoga. '
+    + 'Customer ko uske number par confirmation bhejne ke liye har order par <b>📲 Customer ko WhatsApp Karo</b> button dabao — '
+    + 'message taiyaar milega, bas Send dabana hai.</p>'
     + (counts.New > 0
         ? '<div class="pending-banner"><span class="grow">⏳ <b>' + counts.New + ' naye order</b> approval ke liye pending hain. '
           + 'Customer ko call karke confirm karo, phir <b>Approve</b> dabao — ya order na lena ho to <b>Deny</b> kar do.</span>'
@@ -2562,9 +2679,8 @@ function adminOrders(){
             + '<div class="ord-main-actions">' + mainBtns + '</div>'
             + '<div class="order-actions">'
             + '<a class="btn-ink" href="tel:+91' + esc(o.mobile) + '">' + icon("phone",18) + 'Call Karo</a>'
-            + '<a class="btn-wa-sm" target="_blank" rel="noreferrer" href="https://wa.me/91' + esc(o.mobile) + '?text='
-            + encodeURIComponent("Namaste " + o.name + " ji! Aapke order " + o.id + " ke baare mein baat karni thi.") + '">'
-            + icon("msg",18) + 'WhatsApp</a>'
+            + '<a class="btn-wa-sm customer-wa-btn" target="_blank" rel="noreferrer" href="' + esc(customerWaLink(o)) + '">'
+            + icon("msg",18) + '📲 Customer ko WhatsApp Karo</a>'
             + '<button class="btn-del" data-delorder="' + idx + '" style="padding:10px 18px">Delete</button>'
             + '<label class="status-wrap">Status badlo <select class="status-sel" data-status="' + idx
             + '" aria-label="Order ' + esc(o.id) + ' ka status">'
@@ -2614,7 +2730,12 @@ function adminOrders(){
         var idx = Number(b.getAttribute("data-delorder"));
         confirmAction("Ye order hamesha ke liye delete kar dein? Customer ke Mere Orders se bhi hat jayega.",
           "Haan, Delete Karo", function(){
-            orders.splice(idx, 1); lsSet(LS.orders, orders); renderAdmin(); toast("Order delete ho gaya.");
+            var delId = orders[idx].id;
+            orders.splice(idx, 1);
+            myOrderIds = myOrderIds.filter(function(x){ return x !== delId; });
+            saveMyOrders();
+            if(typeof cloudDeleteOrder === "function") cloudDeleteOrder(delId);
+            renderAdmin(); toast("Order delete ho gaya.");
           });
       });
     });
@@ -2662,11 +2783,11 @@ function wirePhoto(prefix, holder){
     reader.onload = function(){
       var img = new Image();
       img.onload = function(){
-        var max = 900, scale = Math.min(1, max / Math.max(img.width, img.height));
+        var max = 800, scale = Math.min(1, max / Math.max(img.width, img.height));
         var canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        holder.image = canvas.toDataURL("image/jpeg", 0.82);
+        holder.image = canvas.toDataURL("image/jpeg", 0.78);
         var prev = document.getElementById(prefix+"Preview");
         prev.src = holder.image; prev.style.display = "block";
         document.getElementById(prefix+"ImgUrl").value = "";
@@ -2875,7 +2996,7 @@ function adminSettings(){
     + '<div class="field"><label>WhatsApp Number — Order Message Ke Liye</label><input class="input" id="setWa" inputmode="tel" placeholder="10-digit WhatsApp number" value="'+esc(settings.whatsapp)+'">'
     + '<p class="help">📲 <b>Aapka WhatsApp number 9970400154 website mein pehle se set hai</b> — har customer ko floating WhatsApp button, '
     + 'Contact mein Call/WhatsApp aur product par WhatsApp enquiry dikhta hai. Customer order karte hi WhatsApp khulega jismein order ID, product, paisa, naam, mobile aur address pehle se likha hoga — '
-    + 'customer ko bas Send dabana hai aur message seedha aapke WhatsApp par aayega. Number badalna ho to yahan naya number daal do (isi browser mein save hoga).</p></div>'
+    + 'customer ko bas Send dabana hai aur message seedha aapke WhatsApp par aayega. Number badalna ho to yahan naya number daal do — Firebase se sab customers ke liye live ho jayega.</p></div>'
     + '<div class="field"><label>Call Number (optional)</label><input class="input" id="setCall" inputmode="tel" placeholder="10-digit number jis par customer call kare" value="'+esc(settings.callNumber||"")+'">'
     + '<p class="help">Khaali chhoda to WhatsApp number hi call ke liye use hoga.</p></div>'
     + '<div class="field"><label>Email (optional)</label><input class="input" id="setEmail" inputmode="email" placeholder="e.g. shop@gmail.com" value="'+esc(settings.email||"")+'"></div>'
@@ -2894,7 +3015,7 @@ function adminSettings(){
     + esc((settings.faqs||[]).map(function(f){ return f.q + "\n" + f.a; }).join("\n\n"))
     + '</textarea><p class="help">Har sawaal pehli line mein, uska jawaab agli line mein. Do sawaalon ke beech ek khaali line chhodo.</p></div>'
     + '<div class="field"><label>Google Analytics ID (optional)</label><input class="input" id="setGa" placeholder="G-XXXXXXXXXX" value="'+esc(settings.gaId||"")+'">'
-    + '<p class="help">analytics.google.com par free account banakar Measurement ID yahan daal do — phir sab customers ka asal analytics (kitne users aaye, kahan se aaye) wahan dikhega. Bina iske Analytics tab sirf isi browser ke counts dikhata hai.</p></div>'
+    + '<p class="help">analytics.google.com par free account banakar Measurement ID yahan daal do — phir sab customers ka asal analytics (kitne users aaye, kahan se aaye) wahan dikhega. Firebase se Analytics tab mein sab customers ke events bhi dikhte hain; Google Analytics se aur detail milegi.</p></div>'
     + '</div><button class="btn-save" type="submit" style="margin:20px 0 0;padding:12px 28px">Settings Save Karo</button>'
     + '<p class="form-msg" id="setMsg"></p></form>'
     + '<form class="seller-card" id="pinChangeForm" style="padding:28px"><h3 class="font-display">Admin PIN Badlo</h3>'
@@ -3008,6 +3129,7 @@ function adminData(){
         if(Array.isArray(data.reviews)){
           reviews = data.reviews.filter(function(r){ return r && r.name && r.text && Number(r.rating) >= 1; });
           saveReviews();
+          if(typeof cloudReplaceReviews === "function") cloudReplaceReviews();
         }
         if(data.shop){
           settings = Object.assign({}, DEFAULT_SETTINGS, data.shop);
@@ -3060,7 +3182,7 @@ function openMenu(){
     + '<button class="menu-close" id="menuClose" aria-label="Menu band karo">'+icon("x",22)+'</button></div>'
     + '<div class="menu-list">'
     + '<p class="menu-sec">Mera Account</p>'
-    + menuItemHtml("orders","package","Mere Orders","Order kahan pahuncha, yahan dekho", orders.length || "")
+    + menuItemHtml("orders","package","Mere Orders","Order kahan pahuncha, yahan dekho", customerOrders().length || "")
     + menuItemHtml("settings","sliders","Settings","Theme color, apna naam aur address", "")
     + menuItemHtml("wishlist","heart","Meri Wishlist","Pasand kiye hue toys", wishlist.length || "")
     + menuItemHtml("cart","cart","Mera Cart","Cart mein rakhe toys", cartCount() || "")
@@ -3154,6 +3276,7 @@ function openSettings(){
     }
     profile = { name:name, mobile:mobile, address:address, city:city, state:state, pin:pin };
     lsSet(LS.profile, profile);
+    if(typeof startMyOrderListeners === "function") startMyOrderListeners();
     toast("Jaankari save ho gayi ✓ Checkout par apne aap bharegi.");
     openSettings();
   });
@@ -3168,12 +3291,13 @@ function openSettings(){
 
 /* ---------- my orders drawer: detail + delivery progress ---------- */
 function openOrders(){
+  var mine = customerOrders();
   var body;
-  if(orders.length){
-    body = '<p class="orders-note">📦 Aapke order ka status yahin dikhta hai — '
-      + 'order milne se lekar toy ghar pahunchne tak. Status badalte hi yahan update ho jayega, '
-      + 'aur confirm karne ke liye hum call bhi karenge.</p>'
-      + orders.map(function(o){
+  if(mine.length){
+    body = '<p class="orders-note">📦 Aapke order ka status yahin <b>live</b> dikhta hai — '
+      + 'order milne se lekar toy ghar pahunchne tak. Shop jaise hi order confirm karegi ya toy bhejegi, '
+      + 'status yahan apne aap update ho jayega, aur aapke WhatsApp number par confirmation message bhi aayega.</p>'
+      + mine.map(function(o){
           return '<div class="order-card">' + orderStatusHtml(o) + '</div>';
         }).join("")
       + '<button class="chip-btn" id="ordersTrack" style="margin-top:18px">'
@@ -3189,7 +3313,7 @@ function openOrders(){
   }
   openOverlay('<div class="drawer left wide animate-pop" role="dialog" aria-modal="true" aria-label="Mere Orders">'
     + '<div class="drawer-head"><h2 class="font-display">Mere Orders'
-    + (orders.length ? ' <span class="c">('+orders.length+')</span>' : '') + '</h2>'
+    + (mine.length ? ' <span class="c">('+mine.length+')</span>' : '') + '</h2>'
     + '<button class="close-soft" id="ordersClose" aria-label="Orders band karo">'+icon("x",22)+'</button></div>'
     + '<div class="drawer-body">'+body+'</div>'
     + '<div class="menu-foot">🚚 Free Delivery &nbsp;•&nbsp; 💵 Paise toy milne par hi dene hain</div>'
@@ -3200,6 +3324,425 @@ function openOrders(){
   document.getElementById("ordersTrack").addEventListener("click", function(){
     closeOverlay(); scrollToId("track");
   });
+}
+
+/* ---------- Firebase (Firestore) — live sync sab customers ke liye ----------
+   Products/settings/coupons/reviews: admin badle to sabko live dikhta hai.
+   Orders: customer order kare to admin mein live aata hai; admin Approve/status
+   badle to customer ke Mere Orders mein live update hota hai.
+   Firebase na chale (offline/CDN block) to site localStorage se chalti rehti hai. */
+var FIREBASE_CONFIG = { apiKey:"AIzaSyAYvYzF-KhKKAs1qTFolUW8a-bJ2gAC7qU",
+  authDomain:"premium-toys-store.firebaseapp.com", projectId:"premium-toys-store",
+  storageBucket:"premium-toys-store.firebasestorage.app", messagingSenderId:"302550770590",
+  appId:"1:302550770590:web:19f4d0a52b7c38c80bec8f" };
+var db = null, firebaseStatus = "local";
+var cloudProductsLoaded = false, cloudCouponsLoaded = false, cloudReviewsLoaded = false;
+var cloudProductIds = [], cloudCouponIds = [], cloudReviewIds = [];
+var settingsKnown = false, productsSnapshotEmpty = null, couponsSnapshotEmpty = null,
+    reviewsSnapshotEmpty = null, seedAttempted = false;
+var adminCloudStarted = false, cloudAnalyticsEvents = [];
+var myOrderDocListeners = {}, myMobileListenerFor = "";
+function firebaseStatusText(){
+  if(firebaseStatus === "live") return "🔥 Firebase live hai — changes sab customers ko turant dikhenge, orders yahan live aayenge.";
+  if(firebaseStatus === "connecting") return "🔥 Firebase connect ho raha hai…";
+  if(firebaseStatus === "error") return "⚠️ Firebase connect nahi ho paya — abhi isi browser ka data chal raha hai. Internet check karke page refresh karo.";
+  return "ℹ️ Firebase load nahi hua — abhi isi browser ka data chal raha hai.";
+}
+function updateFirebaseStatusUi(){
+  var el = document.getElementById("firebaseStatus");
+  if(el) el.textContent = firebaseStatusText();
+}
+function cloudClone(o){ return JSON.parse(JSON.stringify(o == null ? {} : o)); }
+function cloudError(label){
+  return function(err){
+    firebaseStatus = "error"; updateFirebaseStatusUi();
+    if(window.console) console.warn("Firebase " + label + " fail:", err && err.message);
+  };
+}
+function normalizeProduct(p, i){
+  p = p || {};
+  if(p.active === undefined) p.active = true;
+  if(!p.ageGroup) p.ageGroup = "3+ saal";
+  if(!p.stockStatus) p.stockStatus = "in";
+  if(p.stockQty === undefined) p.stockQty = "";
+  if(!Array.isArray(p.images)) p.images = p.image ? [p.image] : [];
+  if(!Array.isArray(p.features)) p.features = [];
+  if(p.price === "") p.price = null;
+  if(p.mrp === "") p.mrp = null;
+  if(p.createdAt == null) p.createdAt = i || 0;
+  if(p.sortOrder == null) p.sortOrder = (typeof p.createdAt === "number" && p.createdAt < 100000) ? p.createdAt : 1000 + (i || 0);
+  return p;
+}
+function normalizeSettings(){
+  if(!settings.tagline) settings.tagline = DEFAULT_SETTINGS.tagline;
+  if(!String(settings.whatsapp || "").replace(/\D/g, "")) settings.whatsapp = DEFAULT_SETTINGS.whatsapp;
+  if(!String(settings.callNumber || "").replace(/\D/g, "")) settings.callNumber = settings.whatsapp;
+  if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = cloudClone(DEFAULT_FAQS);
+  if(!Array.isArray(settings.coupons)) settings.coupons = [];
+  settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
+  settings.giveawayTotal = Math.max(1, Number(settings.giveawayTotal) || 300);
+  if(!settings.deliveryText) settings.deliveryText = DEFAULT_SETTINGS.deliveryText;
+  if(!settings.returnText) settings.returnText = DEFAULT_SETTINGS.returnText;
+}
+function userIsTyping(){
+  var a = document.activeElement;
+  if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  var rn = document.getElementById("revName"), rt = document.getElementById("revText");
+  if((rn && rn.value.trim()) || (rt && rt.value.trim())) return true;
+  var tr = document.getElementById("trackResult");
+  if(tr && tr.innerHTML.trim()) return true;
+  return false;
+}
+function refreshStoreFromCloud(){
+  applySettings();
+  var adminVisible = !document.getElementById("adminView").classList.contains("hidden");
+  if(adminVisible) return;
+  if(view === "home"){
+    if(userIsTyping() || document.getElementById("overlay")){
+      renderCats(); renderGrid();
+      var rn = document.getElementById("revName"), rt = document.getElementById("revText");
+      if(!(rn && rn.value.trim()) && !(rt && rt.value.trim())) refreshReviews();
+    } else {
+      var y = window.scrollY || 0;
+      renderHome();
+      window.scrollTo(0, y);
+    }
+  }
+  renderBottomNav(); renderCartBadge(); renderWishBadge();
+}
+function refreshAdminFromCloud(tabs){
+  if(typeof adminUnlocked === "undefined" || !adminUnlocked) return;
+  if(document.getElementById("adminView").classList.contains("hidden")) return;
+  if(tabs && tabs.indexOf(adminTab) < 0){ updateFirebaseStatusUi(); return; }
+  /* Admin kuch type kar raha ho to form mat todo */
+  var a = document.activeElement;
+  if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "ordSearch") return;
+  var searchWasFocused = a && a.id === "ordSearch";
+  renderAdmin();
+  if(searchWasFocused){
+    var si = document.getElementById("ordSearch");
+    if(si){ si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+  }
+}
+function settingsDocData(){
+  var data = cloudClone(settings);
+  delete data.coupons;
+  return data;
+}
+function maybeSeedCloud(){
+  if(!db || seedAttempted || !settingsKnown) return;
+  var needProducts = productsSnapshotEmpty === true && !settings.productsInitialized;
+  var needCoupons = couponsSnapshotEmpty === true && !settings.couponsInitialized;
+  var needReviews = reviewsSnapshotEmpty === true && !settings.reviewsInitialized;
+  if(!needProducts && !needCoupons && !needReviews) return;
+  /* Pehli baar: current 3 products + settings (WhatsApp 9970400154) seed karo */
+  seedAttempted = true;
+  var batch = db.batch();
+  if(needProducts){
+    products.forEach(function(p, i){
+      normalizeProduct(p, i);
+      batch.set(db.collection("products").doc(p.id), cloudClone(p));
+    });
+  }
+  if(needCoupons){
+    (settings.coupons || []).forEach(function(c){
+      batch.set(db.collection("coupons").doc(String(c.code).toUpperCase()), cloudClone(c));
+    });
+  }
+  if(needReviews){
+    reviews.forEach(function(r){
+      batch.set(db.collection("reviews").doc(r.id), cloudClone(r));
+    });
+  }
+  var flags = {};
+  if(needProducts) flags.productsInitialized = true;
+  if(needCoupons) flags.couponsInitialized = true;
+  if(needReviews) flags.reviewsInitialized = true;
+  batch.set(db.collection("settings").doc("main"),
+    Object.assign(settingsDocData(), flags), { merge:true });
+  batch.commit().then(function(){
+    Object.assign(settings, flags);
+    lsSet(LS.settings, settings);
+  }, cloudError("seed"));
+}
+function mergeCloudOrders(incoming, isAdminAll){
+  var before = JSON.stringify(orders);
+  var byIdMap = {};
+  incoming.forEach(function(o){ if(o && o.id) byIdMap[o.id] = o; });
+  if(isAdminAll){
+    /* Admin: cloud hi sach hai + apne unsynced local orders bache rahein */
+    var kept = orders.filter(function(o){
+      return !byIdMap[o.id] && myOrderIds.indexOf(o.id) >= 0;
+    });
+    orders = incoming.concat(kept);
+  } else {
+    var seen = {};
+    orders = orders.map(function(o){
+      seen[o.id] = true;
+      return byIdMap[o.id] || o;
+    }).concat(incoming.filter(function(o){ return o && o.id && !seen[o.id]; }));
+  }
+  orders.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+  if(JSON.stringify(orders) === before) return;
+  saveMyOrders();
+  if(lastOrder && byIdMap[lastOrder.id]) lastOrder = byIdMap[lastOrder.id];
+  renderBottomNav();
+  var drawer = document.querySelector('[aria-label="Mere Orders"]');
+  if(drawer) openOrders();
+  refreshAdminFromCloud(["orders", "analytics"]);
+}
+function startMyOrderListeners(){
+  if(!db) return;
+  myOrderIds.forEach(function(id){
+    if(myOrderDocListeners[id]) return;
+    myOrderDocListeners[id] = db.collection("orders").doc(id).onSnapshot(function(doc){
+      if(doc.exists) mergeCloudOrders([Object.assign({ id:doc.id }, doc.data())], false);
+    }, cloudError("my order"));
+  });
+  var mob = profile && profile.mobile ? profile.mobile : "";
+  if(mob && mob !== myMobileListenerFor){
+    myMobileListenerFor = mob;
+    db.collection("orders").where("mobile", "==", mob).onSnapshot(function(snap){
+      var list = [];
+      snap.forEach(function(doc){ list.push(Object.assign({ id:doc.id }, doc.data())); });
+      list.forEach(function(o){
+        if(myOrderIds.indexOf(o.id) < 0) myOrderIds.push(o.id);
+      });
+      mergeCloudOrders(list, false);
+      startMyOrderListeners();
+    }, cloudError("my orders by mobile"));
+  }
+}
+function startAdminCloudListeners(){
+  if(!db || adminCloudStarted) return;
+  adminCloudStarted = true;
+  db.collection("orders").onSnapshot(function(snap){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    var list = [];
+    snap.forEach(function(doc){ list.push(Object.assign({ id:doc.id }, doc.data())); });
+    mergeCloudOrders(list, true);
+  }, cloudError("admin orders"));
+  db.collection("analytics").orderBy("ts", "desc").limit(1000).onSnapshot(function(snap){
+    var list = [];
+    snap.forEach(function(doc){ list.push(doc.data()); });
+    list.reverse();
+    var before = JSON.stringify(cloudAnalyticsEvents);
+    cloudAnalyticsEvents = list;
+    if(JSON.stringify(list) !== before) refreshAdminFromCloud(["analytics"]);
+  }, cloudError("analytics"));
+}
+function cloudSyncProducts(){
+  if(!db) return;
+  var batch = db.batch(), ids = [];
+  products.forEach(function(p, i){
+    normalizeProduct(p, i); ids.push(p.id);
+    batch.set(db.collection("products").doc(p.id), cloudClone(p));
+  });
+  if(cloudProductsLoaded){
+    cloudProductIds.forEach(function(id){
+      if(ids.indexOf(id) < 0) batch.delete(db.collection("products").doc(id));
+    });
+  }
+  batch.commit().then(function(){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+  }, function(err){
+    cloudError("products save")(err);
+    toast("⚠️ Firebase par product save nahi ho paya — photo bahut badi ho sakti hai ya internet band hai. Isi browser mein save hai.");
+  });
+}
+function cloudSyncSettings(){
+  if(!db) return;
+  db.collection("settings").doc("main").set(settingsDocData(), { merge:true })
+    .then(function(){ firebaseStatus = "live"; updateFirebaseStatusUi(); }, cloudError("settings save"));
+}
+function cloudSyncCoupons(){
+  if(!db) return;
+  var batch = db.batch(), ids = [];
+  (settings.coupons || []).forEach(function(c){
+    var id = String(c.code || "").toUpperCase();
+    if(!id) return;
+    ids.push(id);
+    batch.set(db.collection("coupons").doc(id), cloudClone(c));
+  });
+  if(cloudCouponsLoaded){
+    cloudCouponIds.forEach(function(id){
+      if(ids.indexOf(id) < 0) batch.delete(db.collection("coupons").doc(id));
+    });
+  }
+  batch.commit().then(function(){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+  }, cloudError("coupons save"));
+}
+function cloudSaveOrder(o){
+  if(!db || !o || !o.id) return;
+  var data = cloudClone(o);
+  data.updatedAt = new Date().toISOString();
+  db.collection("orders").doc(o.id).set(data, { merge:true })
+    .then(function(){ firebaseStatus = "live"; updateFirebaseStatusUi(); }, cloudError("order save"));
+}
+function cloudDeleteOrder(id){
+  if(!db || !id) return;
+  db.collection("orders").doc(id).delete().then(function(){}, cloudError("order delete"));
+}
+function cloudSaveReview(r){
+  if(!db || !r || !r.id) return;
+  db.collection("reviews").doc(r.id).set(cloudClone(r)).then(function(){}, cloudError("review save"));
+}
+function cloudDeleteReview(id){
+  if(!db || !id) return;
+  db.collection("reviews").doc(id).delete().then(function(){}, cloudError("review delete"));
+}
+function cloudReplaceReviews(){
+  if(!db) return;
+  var batch = db.batch(), ids = [];
+  reviews.forEach(function(r){ ids.push(r.id); batch.set(db.collection("reviews").doc(r.id), cloudClone(r)); });
+  if(cloudReviewsLoaded){
+    cloudReviewIds.forEach(function(id){
+      if(ids.indexOf(id) < 0) batch.delete(db.collection("reviews").doc(id));
+    });
+  }
+  batch.commit().then(function(){}, cloudError("reviews replace"));
+}
+function cloudTrackEvent(type, data){
+  if(!db) return;
+  db.collection("analytics").add({
+    type:type, ts:new Date().toISOString(), visitorId:visitorId || "",
+    productId:(data && data.productId) || "", productName:(data && data.productName) || "",
+    value:(data && data.value != null) ? data.value : null,
+    newVisitor:!!(data && data.newVisitor)
+  }).then(function(){}, function(){ /* analytics fail ho to chup raho */ });
+}
+function cloudLookupOrders(q, digits){
+  if(!db) return Promise.resolve([]);
+  var jobs = [];
+  var idGuess = String(q || "").trim().toUpperCase();
+  if(idGuess) jobs.push(db.collection("orders").doc(idGuess).get());
+  if(digits && digits.length === 10){
+    jobs.push(db.collection("orders").where("mobile", "==", digits).get());
+  }
+  if(!jobs.length) return Promise.resolve([]);
+  return Promise.all(jobs.map(function(j){ return j.catch(function(){ return null; }); }))
+    .then(function(results){
+      var found = [], seen = {};
+      results.forEach(function(res){
+        if(!res) return;
+        if(res.exists && res.data){
+          var o = Object.assign({ id:res.id }, res.data());
+          if(!seen[o.id]){ seen[o.id] = true; found.push(o); }
+        } else if(res.forEach){
+          res.forEach(function(doc){
+            if(!seen[doc.id]){
+              seen[doc.id] = true;
+              found.push(Object.assign({ id:doc.id }, doc.data()));
+            }
+          });
+        }
+      });
+      found.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+      found.forEach(function(o){
+        if(myOrderIds.indexOf(o.id) < 0) myOrderIds.push(o.id);
+      });
+      if(found.length){ mergeCloudOrders(found, false); startMyOrderListeners(); }
+      return found;
+    });
+}
+function initFirebase(){
+  try{
+    if(typeof firebase === "undefined" || !firebase.firestore){
+      firebaseStatus = "local"; return;
+    }
+    if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    firebaseStatus = "connecting";
+  }catch(e){
+    db = null; firebaseStatus = "error"; return;
+  }
+  db.collection("settings").doc("main").onSnapshot(function(doc){
+    settingsKnown = true;
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    if(doc.exists){
+      var couponsBefore = settings.coupons;
+      var before = JSON.stringify(settingsDocData());
+      settings = Object.assign({}, DEFAULT_SETTINGS, doc.data());
+      settings.coupons = couponsBefore;
+      normalizeSettings();
+      lsSet(LS.settings, settings);
+      initGoogleAnalytics();
+      if(JSON.stringify(settingsDocData()) !== before) refreshStoreFromCloud();
+      else applySettings();
+      refreshAdminFromCloud(["settings", "coupons"]);
+    }
+    maybeSeedCloud();
+  }, cloudError("settings"));
+  db.collection("products").onSnapshot(function(snap){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    cloudProductsLoaded = true;
+    productsSnapshotEmpty = snap.empty;
+    cloudProductIds = [];
+    var list = [];
+    snap.forEach(function(doc){
+      cloudProductIds.push(doc.id);
+      list.push(normalizeProduct(Object.assign({ id:doc.id }, doc.data()), list.length));
+    });
+    if(list.length){
+      list.sort(function(a, b){ return (a.sortOrder || 0) - (b.sortOrder || 0); });
+      if(JSON.stringify(list) !== JSON.stringify(products)){
+        products = list;
+        lsSet(LS.products, products);
+        refreshStoreFromCloud();
+        refreshAdminFromCloud(["products"]);
+      }
+    } else if(settingsKnown && settings.productsInitialized && products.length){
+      products = [];
+      lsSet(LS.products, products);
+      refreshStoreFromCloud();
+      refreshAdminFromCloud(["products"]);
+    }
+    maybeSeedCloud();
+  }, cloudError("products"));
+  db.collection("coupons").onSnapshot(function(snap){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    cloudCouponsLoaded = true;
+    couponsSnapshotEmpty = snap.empty;
+    cloudCouponIds = [];
+    var list = [];
+    snap.forEach(function(doc){
+      cloudCouponIds.push(doc.id);
+      list.push(doc.data());
+    });
+    list.sort(function(a, b){ return String(a.code).localeCompare(String(b.code)); });
+    if(list.length || (settingsKnown && settings.couponsInitialized)){
+      if(JSON.stringify(list) !== JSON.stringify(settings.coupons)){
+        settings.coupons = list;
+        lsSet(LS.settings, settings);
+        refreshAdminFromCloud(["coupons"]);
+      }
+    }
+    maybeSeedCloud();
+  }, cloudError("coupons"));
+  db.collection("reviews").onSnapshot(function(snap){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    cloudReviewsLoaded = true;
+    reviewsSnapshotEmpty = snap.empty;
+    cloudReviewIds = [];
+    var list = [];
+    snap.forEach(function(doc){
+      cloudReviewIds.push(doc.id);
+      list.push(Object.assign({ id:doc.id }, doc.data()));
+    });
+    list = list.filter(function(r){ return r && r.name && r.text && Number(r.rating) >= 1; });
+    list.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+    if(list.length || (settingsKnown && settings.reviewsInitialized)){
+      if(JSON.stringify(list) !== JSON.stringify(reviews)){
+        reviews = list;
+        lsSet(LS.reviews, reviews);
+        refreshStoreFromCloud();
+        refreshAdminFromCloud(["analytics"]);
+      }
+    }
+    maybeSeedCloud();
+  }, cloudError("reviews"));
+  startMyOrderListeners();
 }
 
 /* ---------- init ---------- */
@@ -3229,6 +3772,7 @@ document.getElementById("logoHome").addEventListener("click", function(){
   }
   scrollToId("top");
 });
+initFirebase();
 applySettings();
 initGoogleAnalytics();
 route();
