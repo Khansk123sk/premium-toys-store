@@ -15,6 +15,7 @@
   color-scheme:light dark;
   --bg:#faf7ff; --surface:#ffffff; --surface-alt:#efe9fb; --text:#241243; --dim:#6b5b8f;
   --border:#e4daf5; --accent:#ff4d7e; --ink:#2a1454; --amber:#ffb020; --green:#0e9f6e;
+  --grad-a:#ff4d7e; --grad-b:#ff7a45; --grad-mid:#e84393; --grad-c:#7c3aed;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#160b2e; --surface:#221243; --surface-alt:#2c1854; --text:#f4efff; --dim:#b3a4d6;
@@ -53,7 +54,7 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .logo>span:last-child{min-width:0}
 @media (max-width:480px){.logo-name{font-size:16px}.logo-sub{font-size:11px}.logo-mark{height:40px;width:40px}.header-in{gap:8px}}
 .logo-mark{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;
-  border-radius:16px;background:linear-gradient(to bottom right,#ff4d7e,#7c3aed);color:#fff;
+  border-radius:16px;background:linear-gradient(to bottom right,var(--grad-a),var(--grad-c));color:#fff;
   box-shadow:0 10px 15px -3px rgba(236,72,153,.25)}
 .logo-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:18px;line-height:1.25;font-weight:800}
@@ -85,10 +86,10 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .hero h1{margin-top:16px;font-size:36px;line-height:1.08;font-weight:800}
 @media (min-width:640px){.hero h1{font-size:48px}}
 @media (min-width:1024px){.hero h1{font-size:54.4px}}
-.grad-text{background:linear-gradient(to right,#ffb020,#ff4d7e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-text{background:linear-gradient(to right,var(--amber),var(--grad-a));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-sub{margin-top:16px;max-width:32rem;font-size:18px;font-weight:600;color:rgba(255,255,255,.8)}
 .hero-ctas{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
-.btn-grad{border-radius:999px;background:linear-gradient(to right,#ff4d7e,#ff7a45);color:#fff;
+.btn-grad{border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));color:#fff;
   padding:14px 28px;font-size:16px;font-weight:900;box-shadow:0 20px 25px -5px rgba(219,39,119,.35);
   transition:transform .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn-grad:active{transform:scale(.95)}
@@ -105,7 +106,7 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .hero-imgbox img{aspect-ratio:4/3;width:100%;object-fit:cover}
 .hero-card{position:absolute;bottom:-16px;left:16px;border-radius:16px;background:#fff;color:#2a1454;
   padding:10px 16px;box-shadow:0 20px 25px -5px rgba(0,0,0,.25)}
-.hero-card .k{font-size:12px;font-weight:900;letter-spacing:.025em;text-transform:uppercase;color:#ff4d7e}
+.hero-card .k{font-size:12px;font-weight:900;letter-spacing:.025em;text-transform:uppercase;color:var(--accent)}
 .hero-card .v{font-size:20px;line-height:1;font-weight:800}
 .hero-card .v .fd{font-size:14px;font-weight:700;color:#059669}
 .hero-pill{position:absolute;top:-12px;right:16px;transform:rotate(3deg);border-radius:999px;
@@ -183,14 +184,14 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .mrp{font-weight:700;color:var(--dim);text-decoration:line-through}
 .off{font-weight:900;color:var(--green)}
 .add-btn{margin-top:10px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;
-  border-radius:999px;background:linear-gradient(to right,#ff4d7e,#ff7a45);padding:12px;
+  border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));padding:12px;
   font-weight:900;color:#fff;box-shadow:0 10px 15px -3px rgba(236,72,153,.25);transition:transform .15s}
 .add-btn:active{transform:scale(.97)}
 
 /* giveaway */
 .giveaway{padding-top:56px;scroll-margin-top:96px}
 .giveaway-box{position:relative;overflow:hidden;border-radius:32px;color:#fff;
-  background:linear-gradient(to bottom right,#ff4d7e,#e84393,#7c3aed);
+  background:linear-gradient(to bottom right,var(--grad-a),var(--grad-mid),var(--grad-c));
   padding:36px 20px;box-shadow:0 25px 50px -12px rgba(219,39,119,.25)}
 @media (min-width:640px){.giveaway-box{padding:48px 40px}}
 .giveaway-box .wm{position:absolute;right:-24px;bottom:-32px;transform:rotate(12deg);color:rgba(255,255,255,.15)}
@@ -213,7 +214,7 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .why-card{border-radius:24px;border:1px solid var(--border);background:var(--surface);padding:24px;
   box-shadow:0 1px 2px rgba(36,18,67,.06)}
 .why-ico{display:flex;height:56px;width:56px;align-items:center;justify-content:center;border-radius:16px;
-  background:linear-gradient(to bottom right,#ff4d7e,#7c3aed);color:#fff}
+  background:linear-gradient(to bottom right,var(--grad-a),var(--grad-c));color:#fff}
 .why-card h3{margin-top:16px;font-size:20px;font-weight:800}
 .why-card p{margin-top:6px;font-weight:600;color:var(--dim)}
 
@@ -247,7 +248,7 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
   box-shadow:0 1px 2px rgba(36,18,67,.06)}
 .review-top{display:flex;align-items:center;gap:12px}
 .review-avatar{display:flex;height:46px;width:46px;flex-shrink:0;align-items:center;justify-content:center;
-  border-radius:999px;background:linear-gradient(to bottom right,#ff4d7e,#7c3aed);color:#fff;
+  border-radius:999px;background:linear-gradient(to bottom right,var(--grad-a),var(--grad-c));color:#fff;
   font-size:19px;font-weight:800}
 .review-name{font-size:17px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
 .review-meta{font-size:13px;font-weight:700;color:var(--dim)}
@@ -275,7 +276,7 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
 .bar-val{font-size:13px;font-weight:900;color:var(--dim)}
 .bar{width:100%;max-width:44px;border-radius:10px 10px 4px 4px;min-height:4px;
-  background:linear-gradient(to top,#7c3aed,#ff4d7e)}
+  background:linear-gradient(to top,var(--grad-c),var(--grad-a))}
 .bar-day{font-size:12px;font-weight:800;color:var(--dim)}
 .ana-list{margin-top:14px;display:grid;gap:0;list-style:none;padding:0}
 .ana-list li{display:flex;justify-content:space-between;gap:12px;padding-block:10px;font-weight:700}
@@ -355,7 +356,7 @@ main.home{padding-bottom:112px}
 .btn-outline{flex:1;border-radius:999px;border:2px solid var(--ink);padding:14px;font-weight:900;
   color:var(--text);transition:transform .15s}
 .btn-outline:active{transform:scale(.97)}
-.btn-buy{flex:1;border-radius:999px;background:linear-gradient(to right,#ff4d7e,#ff7a45);padding:14px;
+.btn-buy{flex:1;border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));padding:14px;
   font-weight:900;color:#fff;box-shadow:0 10px 15px -3px rgba(236,72,153,.3);transition:transform .15s}
 .btn-buy:active{transform:scale(.97)}
 .qty{display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid var(--border);
@@ -399,7 +400,7 @@ main.home{padding-bottom:112px}
 .totals .grand .v{font-weight:800}
 .por-note{margin-top:8px;border-radius:16px;background:var(--surface-alt);padding:10px 16px;
   font-size:14px;font-weight:700;color:var(--dim)}
-.checkout-btn{margin-top:16px;width:100%;border-radius:999px;background:linear-gradient(to right,#ff4d7e,#ff7a45);
+.checkout-btn{margin-top:16px;width:100%;border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));
   padding:16px;font-size:18px;font-weight:900;color:#fff;box-shadow:0 20px 25px -5px rgba(236,72,153,.3);transition:transform .15s}
 .checkout-btn:active{transform:scale(.98)}
 .drawer-cap{padding-block:12px;text-align:center;font-size:14px;font-weight:700;color:var(--dim)}
@@ -435,7 +436,7 @@ main.home{padding-bottom:112px}
   font-size:12px;font-weight:900;color:#fff;white-space:nowrap}
 .err-box{margin-top:16px;border-radius:16px;background:#fef2f2;padding:12px 16px;font-weight:700;color:#dc2626}
 @media (prefers-color-scheme:dark){.err-box{background:rgba(69,10,10,.5);color:#fca5a5}}
-.confirm-btn{margin-top:24px;width:100%;border-radius:999px;background:linear-gradient(to right,#ff4d7e,#ff7a45);
+.confirm-btn{margin-top:24px;width:100%;border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));
   padding:16px;font-size:18px;font-weight:900;color:#fff;box-shadow:0 20px 25px -5px rgba(236,72,153,.3);transition:transform .15s}
 .confirm-btn:active{transform:scale(.98)}
 .summary{height:fit-content;border-radius:28.8px;border:1px solid var(--border);background:var(--surface);
@@ -484,11 +485,11 @@ main.home{padding-bottom:112px}
 .order-code{font-size:18px;font-weight:800}
 .status-pill{border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900}
 .st-New{background:#fef3c7;color:#92400e}.st-Confirmed{background:#e0f2fe;color:#075985}
-.st-Shipped{background:#ede9fe;color:#5b21b6}.st-Delivered{background:#d1fae5;color:#065f46}
+.st-Shipped{background:#ede9fe;color:#5b21b6}.st-OutforDelivery{background:#ffedd5;color:#9a3412}.st-Delivered{background:#d1fae5;color:#065f46}
 .st-Cancelled{background:#fee2e2;color:#b91c1c}
 @media (prefers-color-scheme:dark){
   .st-New{background:#451a03;color:#fcd34d}.st-Confirmed{background:#082f49;color:#7dd3fc}
-  .st-Shipped{background:#2e1065;color:#c4b5fd}.st-Delivered{background:#022c22;color:#6ee7b7}
+  .st-Shipped{background:#2e1065;color:#c4b5fd}.st-OutforDelivery{background:#431407;color:#fdba74}.st-Delivered{background:#022c22;color:#6ee7b7}
   .st-Cancelled{background:#450a0a;color:#fca5a5}}
 .order-when{font-size:14px;font-weight:700;color:var(--dim)}
 .order-total{margin-left:auto;font-size:20px;font-weight:800}
@@ -531,7 +532,7 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .pin-card{width:min(420px,100%);border-radius:32px;border:1px solid var(--border);background:var(--surface);
   padding:36px 28px;text-align:center;box-shadow:0 25px 50px -12px rgba(36,18,67,.25)}
 .pin-lock{margin:0 auto 16px;display:flex;height:72px;width:72px;align-items:center;justify-content:center;
-  border-radius:24px;background:linear-gradient(to bottom right,#ff4d7e,#7c3aed);color:#fff}
+  border-radius:24px;background:linear-gradient(to bottom right,var(--grad-a),var(--grad-c));color:#fff}
 .pin-card h1{font-size:28px;font-weight:800}
 .pin-card p{margin:10px 0 20px;font-weight:600;color:var(--dim)}
 .pin-input{text-align:center;font-size:24px;letter-spacing:.45em;font-weight:900}
@@ -667,7 +668,96 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
   .card-actions .add-btn svg{width:16px;height:16px;flex-shrink:0}
   .btn-grad,.btn-ghostlight{padding:13px 20px;font-size:15px}
 }
+
+/* ===== Customer themes (Settings se rang badlo) ===== */
+html[data-theme="purple"]{color-scheme:light;--bg:#faf7ff;--surface:#ffffff;--surface-alt:#efe9fb;--text:#241243;--dim:#6b5b8f;--border:#e4daf5;--accent:#ff4d7e;--ink:#2a1454;--amber:#ffb020;--green:#0e9f6e;--grad-a:#ff4d7e;--grad-b:#ff7a45;--grad-mid:#e84393;--grad-c:#7c3aed}
+html[data-theme="ocean"]{color-scheme:light;--bg:#f2f7ff;--surface:#ffffff;--surface-alt:#e0ebfc;--text:#0b1f42;--dim:#4c628c;--border:#cfdef6;--accent:#0070e0;--ink:#0a1f4d;--amber:#ffb020;--green:#0e9f6e;--grad-a:#0077ff;--grad-b:#00b4d8;--grad-mid:#0090e8;--grad-c:#1d4ed8}
+html[data-theme="emerald"]{color-scheme:light;--bg:#f1faf4;--surface:#ffffff;--surface-alt:#d9f2e2;--text:#0a2a1c;--dim:#446d58;--border:#c6e8d3;--accent:#059669;--ink:#06301f;--amber:#ffb020;--green:#0e9f6e;--grad-a:#059669;--grad-b:#2fbf71;--grad-mid:#0e9f6e;--grad-c:#047857}
+html[data-theme="sunset"]{color-scheme:light;--bg:#fff7ee;--surface:#ffffff;--surface-alt:#ffe7d1;--text:#3a1c07;--dim:#8a6248;--border:#f2dbc2;--accent:#f06414;--ink:#3d1a04;--amber:#ffb020;--green:#0e9f6e;--grad-a:#ff6a00;--grad-b:#ff9500;--grad-mid:#ff8a3d;--grad-c:#d6336c}
+html[data-theme="pink"]{color-scheme:light;--bg:#fff4f9;--surface:#ffffff;--surface-alt:#ffdfee;--text:#3d0a2a;--dim:#8a5578;--border:#f3cfe2;--accent:#e01e7e;--ink:#38082a;--amber:#ffb020;--green:#0e9f6e;--grad-a:#ec008c;--grad-b:#ff6fb5;--grad-mid:#e84393;--grad-c:#9333ea}
+html[data-theme="midnight"]{color-scheme:dark;--bg:#130a26;--surface:#201240;--surface-alt:#2b1954;--text:#f4efff;--dim:#b3a4d6;--border:#3b2568;--accent:#ff5c8a;--ink:#1d0d3d;--amber:#ffb020;--green:#2fce96;--grad-a:#ff4d7e;--grad-b:#ff7a45;--grad-mid:#e84393;--grad-c:#7c3aed}
+
+/* ===== Menu button + menu drawer ===== */
+.menu-btn{flex-shrink:0}
+.drawer.left{left:0;right:auto}
+.drawer.wide{max-width:34rem}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.menu-head{display:flex;align-items:center;gap:14px;padding:22px 20px;color:#fff;
+  background:linear-gradient(135deg,var(--grad-a),var(--grad-c))}
+.menu-avatar{display:flex;height:54px;width:54px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:16px;background:rgba(255,255,255,.22);font-size:24px;font-weight:800}
+.menu-head .who{min-width:0;flex:1}
+.menu-head .who .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:20px;font-weight:800;line-height:1.25}
+.menu-head .who .s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+.menu-close{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:14px;background:rgba(255,255,255,.2);color:#fff}
+.menu-list{flex:1;overflow-y:auto;padding:10px 14px 18px}
+.menu-sec{padding:16px 10px 6px;font-size:12px;font-weight:900;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim)}
+.menu-item{display:flex;width:100%;align-items:center;gap:14px;padding:12px 10px;border-radius:14px;
+  text-align:left;font-weight:800;font-size:16px}
+.menu-item:hover,.menu-item:active{background:var(--surface-alt)}
+.menu-item .mi-ico{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:14px;background:var(--surface-alt);color:var(--accent)}
+.menu-item .mi-main{min-width:0;flex:1}
+.menu-item .mi-sub{display:block;font-size:13px;font-weight:700;color:var(--dim)}
+.menu-item .mi-badge{display:flex;height:24px;min-width:24px;align-items:center;justify-content:center;
+  border-radius:999px;background:var(--amber);padding-inline:6px;font-size:12px;font-weight:900;color:#2a1454}
+.menu-item .mi-chev{color:var(--dim);flex-shrink:0}
+.menu-foot{border-top:1px solid var(--border);padding:14px 20px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-size:13px;font-weight:800;color:var(--dim);text-align:center}
+
+/* ===== Settings drawer ===== */
+.set-sec + .set-sec{margin-top:30px}
+.set-sec h3{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800}
+.set-sec h3 svg{color:var(--accent)}
+.set-sec .set-sub{margin-top:4px;font-size:14px;font-weight:600;color:var(--dim);line-height:1.55}
+.theme-grid{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-swatch{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;
+  border:2px solid var(--border);border-radius:16px;background:var(--surface);
+  font-size:13px;font-weight:900;line-height:1.2;text-align:center}
+.theme-swatch[aria-pressed="true"]{border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.theme-dot{height:38px;width:38px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.set-save{margin-top:18px;width:100%}
+.set-clear{margin-top:12px;width:100%;padding:10px;font-weight:900;color:#dc2626}
+.set-saved{margin-top:12px;display:flex;align-items:center;gap:8px;border-radius:14px;
+  background:var(--surface-alt);padding:11px 14px;font-size:14px;font-weight:800}
+.set-saved svg{color:var(--green);flex-shrink:0}
+
+/* ===== My Orders drawer + timeline ===== */
+.order-card{margin-top:14px;border:1px solid var(--border);border-radius:20px;background:var(--surface);
+  padding:18px;box-shadow:0 1px 2px rgba(36,18,67,.06)}
+.order-items .oi{display:flex;min-width:0;align-items:center;gap:10px}
+.order-items .oi img{height:44px;width:44px;flex-shrink:0;border-radius:10px;object-fit:cover}
+.timeline li.current{color:var(--text)}
+.timeline li.current .dot{background:var(--accent);color:#fff;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tl-sub{display:block;margin-top:1px;font-size:13px;font-weight:600;color:var(--dim)}
+.cur-tag{margin-left:8px;border-radius:999px;background:var(--accent);padding:2px 9px;
+  font-size:11px;font-weight:900;color:#fff;vertical-align:2px;white-space:nowrap}
+.orders-note{border-radius:14px;background:var(--surface-alt);padding:12px 14px;
+  font-size:14px;font-weight:700;color:var(--dim);line-height:1.55}
+
+/* mobile header: menu button ke saath bhi shop ka naam pura dikhe */
+@media (max-width:480px){
+  .header-in{gap:6px}
+  .icon-btn{height:40px;width:40px}
+  .logo{gap:8px}
+  .logo-mark{height:36px;width:36px;border-radius:12px}
+  .logo-name{font-size:15px;letter-spacing:-.01em}
+  .header-right{gap:6px}
+  .cart-btn{padding:9px 12px}
+}
 </style>
+<script>
+/* Settings mein chuna theme pehle paint se pehle lagao, taaki rang flash na ho. */
+(function(){try{var t=JSON.parse(localStorage.getItem("toysStore.theme.v1")||'""');
+if(["purple","ocean","emerald","sunset","pink","midnight"].indexOf(t)>=0)
+document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
 </head>
 <body>
 <div id="storeView">
@@ -676,6 +766,9 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
   </div>
   <header class="site">
     <div class="wrap header-in">
+      <button class="icon-btn menu-btn" id="openMenu" aria-label="Menu kholo — Settings, Mere Orders aur zyada">
+        <span id="menuIcon"></span>
+      </button>
       <button class="logo" id="logoHome" aria-label="Premium Toys Store home">
         <span class="logo-mark" id="logoMark"></span>
         <span>
@@ -686,6 +779,7 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
       <nav class="header-nav" aria-label="Main navigation">
         <button data-hnav="top">Home</button>
         <button data-hnav="shop">Toys</button>
+        <button id="hnavOrders">Orders</button>
         <button data-hnav="giveaway">Giveaway</button>
         <button data-hnav="reviews">Reviews</button>
         <button data-hnav="contact">Contact</button>
@@ -763,6 +857,11 @@ var ICON_PATHS = {
   refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  menu:'<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+  sliders:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
   star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
 };
 function icon(name, size){
@@ -771,7 +870,7 @@ function icon(name, size){
 }
 
 /* ---------- data (same browser storage as before) ---------- */
-var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1" };
+var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1" };
 var DEFAULT_FAQS = [
   { q:"Payment kaise karna hai?", a:"Cash on Delivery hai — toy aapke ghar pahunch jaye, tabhi cash dena hai. Online payment ki zaroorat nahi. UPI on Delivery bhi chun sakte hain, delivery ke time par UPI se payment ho jayega." },
   { q:"Delivery ka charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein. Koi extra charge nahi." },
@@ -830,6 +929,28 @@ var wishlist = lsGet(LS.wishlist, []);
 if(!Array.isArray(wishlist)) wishlist = [];
 var recentIds = lsGet(LS.recent, []);
 if(!Array.isArray(recentIds)) recentIds = [];
+/* Customer profile (naam/address) + theme — isi browser mein save, checkout par auto-fill. */
+var profile = lsGet(LS.profile, {});
+if(!profile || typeof profile !== "object") profile = {};
+["name","mobile","address","city","state","pin"].forEach(function(k){
+  profile[k] = typeof profile[k] === "string" ? profile[k] : "";
+});
+var THEMES = [
+  { id:"purple",   name:"Royal Purple",  dot:"linear-gradient(135deg,#ff4d7e,#7c3aed)" },
+  { id:"ocean",    name:"Ocean Blue",    dot:"linear-gradient(135deg,#0077ff,#00b4d8)" },
+  { id:"emerald",  name:"Emerald Green", dot:"linear-gradient(135deg,#059669,#2fbf71)" },
+  { id:"sunset",   name:"Sunset Orange", dot:"linear-gradient(135deg,#ff6a00,#ffb020)" },
+  { id:"pink",     name:"Gulabi Pink",   dot:"linear-gradient(135deg,#ec008c,#ff6fb5)" },
+  { id:"midnight", name:"Midnight Dark", dot:"linear-gradient(135deg,#2a1454,#ff4d7e)" }
+];
+var customerTheme = lsGet(LS.theme, "");
+if(!THEMES.some(function(t){ return t.id === customerTheme; })) customerTheme = "";
+function applyTheme(id, save){
+  if(!THEMES.some(function(t){ return t.id === id; })) return;
+  customerTheme = id;
+  document.documentElement.setAttribute("data-theme", id);
+  if(save) lsSet(LS.theme, id);
+}
 var appliedCoupon = lsGet(LS.coupon, "");
 if(typeof appliedCoupon !== "string") appliedCoupon = "";
 /* Reviews: shuru mein bilkul khaali — sirf customer ke khud likhe reviews dikhte hain. */
@@ -1307,30 +1428,47 @@ function trackHtml(){
     + '<button class="btn-grad" type="submit" style="padding:13px 26px">Status Dekho</button></form>'
     + '<div class="track-result" id="trackResult" role="status"></div></div></section>';
 }
+function statusClass(st){ return "st-" + String(st || "").replace(/[^A-Za-z]/g, ""); }
 function orderStatusHtml(o){
-  var steps = ["New","Confirmed","Shipped","Delivered"];
+  var steps = ["New","Confirmed","Shipped","Out for Delivery","Delivered"];
   var labels = { New:"Order mil gaya", Confirmed:"Call par confirm ho gaya",
-                 Shipped:"Toy bhej diya gaya", Delivered:"Toy mil gaya 🎉" };
+                 Shipped:"Toy bhej diya gaya", "Out for Delivery":"Delivery ke liye nikal gaya",
+                 Delivered:"Toy mil gaya 🎉" };
+  var subs = { New:"Hum call karke order confirm karenge",
+               Confirmed:"Order pakka ho gaya, packing shuru",
+               Shipped:"Toy courier ko de diya gaya hai",
+               "Out for Delivery":"Delivery wala aapke area mein hai — phone paas rakho",
+               Delivered:"Dhanyavaad! Toy pasand aaya to review zaroor likho ⭐" };
   var idx = steps.indexOf(o.status);
   var when = new Date(o.date).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" });
   var head = '<div class="order-top"><span class="order-code font-display">'+esc(o.id)+'</span>'
-    + '<span class="status-pill st-'+esc(o.status)+'">'+esc(o.status)+'</span>'
+    + '<span class="status-pill '+statusClass(o.status)+'">'+esc(o.status)+'</span>'
     + '<span class="order-when">'+esc(when)+'</span>'
     + '<span class="order-total font-display">'+(o.total>0 ? inr(o.total) : "Price call par")+'</span></div>'
     + '<ul class="order-items">' + o.items.map(function(i){
-        return '<li><span>'+esc(i.name)+' <span class="q">× '+i.qty+'</span></span>'
+        var prod = byId(i.id), img = prod && (prod.images||[])[0];
+        return '<li><span class="oi">' + (img ? '<img src="'+esc(img)+'" alt="">' : '')
+          + '<span>'+esc(i.name)+' <span class="q">× '+i.qty+'</span></span></span>'
           + '<span>'+(i.price==null ? "Price on Request" : inr(i.price*i.qty))+'</span></li>';
       }).join("") + '</ul>'
     + '<p style="margin-top:10px;font-weight:700;color:var(--dim)">'
     + esc(o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery") + ' • Free Delivery'
-    + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '') + '</p>';
+    + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '') + '</p>'
+    + '<div class="order-addr"><span class="b">📍 Delivery Address</span>'
+    + '<div class="d">'+esc(o.name || "")+(o.mobile ? ' • 📱 '+esc(o.mobile) : '')+'</div>'
+    + '<div class="d">'+esc(o.address || "")
+    + (o.city ? ', '+esc(o.city) : '') + (o.state ? ', '+esc(o.state) : '')
+    + (o.pin ? ' — '+esc(o.pin) : '') + '</div></div>';
   if(o.status === "Cancelled"){
     return head + '<p class="err-box">Ye order cancel ho gaya hai. Koi sawaal ho to humse baat karo.</p>';
   }
   return head + '<ol class="timeline">' + steps.map(function(st, i){
-      var done = i <= idx;
-      return '<li class="'+(done ? "done" : "")+'"><span class="dot">'
-        + (done ? icon("check",14) : (i+1)) + '</span><span>'+labels[st]+'</span></li>';
+      var done = i < idx || o.status === "Delivered";
+      var cur = i === idx && o.status !== "Delivered";
+      return '<li class="'+(done ? "done" : "")+(cur ? " current" : "")+'"><span class="dot">'
+        + (done ? icon("check",14) : (i+1)) + '</span><span><span>'+labels[st]+'</span>'
+        + (cur ? '<span class="cur-tag">Abhi yahan hai</span>' : '')
+        + '<span class="tl-sub">'+subs[st]+'</span></span></li>';
     }).join("") + '</ol>';
 }
 function wireTrack(){
@@ -1404,7 +1542,9 @@ function footerHtml(){
     + '<button data-scroll="shop">Saare Toys Dekho</button>'
     + '<button data-scroll="giveaway">🎁 Giveaway — Pehle 300 Followers</button>'
     + '<button data-scroll="reviews">⭐ Customer Reviews</button>'
-    + '<button data-scroll="track">📦 Mera Order Track Karo</button>'
+    + '<button id="footerOrders">📦 Mere Orders</button>'
+    + '<button data-scroll="track">🔍 Order ID Se Track Karo</button>'
+    + '<button id="footerSettings">⚙️ Settings — Theme Aur Address</button>'
     + '<button data-scroll="faq">❓ Sawaal-Jawaab (FAQ)</button>'
     + '<button data-scroll="contact">💬 Contact Karo</button>'
     + '<button id="footerWish">❤️ Meri Wishlist</button>'
@@ -1421,6 +1561,8 @@ function renderHome(){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-scroll")); });
   });
   document.getElementById("footerCart").addEventListener("click", openCart);
+  document.getElementById("footerOrders").addEventListener("click", openOrders);
+  document.getElementById("footerSettings").addEventListener("click", openSettings);
   document.getElementById("footerWish").addEventListener("click", openWishlist);
   document.getElementById("searchInput").addEventListener("input", function(){
     searchQ = this.value; renderGrid();
@@ -1565,12 +1707,13 @@ function renderBottomNav(){
     '<button data-nav="top">'+icon("home",20)+'Home</button>'
     + '<button data-nav="shop">'+icon("blocks",20)+'Toys</button>'
     + '<button id="navWish">'+icon("heart",20)+(wishlist.length ? "Wishlist ("+wishlist.length+")" : "Wishlist")+'</button>'
-    + '<button data-nav="giveaway">'+icon("gift",20)+'Giveaway</button>'
+    + '<button id="navOrders">'+icon("package",20)+(orders.length ? "Orders ("+orders.length+")" : "Orders")+'</button>'
     + '<button id="navCart">'+icon("cart",20)+(n>0 ? "Cart ("+n+")" : "Cart")+'</button>';
   Array.prototype.forEach.call(nav.querySelectorAll("[data-nav]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-nav")); });
   });
   document.getElementById("navCart").addEventListener("click", openCart);
+  document.getElementById("navOrders").addEventListener("click", openOrders);
   document.getElementById("navWish").addEventListener("click", openWishlist);
 }
 function renderView(){
@@ -1811,15 +1954,17 @@ function renderCheckout(){
   document.getElementById("viewRoot").innerHTML =
     '<main class="page"><button class="back-btn" id="coBack">'+icon("chevL",20)+'Wapas Shopping</button>'
     + '<h1 class="font-display">Checkout</h1>'
-    + '<p class="sub">Bas address bhar do — paise toy ghar pahunchne par dene hain (Cash on Delivery).</p>'
+    + '<p class="sub">Bas address bhar do — paise toy ghar pahunchne par dene hain (Cash on Delivery).'
+    + (profile.name ? ' <strong style="color:var(--green)">✓ Aapki saved jaankari bhar di hai — check karke order karo.</strong>' : '')
+    + '</p>'
     + '<div class="co-grid"><form class="panel-card" id="checkoutForm" novalidate>'
     + '<h2 class="font-display">Delivery Details</h2><div class="form-grid">'
-    + '<div class="field"><label for="coName">Poora Naam *</label><input class="input" id="coName" autocomplete="name" placeholder="e.g. Priya Sharma"></div>'
-    + '<div class="field"><label for="coPhone">Mobile Number *</label><input class="input" id="coPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>'
-    + '<div class="field full"><label for="coAddress">Poora Address *</label><textarea class="input" id="coAddress" rows="3" autocomplete="street-address" placeholder="Ghar number, gali, area, landmark…"></textarea></div>'
-    + '<div class="field"><label for="coCity">Sheher (City) *</label><input class="input" id="coCity" autocomplete="address-level2" placeholder="e.g. Lucknow"></div>'
-    + '<div class="field"><label for="coState">State *</label><input class="input" id="coState" autocomplete="address-level1" placeholder="e.g. Uttar Pradesh"></div>'
-    + '<div class="field"><label for="coPin">PIN Code *</label><input class="input" id="coPin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN"></div>'
+    + '<div class="field"><label for="coName">Poora Naam *</label><input class="input" id="coName" value="'+esc(profile.name || "")+'" autocomplete="name" placeholder="e.g. Priya Sharma"></div>'
+    + '<div class="field"><label for="coPhone">Mobile Number *</label><input class="input" id="coPhone" value="'+esc(profile.mobile || "")+'" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>'
+    + '<div class="field full"><label for="coAddress">Poora Address *</label><textarea class="input" id="coAddress" rows="3" autocomplete="street-address" placeholder="Ghar number, gali, area, landmark…">'+esc(profile.address || "")+'</textarea></div>'
+    + '<div class="field"><label for="coCity">Sheher (City) *</label><input class="input" id="coCity" value="'+esc(profile.city || "")+'" autocomplete="address-level2" placeholder="e.g. Lucknow"></div>'
+    + '<div class="field"><label for="coState">State *</label><input class="input" id="coState" value="'+esc(profile.state || "")+'" autocomplete="address-level1" placeholder="e.g. Uttar Pradesh"></div>'
+    + '<div class="field"><label for="coPin">PIN Code *</label><input class="input" id="coPin" value="'+esc(profile.pin || "")+'" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN"></div>'
     + '<div class="field"><label for="coNote">Note (optional)</label><input class="input" id="coNote" placeholder="Kuch khaas baat?"></div>'
     + '</div>'
     + '<h2 class="font-display" style="margin-top:28px">Payment — delivery ke time par</h2>'
@@ -1880,6 +2025,9 @@ function renderCheckout(){
       total: t.total, porItems: t.por, status: "New"
     };
     orders.unshift(order); lsSet(LS.orders, orders);
+    /* Checkout ki jaankari profile mein save — agli baar auto-fill hogi. */
+    profile = { name:name, mobile:phone, address:address, city:city, state:state, pin:pin };
+    lsSet(LS.profile, profile);
     trackEvent("order_placed", { value: order.total });
     cart = {}; lsSet(LS.cart, cart);
     appliedCoupon = ""; lsSet(LS.coupon, "");
@@ -1899,21 +2047,13 @@ function renderSuccess(){
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID</span><span class="v font-display">'+esc(o.id)+'</span></p>'
     + '<div class="success-btns"><button class="btn-grad" id="shopMore">Aur Toys Dekho 🧸</button>'
-    + '<button class="btn-outline" id="trackMine" style="flex:none;padding:14px 26px">📦 Mera Order Track Karo</button>'
+    + '<button class="btn-outline" id="trackMine" style="flex:none;padding:14px 26px">📦 Mera Order Dekho</button>'
     + (wa ? '<a class="btn-wa" target="_blank" rel="noreferrer" href="https://wa.me/'+wa+'?text='
         + encodeURIComponent("Namaste! Maine order kiya hai. Order ID: " + o.id) + '">'
         + icon("msg",20) + 'WhatsApp Par Baat Karo</a>' : '')
     + '</div></main>';
   document.getElementById("shopMore").addEventListener("click", function(){ scrollToId("shop"); });
-  document.getElementById("trackMine").addEventListener("click", function(){
-    view = "home"; renderView();
-    requestAnimationFrame(function(){
-      var el = document.getElementById("track");
-      if(el) el.scrollIntoView({ behavior:"smooth" });
-      var input = document.getElementById("trackInput");
-      if(input){ input.value = o.id; document.getElementById("trackForm").requestSubmit(); }
-    });
-  });
+  document.getElementById("trackMine").addEventListener("click", openOrders);
 }
 </script>
 <script>
@@ -2172,7 +2312,7 @@ function adminOrders(){
       + '<p class="s">Jab customer order karega, woh yahan dikhega — naam, mobile, address sab ke saath.</p></div></section>';
     return;
   }
-  var statuses = ["New","Confirmed","Shipped","Delivered","Cancelled"];
+  var statuses = ["New","Confirmed","Shipped","Out for Delivery","Delivered","Cancelled"];
   body.innerHTML = '<section class="seller-sec" aria-label="Orders"><ul style="list-style:none;padding:0;display:grid;gap:16px">'
     + orders.map(function(o, idx){
         var d = new Date(o.date);
@@ -2180,7 +2320,7 @@ function adminOrders(){
         var addr = [o.address, o.city, o.state].filter(Boolean).join(", ") + " — " + o.pin;
         return '<li class="seller-card"><div class="order-top">'
           + '<span class="order-code font-display">'+esc(o.id)+'</span>'
-          + '<span class="status-pill st-'+esc(o.status)+'">'+esc(o.status)+'</span>'
+          + '<span class="status-pill '+statusClass(o.status)+'">'+esc(o.status)+'</span>'
           + '<span class="order-when">'+esc(when)+'</span>'
           + '<span class="order-total font-display">'
           + (o.total>0 ? inr(o.total) : "Price confirm karna hai")
@@ -2614,13 +2754,181 @@ function adminData(){
   });
 }
 
+
+/* ---------- menu drawer (logo ke side wala ☰ button) ---------- */
+function menuItemHtml(action, ico, title, sub, badge){
+  return '<button class="menu-item" data-menu="'+action+'">'
+    + '<span class="mi-ico">'+icon(ico,22)+'</span>'
+    + '<span class="mi-main">'+title+'<span class="mi-sub">'+sub+'</span></span>'
+    + (badge ? '<span class="mi-badge">'+badge+'</span>' : '')
+    + '<span class="mi-chev">'+icon("chevR",20)+'</span></button>';
+}
+function openMenu(){
+  var who = profile.name ? profile.name : "Namaste! 👋";
+  var whoSub = profile.name
+    ? (profile.mobile ? "📱 " + profile.mobile : "Aapka account")
+    : (settings.shopName || "Premium Toys Store");
+  var initial = profile.name ? esc(profile.name.trim().charAt(0).toUpperCase()) : icon("user",26);
+  openOverlay('<div class="drawer left animate-pop" role="dialog" aria-modal="true" aria-label="Menu">'
+    + '<div class="menu-head"><span class="menu-avatar font-display">'+initial+'</span>'
+    + '<span class="who"><span class="n font-display">'+esc(who)+'</span>'
+    + '<span class="s">'+esc(whoSub)+'</span></span>'
+    + '<button class="menu-close" id="menuClose" aria-label="Menu band karo">'+icon("x",22)+'</button></div>'
+    + '<div class="menu-list">'
+    + '<p class="menu-sec">Mera Account</p>'
+    + menuItemHtml("orders","package","Mere Orders","Order kahan pahuncha, yahan dekho", orders.length || "")
+    + menuItemHtml("settings","sliders","Settings","Theme color, apna naam aur address", "")
+    + menuItemHtml("wishlist","heart","Meri Wishlist","Pasand kiye hue toys", wishlist.length || "")
+    + menuItemHtml("cart","cart","Mera Cart","Cart mein rakhe toys", cartCount() || "")
+    + '<p class="menu-sec">Shopping</p>'
+    + menuItemHtml("shop","blocks","Saare Toys","Cube Track, Fridge, Kitchen Set", "")
+    + menuItemHtml("giveaway","gift","FREE Giveaway 🎁","Pehle 300 followers ko free toy", "")
+    + menuItemHtml("reviews","star","Customer Reviews","Customers ne kya kaha", "")
+    + '<p class="menu-sec">Madad</p>'
+    + menuItemHtml("track","truck","Order Track Karo","Order ID ya mobile se status dekho", "")
+    + menuItemHtml("faq","help","Sawaal-Jawaab (FAQ)","Delivery, payment, return", "")
+    + menuItemHtml("contact","msg","Contact Karo","Koi sawaal ho to baat karo", "")
+    + '</div>'
+    + '<div class="menu-foot">🚚 Free Delivery — Poore India &nbsp;•&nbsp; 💵 Cash on Delivery</div>'
+    + '</div>');
+  document.getElementById("menuClose").addEventListener("click", closeOverlay);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-menu]"), function(b){
+    b.addEventListener("click", function(){
+      var a = b.getAttribute("data-menu");
+      if(a === "orders") openOrders();
+      else if(a === "settings") openSettings();
+      else if(a === "wishlist") openWishlist();
+      else if(a === "cart") openCart();
+      else { closeOverlay(); scrollToId(a); }
+    });
+  });
+}
+
+/* ---------- settings drawer: theme color + naam/address ---------- */
+function openSettings(){
+  var cur = customerTheme || "purple";
+  var swatches = THEMES.map(function(t){
+    return '<button class="theme-swatch" data-theme-pick="'+t.id+'" aria-pressed="'+(t.id === cur)+'"'
+      + ' aria-label="'+t.name+' theme lagao"><span class="theme-dot" style="background:'+t.dot+'"></span>'
+      + t.name + (t.id === cur ? ' ✓' : '') + '</button>';
+  }).join("");
+  var hasProfile = !!(profile.name || profile.mobile || profile.address);
+  openOverlay('<div class="drawer left animate-pop" role="dialog" aria-modal="true" aria-label="Settings">'
+    + '<div class="drawer-head"><h2 class="font-display">⚙️ Settings</h2>'
+    + '<button class="close-soft" id="setClose" aria-label="Settings band karo">'+icon("x",22)+'</button></div>'
+    + '<div class="drawer-body">'
+    + '<section class="set-sec"><h3 class="font-display">'+icon("palette",22)+'Theme Color</h3>'
+    + '<p class="set-sub">Website ka rang chuno — turant badal jayega aur yaad bhi rahega.</p>'
+    + '<div class="theme-grid">'+swatches+'</div></section>'
+    + '<section class="set-sec"><h3 class="font-display">'+icon("user",22)+'Mera Naam Aur Address</h3>'
+    + '<p class="set-sub">Apni jaankari save kar lo — order karte time checkout par apne aap bhar jayegi, baar-baar likhna nahi padega.</p>'
+    + (hasProfile ? '<p class="set-saved">'+icon("check",18)+'Jaankari saved hai'
+        + (profile.name ? ' — '+esc(profile.name) : '')+'</p>' : '')
+    + '<form id="profileForm" novalidate><div class="form-grid" style="grid-template-columns:1fr">'
+    + '<div class="field"><label for="pfName">Poora Naam</label>'
+    + '<input class="input" id="pfName" autocomplete="name" placeholder="e.g. Priya Sharma" value="'+esc(profile.name)+'"></div>'
+    + '<div class="field"><label for="pfMobile">Mobile Number</label>'
+    + '<input class="input" id="pfMobile" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" value="'+esc(profile.mobile)+'"></div>'
+    + '<div class="field"><label for="pfAddress">Poora Address</label>'
+    + '<textarea class="input" id="pfAddress" rows="3" autocomplete="street-address" placeholder="Ghar number, gali, area, landmark…">'+esc(profile.address)+'</textarea></div>'
+    + '<div class="field"><label for="pfCity">Sheher (City)</label>'
+    + '<input class="input" id="pfCity" autocomplete="address-level2" placeholder="e.g. Lucknow" value="'+esc(profile.city)+'"></div>'
+    + '<div class="field"><label for="pfState">State</label>'
+    + '<input class="input" id="pfState" autocomplete="address-level1" placeholder="e.g. Uttar Pradesh" value="'+esc(profile.state)+'"></div>'
+    + '<div class="field"><label for="pfPin">PIN Code</label>'
+    + '<input class="input" id="pfPin" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN" value="'+esc(profile.pin)+'"></div>'
+    + '</div><div id="pfError"></div>'
+    + '<button class="btn-grad set-save" type="submit">Save Karo ✓</button></form>'
+    + (hasProfile ? '<button class="set-clear" id="pfClear">Saved jaankari hatao</button>' : '')
+    + '</section></div>'
+    + '<div class="menu-foot">Jaankari sirf isi phone par save hoti hai</div>'
+    + '</div>');
+  document.getElementById("setClose").addEventListener("click", closeOverlay);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-theme-pick]"), function(b){
+    b.addEventListener("click", function(){
+      applyTheme(b.getAttribute("data-theme-pick"), true);
+      var t = THEMES.filter(function(x){ return x.id === customerTheme; })[0];
+      toast("Theme badal gaya — " + (t ? t.name : "") + " 🎨");
+      openSettings(); /* ✓ nishan naye rang par le jao */
+    });
+  });
+  document.getElementById("profileForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("pfName").value.trim();
+    var mobile = document.getElementById("pfMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+    var address = document.getElementById("pfAddress").value.trim();
+    var city = document.getElementById("pfCity").value.trim();
+    var state = document.getElementById("pfState").value.trim();
+    var pin = document.getElementById("pfPin").value.trim();
+    var error = "";
+    if(!name && !mobile && !address) error = "Pehle apna naam, mobile ya address likho.";
+    else if(mobile && !/^[6-9]\d{9}$/.test(mobile)) error = "Mobile number sahi 10-digit ka likho.";
+    else if(pin && !/^\d{6}$/.test(pin)) error = "PIN code 6 digit ka hona chahiye.";
+    if(error){
+      document.getElementById("pfError").innerHTML = '<p class="err-box" role="alert">'+esc(error)+'</p>';
+      return;
+    }
+    profile = { name:name, mobile:mobile, address:address, city:city, state:state, pin:pin };
+    lsSet(LS.profile, profile);
+    toast("Jaankari save ho gayi ✓ Checkout par apne aap bharegi.");
+    openSettings();
+  });
+  var clearBtn = document.getElementById("pfClear");
+  if(clearBtn) clearBtn.addEventListener("click", function(){
+    profile = { name:"", mobile:"", address:"", city:"", state:"", pin:"" };
+    lsSet(LS.profile, profile);
+    toast("Saved jaankari hata di gayi.");
+    openSettings();
+  });
+}
+
+/* ---------- my orders drawer: detail + delivery progress ---------- */
+function openOrders(){
+  var body;
+  if(orders.length){
+    body = '<p class="orders-note">📦 Aapke order ka status yahin dikhta hai — '
+      + 'order milne se lekar toy ghar pahunchne tak. Status badalte hi yahan update ho jayega, '
+      + 'aur confirm karne ke liye hum call bhi karenge.</p>'
+      + orders.map(function(o){
+          return '<div class="order-card">' + orderStatusHtml(o) + '</div>';
+        }).join("")
+      + '<button class="chip-btn" id="ordersTrack" style="margin-top:18px">'
+      + icon("search",18)+'Order ID se track karo</button>';
+  } else {
+    body = '<div class="cart-empty" style="padding:32px 8px">'+icon("package",64)
+      + '<p class="t font-display">Abhi koi order nahi hai</p>'
+      + '<p class="s">Jab aap toy order karoge, uski poori detail aur '
+      + 'delivery kahan tak pahunchi — sab yahin dikhega.</p>'
+      + '<button class="btn-grad" id="ordersShop" style="margin-top:20px">Toys Dekho 🧸</button>'
+      + '<button class="chip-btn" id="ordersTrack" style="margin-top:12px">'
+      + icon("search",18)+'Order ID se track karo</button></div>';
+  }
+  openOverlay('<div class="drawer left wide animate-pop" role="dialog" aria-modal="true" aria-label="Mere Orders">'
+    + '<div class="drawer-head"><h2 class="font-display">Mere Orders'
+    + (orders.length ? ' <span class="c">('+orders.length+')</span>' : '') + '</h2>'
+    + '<button class="close-soft" id="ordersClose" aria-label="Orders band karo">'+icon("x",22)+'</button></div>'
+    + '<div class="drawer-body">'+body+'</div>'
+    + '<div class="menu-foot">🚚 Free Delivery &nbsp;•&nbsp; 💵 Paise toy milne par hi dene hain</div>'
+    + '</div>');
+  document.getElementById("ordersClose").addEventListener("click", closeOverlay);
+  var shopBtn = document.getElementById("ordersShop");
+  if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
+  document.getElementById("ordersTrack").addEventListener("click", function(){
+    closeOverlay(); scrollToId("track");
+  });
+}
+
 /* ---------- init ---------- */
 document.getElementById("marqueeTrack").innerHTML = marqueeHtml();
 document.getElementById("logoMark").innerHTML = icon("blocks",24);
 document.getElementById("cartIcon").innerHTML = icon("cart",20);
 document.getElementById("wishIcon").innerHTML = icon("heart",20);
+document.getElementById("menuIcon").innerHTML = icon("menu",22);
 document.getElementById("openCart").addEventListener("click", openCart);
 document.getElementById("openWishlist").addEventListener("click", openWishlist);
+document.getElementById("openMenu").addEventListener("click", openMenu);
+document.getElementById("hnavOrders").addEventListener("click", openOrders);
+if(customerTheme) applyTheme(customerTheme, false);
 Array.prototype.forEach.call(document.querySelectorAll("[data-hnav]"), function(b){
   b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-hnav")); });
 });
