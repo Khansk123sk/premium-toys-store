@@ -30,6 +30,8 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 #pinError{display:none;margin-top:14px;background:#ffe9f0;color:var(--bad);font-weight:800;border-radius:12px;padding:10px;font-size:15px}
 .shake{animation:shake .4s}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 .pin-note{margin-top:16px;font-size:13px;color:var(--dim);font-weight:700;line-height:1.5}
+.forgot-pin{display:block;width:100%;margin-top:14px;border:2px dashed #ffb3c8;background:#fff7fa;color:var(--bad);border-radius:14px;padding:12px 14px;font-weight:900;font-size:15px;line-height:1.45}
+.forgot-pin:active{transform:scale(.98)}
 .pin-done{display:none;margin-top:14px;background:#e8f8f1;color:#0b7a52;font-weight:900;border-radius:12px;padding:11px;font-size:14.5px;line-height:1.5}
 .gate-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--dim);font-weight:900;font-size:13px;letter-spacing:1px}
 .gate-divider:before,.gate-divider:after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
@@ -204,6 +206,7 @@ textarea.t{min-height:96px;resize:vertical}
       <input id="pinInput2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN dobara daalo" aria-label="PIN dobara">
       <button class="pin-btn" id="pinBtn" type="submit">Step 1: PIN Check Karo 🔓</button>
     </form>
+    <button class="forgot-pin" id="forgotPinBtn" type="button">PIN bhool gaye / galat bata raha hai?<br>Google login karke naya PIN banao 🔑</button>
     <div class="pin-done" id="pinDone">✅ PIN sahi hai. Ab Step 2 mein Google se Admin Login karo.</div>
     <div class="gate-divider">PHIR STEP 2</div>
     <button class="google-btn" id="googleLoginBtn" type="button">
@@ -509,11 +512,12 @@ if(creatingPin){
   $("pinSub").innerHTML="Toys Store &mdash; Seller Area<br>Pehli baar hai — 4-8 digit ka apna PIN set karo, phir Google login karo";
   $("pinInput2").style.display="block";
   $("pinBtn").textContent="Step 1: PIN Set Karo 🔐";
+  $("forgotPinBtn").style.display="none";
 }
 
 /* ---- Suraksha: PIN + sirf owner ka Google account ---- */
 var ADMIN_EMAIL="rhud46435@gmail.com";
-var pinUnlocked=false,authUser=null,authReady=false,signingIn=false,authDeniedMsg="",justLoggedOut=false;
+var pinUnlocked=false,authUser=null,authReady=false,signingIn=false,authDeniedMsg="",justLoggedOut=false,pinResetRequested=false,pinResetMode=false;
 function isAdminUser(user){
   return !!(user&&user.email&&String(user.email).toLowerCase()===ADMIN_EMAIL);
 }
@@ -529,8 +533,37 @@ function updateAdminEmail(){
   var el=$("adminEmail");if(!el)return;
   el.textContent=isAdminUser(authUser)?("👤 Admin: "+authUser.email):"👤 Admin login nahi hai";
 }
+function restorePinGateUI(){
+  document.querySelector(".pin-card h1").textContent="Admin Panel";
+  $("pinSub").innerHTML="Toys Store &mdash; Seller Area<br>Suraksha ke liye 2 step: pehle PIN, phir Google login";
+  $("pinInput2").style.display="none";
+  $("pinBtn").textContent="Step 1: PIN Check Karo 🔓";
+  $("forgotPinBtn").style.display="block";
+}
+function enterPinResetMode(){
+  /* Naya PIN sirf owner ke Google login ke baad hi ban sakta hai. */
+  pinResetMode=true;creatingPin=true;pinUnlocked=false;
+  document.querySelector(".pin-card h1").textContent="Naya PIN Banao";
+  $("pinSub").innerHTML="Toys Store &mdash; Seller Area<br>✅ Google login ho gaya. Ab 4-8 digit ka naya PIN set karo — purana PIN phir kaam nahi karega";
+  $("pinInput").value="";$("pinInput").disabled=false;
+  $("pinInput2").value="";$("pinInput2").style.display="block";
+  $("pinBtn").disabled=false;$("pinBtn").textContent="Naya PIN Set Karo 🔐";
+  $("pinDone").style.display="none";
+  $("pinError").style.display="none";
+  $("forgotPinBtn").style.display="none";
+  setAuthStatus("✅ Google login pakka ho gaya: <b>"+esc(authUser.email)+"</b><br>Ab upar naya PIN daalkar <b>Naya PIN Set Karo</b> dabao.","ok");
+  $("pinInput").focus();
+}
+function cancelPinResetMode(){
+  pinResetRequested=false;
+  if(!pinResetMode)return;
+  pinResetMode=false;
+  creatingPin=!savedPinHash();
+  if(savedPinHash())restorePinGateUI();
+}
 function resetPinStep(){
-  pinUnlocked=false;
+  pinUnlocked=false;pinResetRequested=false;pinResetMode=false;
+  if(savedPinHash()){creatingPin=false;restorePinGateUI();}
   $("pinInput").value="";$("pinInput").disabled=false;
   $("pinInput2").value="";
   $("pinBtn").disabled=false;
@@ -554,6 +587,7 @@ function tryOpenAdmin(){
 }
 function pinPassed(){
   pinUnlocked=true;
+  $("forgotPinBtn").style.display="none";
   $("pinError").style.display="none";
   $("pinInput").disabled=true;$("pinBtn").disabled=true;
   $("pinDone").style.display="block";
@@ -571,21 +605,29 @@ $("pinForm").addEventListener("submit",function(ev){
   ev.preventDefault();
   var entered=$("pinInput").value.trim();if(!entered)return;
   if(creatingPin){
+    if(pinResetMode&&!isAdminUser(authUser)){
+      cancelPinResetMode();
+      showGateError("⛔ Naya PIN sirf owner ke Google login ke baad banega. Neeche wala button dabakar pehle Google login karo.");
+      return;
+    }
     if(!/^[0-9]{4,8}$/.test(entered)){showGateError("❌ PIN 4-8 digit ka rakho.");return;}
     if(entered!==$("pinInput2").value.trim()){showGateError("❌ Dono PIN match nahi hue. Dobara try karo.");return;}
     sha256Hex(entered).then(function(h){
       try{localStorage.setItem(LS.pin,h);}catch(e){}
-      creatingPin=false;$("pinInput2").style.display="none";
+      creatingPin=false;pinResetMode=false;restorePinGateUI();
       toast("PIN set ho gaya 🔐 Ab Google se Admin Login karo");
       pinPassed();
     });
     return;
   }
   Promise.all([sha256Hex(entered),Promise.resolve(savedPinHash())]).then(function(r){
-    if(r[1]&&r[0]===r[1]){
+    /* Purane browser mein PIN bina hash ke save hua ho to use bhi sahi maano
+       aur hash mein badal do — warna sahi PIN bhi galat bataata rahega. */
+    if(r[1]&&(r[0]===r[1]||r[1]==="plain:"+entered)){
+      if(r[1]==="plain:"+entered&&r[0]!=="plain:"+entered){try{localStorage.setItem(LS.pin,r[0]);}catch(e){}}
       pinPassed();
     }else{
-      showGateError("❌ Galat PIN hai. Dobara try karo.");
+      showGateError("❌ Galat PIN hai. Dobara try karo — ya neeche “PIN bhool gaye” dabakar Google login se naya PIN bana lo.");
       $("pinInput").value="";$("pinInput").focus();
     }
   });
@@ -593,6 +635,7 @@ $("pinForm").addEventListener("submit",function(ev){
 function googleLogin(){
   if(signingIn)return;
   if(isAdminUser(authUser)){
+    if(pinResetRequested&&!pinUnlocked){pinResetRequested=false;enterPinResetMode();return;}
     if(!tryOpenAdmin())setAuthStatus("✅ Google login ho gaya: <b>"+esc(authUser.email)+"</b><br>Ab Step 1 mein apna PIN daalo.","ok");
     return;
   }
@@ -629,6 +672,14 @@ function googleLogin(){
   });
 }
 $("googleLoginBtn").addEventListener("click",googleLogin);
+$("forgotPinBtn").addEventListener("click",function(){
+  if(creatingPin&&!pinResetMode)return;
+  if(isAdminUser(authUser)){enterPinResetMode();return;}
+  pinResetRequested=true;
+  $("pinError").style.display="none";
+  setAuthStatus("🔑 Naya PIN banane ke liye pehle owner ke Google account <b>"+ADMIN_EMAIL+"</b> se login karo. Login hote hi naya PIN banane ki screen khul jayegi.");
+  googleLogin();
+});
 $("lockBtn").addEventListener("click",function(){
   closeAdminToGate();resetPinStep();
   if(isAdminUser(authUser))setAuthStatus("🔒 Admin lock ho gaya. Google login hai: <b>"+esc(authUser.email)+"</b><br>Khulne ke liye Step 1 mein PIN daalo.","ok");
@@ -1411,6 +1462,7 @@ function startAdminListeners(){
 function handleAuthUser(user){
   authReady=true;authUser=user||null;updateAdminEmail();
   if(user&&!isAdminUser(user)){
+    cancelPinResetMode();
     authDeniedMsg="⛔ Access Denied: "+(user.email||"ye account")+" admin nahi hai. Sirf "+ADMIN_EMAIL+" se login karo.";
     authUser=null;updateAdminEmail();
     if($("admin").style.display==="block"){closeAdminToGate();resetPinStep();}
@@ -1422,6 +1474,10 @@ function handleAuthUser(user){
   }
   if(isAdminUser(user)){
     authDeniedMsg="";
+    if(pinResetRequested&&!pinUnlocked){
+      pinResetRequested=false;enterPinResetMode();return;
+    }
+    if(pinResetMode)return;
     if(tryOpenAdmin()){
       toast("Welcome Jone! Seller Area khul gaya ✅");
     }else{
@@ -1429,7 +1485,9 @@ function handleAuthUser(user){
     }
     return;
   }
-  /* Login nahi hai: koi admin data load nahi hoga. */
+  /* Login nahi hai: koi admin data load nahi hoga, aur bina login ke
+     naya PIN banane wala mode bhi band rahega. */
+  if(pinResetMode)cancelPinResetMode();
   stopAdminListeners();
   if($("admin").style.display==="block"){closeAdminToGate();resetPinStep();}
   if(justLoggedOut){
