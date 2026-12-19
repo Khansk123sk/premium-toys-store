@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{
@@ -801,6 +802,16 @@ html[data-theme="midnight"]{color-scheme:dark;--bg:#130a26;--surface:#201240;--s
 /* Firebase live status + customer WhatsApp confirmation */
 .firebase-status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border-radius:14px;
   background:var(--surface-alt);padding:10px 14px;font-size:14px;font-weight:800;color:var(--dim)}
+.google-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:12px;border-radius:14px;
+  border:2px solid var(--border);background:#fff;color:#1f2937;padding:15px 20px;font-weight:900;
+  box-shadow:0 10px 24px -14px rgba(36,18,67,.45);transition:transform .15s}
+.google-btn:active{transform:scale(.98)}
+.google-btn .g-mark{display:flex;height:28px;width:28px;align-items:center;justify-content:center;
+  border-radius:999px;background:#fff;border:1px solid #e5e7eb;color:#4285f4;font-size:19px;font-weight:900}
+.admin-auth-note{margin-top:16px;border-radius:14px;background:var(--surface-alt);padding:12px 14px;
+  font-size:14px;font-weight:700;line-height:1.6;color:var(--dim);text-align:left}
+.admin-auth-email{display:inline-flex;align-items:center;gap:8px;border-radius:14px;border:1px solid var(--border);
+  background:var(--surface);padding:10px 16px;font-weight:900;color:var(--dim);overflow-wrap:anywhere}
 .wa-confirm-note{margin:20px auto 0;max-width:34rem;border-radius:18px;background:#e7f8ee;
   border:1px solid #b7e4c7;padding:16px 18px;font-weight:700;line-height:1.6;color:#14532d;text-align:left}
 @media (prefers-color-scheme:dark){.wa-confirm-note{background:#052e16;border-color:#166534;color:#bbf7d0}}
@@ -998,14 +1009,17 @@ orders.forEach(function(o){
   if(o.status === "Pending") o.status = "New";
   if(!o.city) o.city = ""; if(!o.state) o.state = "";
 });
-/* Customer ke apne orders (admin ke saare orders se alag pehchan) */
+/* Customer ke apne orders sirf un Order IDs se pehchane jate hain jo isi
+   browser mein order karte time ya exact Order ID se track karte time save hui.
+   Mobile number se orders kabhi search nahi hote — warna koi bhi kisi ka
+   number daalkar uska naam, address aur order dekh sakta tha. */
 var myOrderIds = lsGet(LS.myOrderIds, null);
 if(!Array.isArray(myOrderIds)) myOrderIds = orders.map(function(o){ return o.id; });
+myOrderIds = myOrderIds.filter(function(id, i){
+  return typeof id === "string" && id && myOrderIds.indexOf(id) === i;
+});
 function customerOrders(){
-  var mob = (typeof profile !== "undefined" && profile && profile.mobile) ? profile.mobile : "";
-  return orders.filter(function(o){
-    return myOrderIds.indexOf(o.id) >= 0 || (mob && o.mobile === mob);
-  });
+  return orders.filter(function(o){ return myOrderIds.indexOf(o.id) >= 0; });
 }
 function saveMyOrders(){
   lsSet(LS.myOrderIds, myOrderIds);
@@ -1100,6 +1114,22 @@ function starsHtml(rating, size){
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function inr(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+/* Order ID hi customer ki private chaabi hai (exact ID se hi order khulta hai),
+   isliye nayi ID lambi aur crypto-random hai — guess karna practically namumkin. */
+function randomCode(len){
+  var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  try{
+    var buf = new Uint32Array(len);
+    window.crypto.getRandomValues(buf);
+    for(var i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
+    return out;
+  }catch(e){
+    for(var j = 0; j < len; j++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return out;
+  }
+}
+function newOrderId(){ return "ORD" + randomCode(12); }
+function newReviewId(){ return "rev-" + Date.now().toString(36) + "-" + randomCode(8).toLowerCase(); }
 function byId(id){ return products.filter(function(p){ return p.id===id; })[0]; }
 function activeProducts(){ return products.filter(function(p){ return p.active !== false; }); }
 function waNumber(){
@@ -1455,6 +1485,10 @@ function whyHtml(){
       }).join("") + '</div></section>';
 }
 function reviewsHtml(){
+  /* Review hatana (moderation) sirf owner ke Google admin login se hota hai —
+     aam visitor kisi ka review delete nahi kar sakta. */
+  var canModerate = typeof isAdminAuthed === "function" && isAdminAuthed()
+    && typeof adminUnlocked !== "undefined" && adminUnlocked;
   var total = reviews.length;
   var avg = total ? (reviews.reduce(function(s,r){ return s + Number(r.rating); }, 0) / total) : 0;
   var summary = total
@@ -1473,8 +1507,11 @@ function reviewsHtml(){
           + '<p class="review-meta">' + starsHtml(Number(r.rating), 16) + (when ? ' • ' + esc(when) : '') + '</p></div></div>'
           + (r.productName ? '<span class="review-product">' + esc(r.productName) + '</span>' : '')
           + '<p class="review-text">' + esc(r.text) + '</p>'
-          + '<button class="review-del" data-del-review="' + esc(r.id) + '" aria-label="Apna review hatao">'
-          + icon("trash", 15) + 'Review hatao</button></article>';
+          + (canModerate
+              ? '<button class="review-del" data-del-review="' + esc(r.id) + '" aria-label="Admin: review hatao">'
+                + icon("trash", 15) + 'Review hatao (Admin)</button>'
+              : '')
+          + '</article>';
       }).join("") + '</div>'
     : '<div class="reviews-empty"><p class="big" aria-hidden="true">⭐</p>'
       + '<p class="t font-display">Pehla review aap likho!</p>'
@@ -1537,22 +1574,41 @@ function wireReviews(){
       document.getElementById("revError").innerHTML = '<p class="err-box" role="alert">' + esc(error) + '</p>';
       return;
     }
-    var newReview = { id: "rev-" + Date.now().toString(36), name: name, rating: rating,
+    var newReview = { id: newReviewId(), name: name, rating: rating,
       productId: p.id, productName: p.name, text: text, date: new Date().toISOString() };
     reviews.unshift(newReview);
     saveReviews();
-    if(typeof cloudSaveReview === "function") cloudSaveReview(newReview);
+    if(typeof cloudSaveReview === "function"){
+      cloudSaveReview(newReview).catch(function(){
+        reviews = reviews.filter(function(r){ return r.id !== newReview.id; });
+        saveReviews(); refreshReviews();
+        toast("⚠️ Review website par save nahi ho paya — internet check karke phir try karo.");
+      });
+    }
     trackEvent("review_submitted", { productId: p.id, productName: p.name, value: rating });
     refreshReviews();
     toast("Dhanyavaad! Aapka review publish ho gaya ⭐");
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-del-review]"), function(b){
     b.addEventListener("click", function(){
+      if(!(typeof isAdminAuthed === "function" && isAdminAuthed()
+          && typeof adminUnlocked !== "undefined" && adminUnlocked)){
+        toast("🔒 Review hatane ke liye PIN + owner ka Google admin login zaroori hai.");
+        refreshReviews();
+        return;
+      }
       var id = b.getAttribute("data-del-review");
+      var before = reviews;
       reviews = reviews.filter(function(r){ return r.id !== id; });
-      saveReviews();
-      if(typeof cloudDeleteReview === "function") cloudDeleteReview(id);
-      refreshReviews(); toast("Review hat gaya.");
+      saveReviews(); refreshReviews();
+      if(typeof cloudDeleteReview === "function"){
+        cloudDeleteReview(id).then(function(){ toast("Review hat gaya."); }, function(){
+          reviews = before; saveReviews(); refreshReviews();
+          toast("⚠️ Review delete nahi ho paya — admin login/internet check karo.");
+        });
+      } else {
+        toast("Review hat gaya.");
+      }
     });
   });
 }
@@ -1581,9 +1637,12 @@ function recentHtml(){
 function trackHtml(){
   return '<section class="wrap section" id="track"><p class="eyebrow">Mera Order</p>'
     + '<h2 class="sec-h2 font-display">Order track karo 📦</h2>'
-    + '<p class="sec-sub">Apna Order ID ya mobile number daalo, order ka status dikh jayega.</p>'
+    + '<p class="sec-sub">Apna <b>Order ID</b> daalo, order ka status dikh jayega. '
+    + '🔒 Suraksha ke liye mobile number se tracking band hai — warna koi bhi kisi ka number '
+    + 'daalkar uska naam, address aur order dekh sakta tha. Order ID order ke baad wali screen '
+    + 'aur WhatsApp message mein milta hai; use sambhal kar rakho aur kisi ke saath share mat karo.</p>'
     + '<div class="track-card"><form class="track-form" id="trackForm">'
-    + '<input id="trackInput" placeholder="Order ID (e.g. ORD123456) ya 10-digit mobile" aria-label="Order ID ya mobile number">'
+    + '<input id="trackInput" placeholder="Order ID (e.g. ORD7K9QX2M4P8RT)" aria-label="Order ID" autocomplete="off" autocapitalize="characters" spellcheck="false">'
     + '<button class="btn-grad" type="submit" style="padding:13px 26px">Status Dekho</button></form>'
     + '<div class="track-result" id="trackResult" role="status"></div></div></section>';
 }
@@ -1641,15 +1700,21 @@ function wireTrack(){
   if(!form) return;
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    var q = document.getElementById("trackInput").value.trim();
+    /* Sirf exact Order ID — mobile number se kabhi search nahi hota. */
+    var q = document.getElementById("trackInput").value.trim().toUpperCase().replace(/[\s-]/g, "");
     var root = document.getElementById("trackResult");
-    var digits = q.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
-    if(!q){ root.innerHTML = '<p class="err-box" role="alert">Order ID ya mobile number likho.</p>'; return; }
+    if(!q){ root.innerHTML = '<p class="err-box" role="alert">Apna Order ID likho.</p>'; return; }
+    if(/^\d{10}$/.test(q) || /^91\d{10}$/.test(q)){
+      root.innerHTML = '<p class="err-box" role="alert">🔒 Mobile number se order track nahi hota — '
+        + 'suraksha ke liye sirf <b>Order ID</b> se status dikhta hai, taaki koi dusra aapka order na dekh sake. '
+        + 'Order ID order ke baad wali screen aur WhatsApp message mein hai.</p>';
+      return;
+    }
     function showFound(found){
       trackEvent("order_track", { value: found.length });
       if(!found.length){
-        root.innerHTML = '<p class="err-box" role="alert">Is Order ID / mobile par koi order nahi mila. '
-          + 'Order ID sahi likha hai check karo — order ke baad wali screen par Order ID dikhta hai. '
+        root.innerHTML = '<p class="err-box" role="alert">Is Order ID par koi order nahi mila. '
+          + 'Order ID bilkul sahi likha hai check karo — order ke baad wali screen par Order ID dikhta hai. '
           + 'Phir bhi na mile to humse baat karo, hum call par bata denge.</p>';
         return;
       }
@@ -1657,12 +1722,12 @@ function wireTrack(){
         return '<div class="seller-card" style="margin-top:14px">' + orderStatusHtml(o) + '</div>';
       }).join("");
     }
-    var localFound = orders.filter(function(o){
-      return o.id.toLowerCase() === q.toLowerCase() || (digits.length === 10 && o.mobile === digits);
+    var localFound = customerOrders().filter(function(o){
+      return String(o.id).toUpperCase() === q;
     });
-    if(typeof cloudLookupOrders === "function"){
+    if(typeof cloudLookupOrder === "function"){
       root.innerHTML = '<p style="font-weight:800;color:var(--dim)">Order dhoondh rahe hain… 🔍</p>';
-      cloudLookupOrders(q, digits).then(function(cloudFound){
+      cloudLookupOrder(q).then(function(cloudFound){
         showFound(cloudFound && cloudFound.length ? cloudFound : localFound);
       }, function(){ showFound(localFound); });
     } else {
@@ -2195,8 +2260,7 @@ function renderCheckout(){
     }
     var nowIso = new Date().toISOString();
     var order = {
-      id: "ORD" + Date.now().toString(36).toUpperCase().slice(-4)
-        + Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 2),
+      id: newOrderId(),
       date: nowIso, name: name, mobile: phone, address: address,
       city: city, state: state, pin: pin, note: note,
       items: lines.map(function(l){ return { id:l.p.id, name:l.p.name, qty:l.qty, price:(l.p.price==null||l.p.price==="")?null:Number(l.p.price) }; }),
@@ -2209,7 +2273,13 @@ function renderCheckout(){
     orders.unshift(order);
     if(myOrderIds.indexOf(order.id) < 0) myOrderIds.push(order.id);
     saveMyOrders();
-    if(typeof cloudSaveOrder === "function") cloudSaveOrder(order);
+    /* Customer bina login ke sirf naya order CREATE karta hai — purana order
+       badalna/delete karna sirf owner ke Google admin login se hota hai. */
+    if(typeof cloudCreateOrder === "function"){
+      cloudCreateOrder(order).catch(function(){
+        toast("⚠️ Order website par save nahi ho paya — neeche wale WhatsApp button se order shop ko bhej do.");
+      });
+    }
     /* Checkout ki jaankari profile mein save — agli baar auto-fill hogi. */
     profile = { name:name, mobile:phone, address:address, city:city, state:state, pin:pin };
     lsSet(LS.profile, profile);
@@ -2235,7 +2305,10 @@ function renderSuccess(){
     '<main class="page-narrow"><span class="success-ico">'+icon("check",48)+'</span>'
     + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
     + '<p class="msg">'+msg+'</p>'
-    + '<p class="order-id"><span class="k">Order ID</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + '<p class="order-id"><span class="k">Order ID — sambhal kar rakho</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + '<p class="wa-note" style="margin:14px auto 0;max-width:34rem">🔒 Order ka status dekhne ke liye yahi <b>Order ID</b> lagega — '
+    + 'suraksha ke liye mobile number se tracking nahi hoti, taaki koi dusra aapka order na dekh sake. '
+    + 'Isi phone par <b>Mere Orders</b> mein status live dikhega.</p>'
     + '<p class="wa-confirm-note">📱 <b>Aapke number ' + esc(o.mobile) + ' par order confirmation ka WhatsApp message aayega</b> — '
     + 'order confirm hote hi hum aapke isi WhatsApp number par message bhejenge, jismein Order ID, product aur total hoga. '
     + 'Order aage badhne (bhej diya / delivery par nikla) par bhi isi number par jaankari milegi. '
@@ -2330,8 +2403,8 @@ function renderPinGate(){
       + '<div class="pin-lock">'+icon("lock",34)+'</div>'
       + '<h1 class="font-display">Admin Panel</h1><p>'
       + (firstTime
-          ? 'Ye hissa sirf shop owner ke liye hai. Pehli baar apna PIN set karo — phir har baar wahi PIN lagega.'
-          : 'Ye hissa sirf shop owner ke liye hai. Apna PIN daalo.')
+          ? 'Ye hissa sirf shop owner ke liye hai. Pehli baar apna PIN set karo — phir har baar wahi PIN lagega. PIN ke baad owner ke Google account se bhi login hoga.'
+          : 'Ye hissa sirf shop owner ke liye hai. Apna PIN daalo — uske baad owner ke Google account se login hoga.')
       + '</p>'
       + '<form id="adminPinForm"><div class="field"><input class="input pin-input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
       + (firstTime
@@ -2366,6 +2439,54 @@ function renderPinGate(){
     setTimeout(function(){ var i = document.getElementById("adminPinInput"); if(i) i.focus(); }, 60);
   });
 }
+/* PIN ke baad dusra taala: Firebase Google login. Sirf owner ka email
+   (ADMIN_EMAIL) hi admin data dekh/badhal sakta hai — koi aur Google
+   account login kare to yahin rok diya jata hai, orders list kabhi
+   load hi nahi hoti. */
+function renderAdminAuthGate(){
+  var st = typeof getAdminAuthState === "function"
+    ? getAdminAuthState()
+    : { ready:true, available:false, user:null, isAdmin:false, error:"" };
+  var ownerEmail = typeof ADMIN_EMAIL !== "undefined" ? ADMIN_EMAIL : "";
+  var body = "";
+  if(!st.available){
+    body = '<p class="err-box" role="alert">⚠️ Google login load nahi ho paya — internet check karke page refresh karo. '
+      + 'Suraksha ke liye bina Google login ke admin nahi khulega.</p>';
+  } else if(!st.ready){
+    body = '<p style="font-weight:800;color:var(--dim)">Google login check ho raha hai… 🔍</p>';
+  } else if(st.user && !st.isAdmin){
+    body = '<p class="err-box" role="alert">⛔ <b>Access denied.</b> Ye Google account (<b>'
+      + esc(st.user.email || "bina email wala account") + '</b>) shop owner ka nahi hai, '
+      + 'isliye admin band hai. Owner ke account <b>' + esc(ownerEmail) + '</b> se login karo.</p>'
+      + '<button class="google-btn" id="adminGoogleSwitch" style="margin-top:18px">'
+      + '<span class="g-mark" aria-hidden="true">G</span>Dusra Google Account Chuno</button>';
+  } else {
+    body = '<button class="google-btn" id="adminGoogleLogin">'
+      + '<span class="g-mark" aria-hidden="true">G</span>Google Se Login Karo</button>'
+      + '<div class="admin-auth-note">🔒 Sirf owner ka Google account <b>' + esc(ownerEmail) + '</b> '
+      + 'hi admin khol sakta hai. Customer orders ki list, product/price badalna aur order '
+      + 'Approve/Deny — ye sab sirf isi login ke baad hota hai. Koi aur account login karega '
+      + 'to use kuch nahi dikhega.</div>';
+  }
+  document.getElementById("adminView").innerHTML =
+    '<div class="pin-wrap"><div class="pin-card">'
+    + '<div class="pin-lock">'+icon("lock",34)+'</div>'
+    + '<h1 class="font-display">Admin Login</h1>'
+    + '<p>PIN sahi hai ✓ Ab owner ke Google account se login karo — tabhi Seller Area khulega.</p>'
+    + body
+    + (st.error ? '<p class="pin-err" role="alert">' + esc(st.error) + '</p>' : '')
+    + '<button class="back-btn" id="adminAuthBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
+    + '</div></div>';
+  document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
+  var loginBtn = document.getElementById("adminGoogleLogin");
+  if(loginBtn) loginBtn.addEventListener("click", function(){
+    if(typeof signInAdminWithGoogle === "function") signInAdminWithGoogle();
+  });
+  var switchBtn = document.getElementById("adminGoogleSwitch");
+  if(switchBtn) switchBtn.addEventListener("click", function(){
+    if(typeof switchAdminGoogleAccount === "function") switchAdminGoogleAccount();
+  });
+}
 function saveProducts(){
   lsSet(LS.products, products);
   if(typeof cloudSyncProducts === "function") cloudSyncProducts();
@@ -2386,6 +2507,11 @@ function confirmAction(msg, btnLabel, cb){
   document.getElementById("confirmYes").addEventListener("click", function(){ closeOverlay(); cb(); });
 }
 function renderAdmin(){
+  /* Bina owner Google login ke admin ka koi data render hi nahi hota. */
+  if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
+    renderAdminAuthGate();
+    return;
+  }
   var newCount = orders.filter(function(o){ return o.status === "New"; }).length;
   var tabs = [["orders","Orders" + (newCount>0 ? '<span class="tab-badge">⏳ '+newCount+' pending</span>' : "")],
               ["analytics","📊 Analytics"],
@@ -2396,16 +2522,27 @@ function renderAdmin(){
     + '<h1 class="font-display seller-h1">'+icon("store",36)+'Seller Area</h1>'
     + '<p class="sub">Orders dekho, prices set karo, store ka naam badlo — sab yahin se.</p>'
     + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
-    + '<div class="seller-top-actions"><button class="btn-softpill" id="admLock">🔒 Lock Karo</button></div>'
+    + '<div class="seller-top-actions">'
+    + '<span class="admin-auth-email">✅ ' + esc(typeof ADMIN_EMAIL !== "undefined" ? ADMIN_EMAIL : "") + '</span>'
+    + '<button class="btn-softpill" id="admLock">🔒 Lock Karo</button>'
+    + '<button class="btn-softpill" id="admGoogleLogout">Google Logout</button></div>'
     + '<div class="tabs" role="group" aria-label="Seller sections">'
     + tabs.map(function(t){
         return '<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(adminTab===t[0])+'">'+t[1]+'</button>';
       }).join("") + '</div>'
     + '<div id="adminBody"></div>'
-    + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). PIN sirf aam visitor ko rokne ke liye hai — ye bank-jaisi security nahi hai, isliye admin link (website link ke peeche ?admin=1) customers ko mat bhejo.</p>'
+    + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). 🔒 <b>Suraksha:</b> admin ab PIN + owner ke Google login dono se khulta hai. Database ke niyam kas diye gaye hain — customer sirf toys dekh sakta hai, order/review bhej sakta hai aur apna order sirf apne Order ID se dekh sakta hai; saare orders ki list dekhna, price/product badalna aur order Approve/Deny karna sirf aapke Google login se hota hai. Phir bhi admin link customers ko mat bhejo, aur dusre ke phone/computer par kaam ho jaye to <b>Google Logout</b> zaroor karo.</p>'
     + '</main>';
   document.getElementById("admBack").addEventListener("click", closeAdminGate);
-  document.getElementById("admLock").addEventListener("click", function(){ adminUnlocked = false; renderPinGate(); });
+  document.getElementById("admLock").addEventListener("click", function(){
+    adminUnlocked = false;
+    if(typeof stopAdminCloudListeners === "function") stopAdminCloudListeners();
+    if(typeof purgeAdminOrdersFromMemory === "function") purgeAdminOrdersFromMemory();
+    renderPinGate();
+  });
+  document.getElementById("admGoogleLogout").addEventListener("click", function(){
+    if(typeof signOutAdmin === "function") signOutAdmin();
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
     b.addEventListener("click", function(){ adminTab = b.getAttribute("data-tab"); renderAdmin(); });
   });
@@ -2541,13 +2678,22 @@ function promptCustomerWhatsApp(o){
   document.getElementById("waPromptLater").addEventListener("click", closeOverlay);
 }
 function setOrderStatus(idx, status, msg){
+  if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
+    toast("🔒 Order badalne ke liye owner ka Google admin login zaroori hai.");
+    renderAdmin();
+    return;
+  }
   var o = orders[idx];
   if(!o) return;
   o.status = status;
   if(!o.history) o.history = o.date ? [{ status:"New", at:o.date }] : [];
   o.history.push({ status:status, at:new Date().toISOString() });
   saveMyOrders();
-  if(typeof cloudSaveOrder === "function") cloudSaveOrder(o);
+  if(typeof cloudUpdateOrder === "function"){
+    cloudUpdateOrder(o).catch(function(){
+      toast("⚠️ Status website par save nahi ho paya — admin login/internet check karke phir try karo.");
+    });
+  }
   /* customer ka purana track result saaf karo taaki naya status hi dikhe */
   var tr = document.getElementById("trackResult");
   if(tr) tr.innerHTML = "";
@@ -2730,12 +2876,22 @@ function adminOrders(){
         var idx = Number(b.getAttribute("data-delorder"));
         confirmAction("Ye order hamesha ke liye delete kar dein? Customer ke Mere Orders se bhi hat jayega.",
           "Haan, Delete Karo", function(){
+            if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
+              toast("🔒 Order delete karne ke liye owner ka Google admin login zaroori hai.");
+              renderAdmin();
+              return;
+            }
             var delId = orders[idx].id;
             orders.splice(idx, 1);
             myOrderIds = myOrderIds.filter(function(x){ return x !== delId; });
-            saveMyOrders();
-            if(typeof cloudDeleteOrder === "function") cloudDeleteOrder(delId);
-            renderAdmin(); toast("Order delete ho gaya.");
+            saveMyOrders(); renderAdmin();
+            if(typeof cloudDeleteOrder === "function"){
+              cloudDeleteOrder(delId).then(function(){ toast("Order delete ho gaya."); }, function(){
+                toast("⚠️ Order website se delete nahi ho paya — admin login/internet check karo.");
+              });
+            } else {
+              toast("Order delete ho gaya.");
+            }
           });
       });
     });
@@ -3191,7 +3347,7 @@ function openMenu(){
     + menuItemHtml("giveaway","gift","FREE Giveaway 🎁","Pehle 300 followers ko free toy", "")
     + menuItemHtml("reviews","star","Customer Reviews","Customers ne kya kaha", "")
     + '<p class="menu-sec">Madad</p>'
-    + menuItemHtml("track","truck","Order Track Karo","Order ID ya mobile se status dekho", "")
+    + menuItemHtml("track","truck","Order Track Karo","Sirf Order ID se status dekho", "")
     + menuItemHtml("faq","help","Sawaal-Jawaab (FAQ)","Delivery, payment, return", "")
     + menuItemHtml("contact","msg","Contact Karo","Koi sawaal ho to baat karo", "")
     + '</div>'
@@ -3276,7 +3432,7 @@ function openSettings(){
     }
     profile = { name:name, mobile:mobile, address:address, city:city, state:state, pin:pin };
     lsSet(LS.profile, profile);
-    if(typeof startMyOrderListeners === "function") startMyOrderListeners();
+    /* Mobile save karne se orders load nahi hote — order sirf Order ID se khulta hai. */
     toast("Jaankari save ho gayi ✓ Checkout par apne aap bharegi.");
     openSettings();
   });
@@ -3296,7 +3452,9 @@ function openOrders(){
   if(mine.length){
     body = '<p class="orders-note">📦 Aapke order ka status yahin <b>live</b> dikhta hai — '
       + 'order milne se lekar toy ghar pahunchne tak. Shop jaise hi order confirm karegi ya toy bhejegi, '
-      + 'status yahan apne aap update ho jayega, aur aapke WhatsApp number par confirmation message bhi aayega.</p>'
+      + 'status yahan apne aap update ho jayega, aur aapke WhatsApp number par confirmation message bhi aayega. '
+      + '🔒 Dusre phone par status dekhna ho to apna <b>Order ID</b> lagega — mobile number se tracking '
+      + 'suraksha ke liye band hai, taaki koi dusra aapka order na dekh sake.</p>'
       + mine.map(function(o){
           return '<div class="order-card">' + orderStatusHtml(o) + '</div>';
         }).join("")
@@ -3306,7 +3464,8 @@ function openOrders(){
     body = '<div class="cart-empty" style="padding:32px 8px">'+icon("package",64)
       + '<p class="t font-display">Abhi koi order nahi hai</p>'
       + '<p class="s">Jab aap toy order karoge, uski poori detail aur '
-      + 'delivery kahan tak pahunchi — sab yahin dikhega.</p>'
+      + 'delivery kahan tak pahunchi — sab yahin dikhega. Dusre phone se order kiya tha to '
+      + 'apna <b>Order ID</b> daalkar status dekho — suraksha ke liye mobile number se tracking nahi hoti.</p>'
       + '<button class="btn-grad" id="ordersShop" style="margin-top:20px">Toys Dekho 🧸</button>'
       + '<button class="chip-btn" id="ordersTrack" style="margin-top:12px">'
       + icon("search",18)+'Order ID se track karo</button></div>';
@@ -3326,38 +3485,162 @@ function openOrders(){
   });
 }
 
-/* ---------- Firebase (Firestore) — live sync sab customers ke liye ----------
-   Products/settings/coupons/reviews: admin badle to sabko live dikhta hai.
-   Orders: customer order kare to admin mein live aata hai; admin Approve/status
-   badle to customer ke Mere Orders mein live update hota hai.
-   Firebase na chale (offline/CDN block) to site localStorage se chalti rehti hai. */
+/* ---------- Firebase (Auth + Firestore) — live sync, kasay hue niyam ----------
+   Public (bina login): products/settings/coupons/reviews padhna, naya order
+   aur naya review bhejna (sirf CREATE), aur apna order sirf exact Order ID
+   se dekhna. Orders ki list/query mobile se kabhi nahi hoti.
+   Admin (sirf owner ka Google login): saare orders ki list, order
+   update/delete, products/settings/coupons badalna, review hatana, seeding.
+   Firebase na chale (offline/CDN block) to site localStorage se chalti rehti
+   hai, lekin admin bina Google login ke nahi khulta. */
 var FIREBASE_CONFIG = { apiKey:"AIzaSyAYvYzF-KhKKAs1qTFolUW8a-bJ2gAC7qU",
   authDomain:"premium-toys-store.firebaseapp.com", projectId:"premium-toys-store",
   storageBucket:"premium-toys-store.firebasestorage.app", messagingSenderId:"302550770590",
   appId:"1:302550770590:web:19f4d0a52b7c38c80bec8f" };
-var db = null, firebaseStatus = "local";
+var ADMIN_EMAIL = "rhud46435@gmail.com";
+var db = null, auth = null, firebaseStatus = "local";
+var authReady = false, authUser = null, adminAuthError = "";
 var cloudProductsLoaded = false, cloudCouponsLoaded = false, cloudReviewsLoaded = false;
 var cloudProductIds = [], cloudCouponIds = [], cloudReviewIds = [];
 var settingsKnown = false, productsSnapshotEmpty = null, couponsSnapshotEmpty = null,
     reviewsSnapshotEmpty = null, seedAttempted = false;
-var adminCloudStarted = false, cloudAnalyticsEvents = [];
-var myOrderDocListeners = {}, myMobileListenerFor = "";
+var adminCloudStarted = false, adminCloudUnsubscribers = [], cloudAnalyticsEvents = [];
+var myOrderDocListeners = {};
+var analyticsCloudDenied = false;
+function isAdminAuthed(){
+  return !!(authUser && authUser.email
+    && String(authUser.email).toLowerCase() === ADMIN_EMAIL
+    && authUser.emailVerified !== false);
+}
+function getAdminAuthState(){
+  return { ready: authReady, available: !!auth, user: authUser,
+           isAdmin: isAdminAuthed(), error: adminAuthError };
+}
 function firebaseStatusText(){
-  if(firebaseStatus === "live") return "🔥 Firebase live hai — changes sab customers ko turant dikhenge, orders yahan live aayenge.";
+  if(firebaseStatus === "live"){
+    return isAdminAuthed()
+      ? "🔥 Firebase live hai — owner Google login hai ✓ Changes sab customers ko turant dikhenge, orders yahan live aayenge."
+      : "🔥 Firebase live hai — customer data surakshit hai; admin data sirf owner ke Google login ke baad dikhta hai.";
+  }
   if(firebaseStatus === "connecting") return "🔥 Firebase connect ho raha hai…";
-  if(firebaseStatus === "error") return "⚠️ Firebase connect nahi ho paya — abhi isi browser ka data chal raha hai. Internet check karke page refresh karo.";
-  return "ℹ️ Firebase load nahi hua — abhi isi browser ka data chal raha hai.";
+  if(firebaseStatus === "error") return "⚠️ Firebase connect nahi ho paya — internet check karke page refresh karo. Suraksha ke liye admin bina Google login ke nahi khulega.";
+  return "ℹ️ Firebase load nahi hua — internet check karke page refresh karo.";
 }
 function updateFirebaseStatusUi(){
   var el = document.getElementById("firebaseStatus");
   if(el) el.textContent = firebaseStatusText();
 }
 function cloudClone(o){ return JSON.parse(JSON.stringify(o == null ? {} : o)); }
+function isPermissionError(err){
+  return !!(err && (err.code === "permission-denied"
+    || /permission|insufficient/i.test(String(err.message || ""))));
+}
 function cloudError(label){
   return function(err){
+    if(window.console) console.warn("Firebase " + label + " fail:", err && (err.code || err.message));
+    /* Permission band hona kuch jagah expected hai (jaise analytics) —
+       usse poori site ko "error" mat dikhao. */
+    if(isPermissionError(err) && /analytics|my order/.test(label)) return;
     firebaseStatus = "error"; updateFirebaseStatusUi();
-    if(window.console) console.warn("Firebase " + label + " fail:", err && err.message);
   };
+}
+function requireAdminWrite(what){
+  if(isAdminAuthed()) return true;
+  if(window.console) console.warn("Admin write blocked (no owner login): " + what);
+  return false;
+}
+function adminWriteBlocked(what){
+  requireAdminWrite(what);
+  return Promise.reject(new Error("admin-login-required"));
+}
+/* ---------- admin Google login (Firebase Auth) ---------- */
+function purgeAdminOrdersFromMemory(){
+  /* Logout/lock ke baad saare customers ke orders memory se hata do —
+     sirf isi browser ke apne (Order ID wale) orders bachein. */
+  orders = customerOrders();
+  saveMyOrders();
+  cloudAnalyticsEvents = [];
+  renderBottomNav();
+}
+function stopAdminCloudListeners(){
+  adminCloudUnsubscribers.forEach(function(unsub){
+    try{ unsub(); }catch(e){}
+  });
+  adminCloudUnsubscribers = [];
+  adminCloudStarted = false;
+}
+function adminViewVisible(){
+  var el = document.getElementById("adminView");
+  return !!(el && !el.classList.contains("hidden"));
+}
+function handleAuthState(user){
+  authReady = true;
+  authUser = user || null;
+  if(isAdminAuthed()){
+    adminAuthError = "";
+    maybeSeedCloud();
+    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdmin();
+  } else {
+    stopAdminCloudListeners();
+    purgeAdminOrdersFromMemory();
+    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdminAuthGate();
+  }
+  /* Review delete button sirf admin ko dikhta hai — login badle to refresh karo. */
+  if(!adminViewVisible() && view === "home" && document.getElementById("reviews")
+      && !document.getElementById("overlay")){
+    var rn = document.getElementById("revName"), rt = document.getElementById("revText");
+    if(!(rn && rn.value.trim()) && !(rt && rt.value.trim())) refreshReviews();
+  }
+  updateFirebaseStatusUi();
+}
+function authErrorText(err){
+  var code = err && err.code ? String(err.code) : "";
+  if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request")
+    return "Google login wali window band ho gayi — phir se try karo.";
+  if(code === "auth/popup-blocked")
+    return "Browser ne Google login window rok di — popup allow karke phir try karo.";
+  if(code === "auth/unauthorized-domain")
+    return "Is website address par Google login abhi allowed nahi hai — Firebase mein ye domain authorized karna hoga.";
+  if(code === "auth/network-request-failed")
+    return "Internet nahi chal raha — connection check karke phir try karo.";
+  return "Google login nahi ho paya — phir se try karo.";
+}
+function signInAdminWithGoogle(){
+  if(!auth){
+    adminAuthError = "Google login load nahi ho paya — internet check karke page refresh karo.";
+    renderAdminAuthGate();
+    return;
+  }
+  adminAuthError = "";
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account", login_hint: ADMIN_EMAIL });
+  auth.signInWithPopup(provider).then(function(result){
+    var user = result && result.user;
+    if(user && String(user.email || "").toLowerCase() !== ADMIN_EMAIL){
+      adminAuthError = "Ye account shop owner ka nahi hai — owner ke account se login karo.";
+    }
+    /* handleAuthState admin kholega ya access-denied dikhayega. */
+  }).catch(function(err){
+    adminAuthError = authErrorText(err);
+    if(adminViewVisible()) renderAdminAuthGate();
+  });
+}
+function switchAdminGoogleAccount(){
+  if(!auth){ signInAdminWithGoogle(); return; }
+  stopAdminCloudListeners();
+  purgeAdminOrdersFromMemory();
+  auth.signOut().then(function(){ signInAdminWithGoogle(); }, function(){ signInAdminWithGoogle(); });
+}
+function signOutAdmin(){
+  stopAdminCloudListeners();
+  purgeAdminOrdersFromMemory();
+  adminUnlocked = false;
+  function done(){
+    toast("Google logout ho gaya 🔒 Admin band hai.");
+    renderPinGate();
+  }
+  if(auth) auth.signOut().then(done, done);
+  else done();
 }
 function normalizeProduct(p, i){
   p = p || {};
@@ -3411,7 +3694,7 @@ function refreshStoreFromCloud(){
   renderBottomNav(); renderCartBadge(); renderWishBadge();
 }
 function refreshAdminFromCloud(tabs){
-  if(typeof adminUnlocked === "undefined" || !adminUnlocked) return;
+  if(typeof adminUnlocked === "undefined" || !adminUnlocked || !isAdminAuthed()) return;
   if(document.getElementById("adminView").classList.contains("hidden")) return;
   if(tabs && tabs.indexOf(adminTab) < 0){ updateFirebaseStatusUi(); return; }
   /* Admin kuch type kar raha ho to form mat todo */
@@ -3430,7 +3713,12 @@ function settingsDocData(){
   return data;
 }
 function maybeSeedCloud(){
-  if(!db || seedAttempted || !settingsKnown) return;
+  /* Seeding bhi ek admin write hai — public visitor kabhi seed nahi karega.
+     Firestore khaali ho to tab tak default products/settings hi dikhte hain;
+     owner ke Google login par seed apne aap ho jayega. */
+  if(!db || seedAttempted || !settingsKnown || !isAdminAuthed()) return;
+  if(productsSnapshotEmpty === null || couponsSnapshotEmpty === null
+      || reviewsSnapshotEmpty === null) return; /* teeno ki haalat pakki ho tab seed karo */
   var needProducts = productsSnapshotEmpty === true && !settings.productsInitialized;
   var needCoupons = couponsSnapshotEmpty === true && !settings.couponsInitialized;
   var needReviews = reviewsSnapshotEmpty === true && !settings.reviewsInitialized;
@@ -3463,9 +3751,13 @@ function maybeSeedCloud(){
   batch.commit().then(function(){
     Object.assign(settings, flags);
     lsSet(LS.settings, settings);
-  }, cloudError("seed"));
+  }, function(err){
+    seedAttempted = false; /* login/internet theek ho to phir try ho sake */
+    cloudError("seed")(err);
+  });
 }
 function mergeCloudOrders(incoming, isAdminAll){
+  if(isAdminAll && !isAdminAuthed()) return; /* poori list sirf owner login par */
   var before = JSON.stringify(orders);
   var byIdMap = {};
   incoming.forEach(function(o){ if(o && o.id) byIdMap[o.id] = o; });
@@ -3493,46 +3785,51 @@ function mergeCloudOrders(incoming, isAdminAll){
 }
 function startMyOrderListeners(){
   if(!db) return;
+  /* Customer: sirf apne save kiye hue Order IDs ke single documents.
+     Mobile number se query/list kabhi nahi — database niyam bhi use rokte hain. */
+  Object.keys(myOrderDocListeners).forEach(function(id){
+    if(myOrderIds.indexOf(id) < 0){
+      try{ myOrderDocListeners[id](); }catch(e){}
+      delete myOrderDocListeners[id];
+    }
+  });
   myOrderIds.forEach(function(id){
-    if(myOrderDocListeners[id]) return;
+    if(!id || myOrderDocListeners[id]) return;
     myOrderDocListeners[id] = db.collection("orders").doc(id).onSnapshot(function(doc){
       if(doc.exists) mergeCloudOrders([Object.assign({ id:doc.id }, doc.data())], false);
     }, cloudError("my order"));
   });
-  var mob = profile && profile.mobile ? profile.mobile : "";
-  if(mob && mob !== myMobileListenerFor){
-    myMobileListenerFor = mob;
-    db.collection("orders").where("mobile", "==", mob).onSnapshot(function(snap){
-      var list = [];
-      snap.forEach(function(doc){ list.push(Object.assign({ id:doc.id }, doc.data())); });
-      list.forEach(function(o){
-        if(myOrderIds.indexOf(o.id) < 0) myOrderIds.push(o.id);
-      });
-      mergeCloudOrders(list, false);
-      startMyOrderListeners();
-    }, cloudError("my orders by mobile"));
-  }
 }
 function startAdminCloudListeners(){
+  /* Saare orders ki list sirf PIN + owner Google login ke baad load hoti hai.
+     Bina login ke ye listener kabhi shuru hi nahi hota. */
   if(!db || adminCloudStarted) return;
+  if(typeof adminUnlocked === "undefined" || !adminUnlocked || !isAdminAuthed()) return;
   adminCloudStarted = true;
-  db.collection("orders").onSnapshot(function(snap){
+  adminCloudUnsubscribers.push(db.collection("orders").onSnapshot(function(snap){
     firebaseStatus = "live"; updateFirebaseStatusUi();
     var list = [];
     snap.forEach(function(doc){ list.push(Object.assign({ id:doc.id }, doc.data())); });
     mergeCloudOrders(list, true);
-  }, cloudError("admin orders"));
-  db.collection("analytics").orderBy("ts", "desc").limit(1000).onSnapshot(function(snap){
+  }, function(err){
+    cloudError("admin orders")(err);
+    if(isPermissionError(err)) stopAdminCloudListeners();
+  }));
+  adminCloudUnsubscribers.push(db.collection("analytics").orderBy("ts", "desc").limit(1000).onSnapshot(function(snap){
     var list = [];
     snap.forEach(function(doc){ list.push(doc.data()); });
     list.reverse();
     var before = JSON.stringify(cloudAnalyticsEvents);
     cloudAnalyticsEvents = list;
     if(JSON.stringify(list) !== before) refreshAdminFromCloud(["analytics"]);
-  }, cloudError("analytics"));
+  }, cloudError("analytics")));
 }
 function cloudSyncProducts(){
   if(!db) return;
+  if(!requireAdminWrite("products save")){
+    toast("🔒 Product save karne ke liye owner ka Google admin login zaroori hai.");
+    return;
+  }
   var batch = db.batch(), ids = [];
   products.forEach(function(p, i){
     normalizeProduct(p, i); ids.push(p.id);
@@ -3552,11 +3849,22 @@ function cloudSyncProducts(){
 }
 function cloudSyncSettings(){
   if(!db) return;
+  if(!requireAdminWrite("settings save")){
+    toast("🔒 Settings save karne ke liye owner ka Google admin login zaroori hai.");
+    return;
+  }
   db.collection("settings").doc("main").set(settingsDocData(), { merge:true })
-    .then(function(){ firebaseStatus = "live"; updateFirebaseStatusUi(); }, cloudError("settings save"));
+    .then(function(){ firebaseStatus = "live"; updateFirebaseStatusUi(); }, function(err){
+      cloudError("settings save")(err);
+      toast("⚠️ Settings website par save nahi ho payi — admin login/internet check karo.");
+    });
 }
 function cloudSyncCoupons(){
   if(!db) return;
+  if(!requireAdminWrite("coupons save")){
+    toast("🔒 Coupon save karne ke liye owner ka Google admin login zaroori hai.");
+    return;
+  }
   var batch = db.batch(), ids = [];
   (settings.coupons || []).forEach(function(c){
     var id = String(c.code || "").toUpperCase();
@@ -3573,27 +3881,67 @@ function cloudSyncCoupons(){
     firebaseStatus = "live"; updateFirebaseStatusUi();
   }, cloudError("coupons save"));
 }
-function cloudSaveOrder(o){
-  if(!db || !o || !o.id) return;
+function cloudCreateOrder(o){
+  /* Customer bina login ke sirf NAYA order bana sakta hai (CREATE).
+     Merge nahi hai — pehle se maujood order ko ye chhu hi nahi sakta. */
+  if(!db || !o || !o.id) return Promise.resolve(false);
   var data = cloudClone(o);
   data.updatedAt = new Date().toISOString();
-  db.collection("orders").doc(o.id).set(data, { merge:true })
-    .then(function(){ firebaseStatus = "live"; updateFirebaseStatusUi(); }, cloudError("order save"));
+  return db.collection("orders").doc(o.id).set(data).then(function(){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    return true;
+  }, function(err){
+    cloudError("order create")(err);
+    throw err;
+  });
+}
+function cloudUpdateOrder(o){
+  /* Status/Approve/Deny: sirf owner ke Google admin login se. */
+  if(!db || !o || !o.id) return Promise.resolve(false);
+  if(!requireAdminWrite("order update")) return adminWriteBlocked("order update");
+  var data = cloudClone(o);
+  data.updatedAt = new Date().toISOString();
+  return db.collection("orders").doc(o.id).set(data, { merge:true }).then(function(){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    return true;
+  }, function(err){
+    cloudError("order update")(err);
+    throw err;
+  });
 }
 function cloudDeleteOrder(id){
-  if(!db || !id) return;
-  db.collection("orders").doc(id).delete().then(function(){}, cloudError("order delete"));
+  if(!db || !id) return Promise.resolve(false);
+  if(!requireAdminWrite("order delete")) return adminWriteBlocked("order delete");
+  return db.collection("orders").doc(id).delete().then(function(){ return true; }, function(err){
+    cloudError("order delete")(err);
+    throw err;
+  });
 }
 function cloudSaveReview(r){
-  if(!db || !r || !r.id) return;
-  db.collection("reviews").doc(r.id).set(cloudClone(r)).then(function(){}, cloudError("review save"));
+  /* Customer bina login ke sirf NAYA review bhej sakta hai (CREATE). */
+  if(!db || !r || !r.id) return Promise.resolve(false);
+  return db.collection("reviews").doc(r.id).set(cloudClone(r)).then(function(){
+    return true;
+  }, function(err){
+    cloudError("review create")(err);
+    throw err;
+  });
 }
 function cloudDeleteReview(id){
-  if(!db || !id) return;
-  db.collection("reviews").doc(id).delete().then(function(){}, cloudError("review delete"));
+  /* Review hatana moderation hai — sirf owner ke Google admin login se. */
+  if(!db || !id) return Promise.resolve(false);
+  if(!requireAdminWrite("review delete")) return adminWriteBlocked("review delete");
+  return db.collection("reviews").doc(id).delete().then(function(){ return true; }, function(err){
+    cloudError("review delete")(err);
+    throw err;
+  });
 }
 function cloudReplaceReviews(){
   if(!db) return;
+  if(!requireAdminWrite("reviews replace")){
+    toast("🔒 Reviews badalne ke liye owner ka Google admin login zaroori hai.");
+    return;
+  }
   var batch = db.batch(), ids = [];
   reviews.forEach(function(r){ ids.push(r.id); batch.set(db.collection("reviews").doc(r.id), cloudClone(r)); });
   if(cloudReviewsLoaded){
@@ -3604,58 +3952,53 @@ function cloudReplaceReviews(){
   batch.commit().then(function(){}, cloudError("reviews replace"));
 }
 function cloudTrackEvent(type, data){
-  if(!db) return;
+  if(!db || analyticsCloudDenied) return;
   db.collection("analytics").add({
     type:type, ts:new Date().toISOString(), visitorId:visitorId || "",
     productId:(data && data.productId) || "", productName:(data && data.productName) || "",
     value:(data && data.value != null) ? data.value : null,
     newVisitor:!!(data && data.newVisitor)
-  }).then(function(){}, function(){ /* analytics fail ho to chup raho */ });
+  }).then(function(){}, function(err){
+    /* Niyam analytics create rokein to baar-baar try mat karo, chup raho. */
+    if(isPermissionError(err)) analyticsCloudDenied = true;
+  });
 }
-function cloudLookupOrders(q, digits){
-  if(!db) return Promise.resolve([]);
-  var jobs = [];
-  var idGuess = String(q || "").trim().toUpperCase();
-  if(idGuess) jobs.push(db.collection("orders").doc(idGuess).get());
-  if(digits && digits.length === 10){
-    jobs.push(db.collection("orders").where("mobile", "==", digits).get());
-  }
-  if(!jobs.length) return Promise.resolve([]);
-  return Promise.all(jobs.map(function(j){ return j.catch(function(){ return null; }); }))
-    .then(function(results){
-      var found = [], seen = {};
-      results.forEach(function(res){
-        if(!res) return;
-        if(res.exists && res.data){
-          var o = Object.assign({ id:res.id }, res.data());
-          if(!seen[o.id]){ seen[o.id] = true; found.push(o); }
-        } else if(res.forEach){
-          res.forEach(function(doc){
-            if(!seen[doc.id]){
-              seen[doc.id] = true;
-              found.push(Object.assign({ id:doc.id }, doc.data()));
-            }
-          });
-        }
-      });
-      found.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
-      found.forEach(function(o){
-        if(myOrderIds.indexOf(o.id) < 0) myOrderIds.push(o.id);
-      });
-      if(found.length){ mergeCloudOrders(found, false); startMyOrderListeners(); }
-      return found;
-    });
+function cloudLookupOrder(orderId){
+  /* Sirf exact Order ID ka single document — mobile se query kabhi nahi. */
+  var id = String(orderId || "").trim().toUpperCase().replace(/[\s-]/g, "");
+  if(!db || !id) return Promise.resolve([]);
+  return db.collection("orders").doc(id).get().then(function(doc){
+    if(!doc.exists) return [];
+    var found = [Object.assign({ id: doc.id }, doc.data())];
+    if(myOrderIds.indexOf(doc.id) < 0) myOrderIds.push(doc.id);
+    mergeCloudOrders(found, false);
+    startMyOrderListeners();
+    return found;
+  }, function(err){
+    cloudError("my order lookup")(err);
+    return [];
+  });
 }
 function initFirebase(){
   try{
     if(typeof firebase === "undefined" || !firebase.firestore){
-      firebaseStatus = "local"; return;
+      firebaseStatus = "local"; authReady = true; return;
     }
     if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.firestore();
     firebaseStatus = "connecting";
+    if(firebase.auth){
+      auth = firebase.auth();
+      auth.onAuthStateChanged(handleAuthState, function(err){
+        authReady = true;
+        adminAuthError = authErrorText(err);
+        if(adminViewVisible() && typeof adminUnlocked !== "undefined" && adminUnlocked) renderAdminAuthGate();
+      });
+    } else {
+      authReady = true;
+    }
   }catch(e){
-    db = null; firebaseStatus = "error"; return;
+    db = null; auth = null; authReady = true; firebaseStatus = "error"; return;
   }
   db.collection("settings").doc("main").onSnapshot(function(doc){
     settingsKnown = true;
