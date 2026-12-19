@@ -636,6 +636,7 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .chip-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:11px 18px;font-weight:900}
 .chip-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .chip-btn[aria-pressed="true"] svg{fill:currentColor}
+.chip-btn.wa{background:#1faa55;border-color:#1faa55;color:#fff;text-decoration:none}
 .pay-options{display:grid;gap:12px;margin-top:12px}
 .pay-label.off{border-color:var(--border);background:var(--surface)}
 .coupon-admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -933,7 +934,7 @@ var DEFAULT_FAQS = [
   { q:"Giveaway mein free toy kaise milega?", a:"Page ko follow karo aur video par comment mein LINK likho. Pehle 300 followers ko toy bilkul free milega, free delivery ke saath." }
 ];
 var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",
-  whatsapp:"", callNumber:"", email:"", address:"", followUrl:"", giveawayVideoUrl:"",
+  whatsapp:"9970400154", callNumber:"9970400154", email:"", address:"", followUrl:"", giveawayVideoUrl:"",
   giveawayClaimed:0, giveawayTotal:300,
   deliveryText:"Delivery ka samay order confirmation call par bataya jayega. Delivery poore India mein bilkul FREE hai.",
   returnText:"Return ya replacement ke baare mein jaankari order confirmation call par di jayegi. Toy milne par check karke hi payment karein — Cash on Delivery mein paise tabhi dene hain jab toy haath mein aa jaye.",
@@ -965,6 +966,11 @@ products.forEach(function(p, i){
 });
 var settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(LS.settings, {}));
 if(!settings.tagline) settings.tagline = DEFAULT_SETTINGS.tagline;
+/* Owner ka WhatsApp/call number website mein pehle se set hai (9970400154) —
+   har customer ko floating WhatsApp, Contact aur order message dikhega.
+   Seller Area mein alag number daala ho to wahi chalega (override). */
+if(!String(settings.whatsapp||"").replace(/\D/g,"")) settings.whatsapp = DEFAULT_SETTINGS.whatsapp;
+if(!String(settings.callNumber||"").replace(/\D/g,"")) settings.callNumber = settings.whatsapp;
 if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = JSON.parse(JSON.stringify(DEFAULT_FAQS));
 if(!Array.isArray(settings.coupons)) settings.coupons = [];
 settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
@@ -1856,6 +1862,10 @@ function openProduct(id){
       + '<button class="chip-btn" id="pdWish" aria-pressed="'+inWishlist(p.id)+'">'+icon("heart",18)
       + (inWishlist(p.id) ? "Wishlist Mein Hai" : "Wishlist Mein Daalo")+'</button>'
       + '<button class="chip-btn" id="pdShare">'+icon("share",18)+'Share Karo</button>'
+      + (waNumber() ? '<a class="chip-btn wa" target="_blank" rel="noreferrer" href="https://wa.me/' + waNumber()
+        + '?text=' + encodeURIComponent('Namaste! Mujhe "' + p.name + '" ke baare mein jaankari chahiye.'
+          + (p.price != null && p.price !== "" ? ' Website par price ' + inr(p.price) + ' dikha hai.' : ' Iska price kya hai?')
+          + ' Kya ye available hai?') + '">' + icon("msg",18) + 'WhatsApp Par Pucho</a>' : '')
       + '</div>'
       + '<div class="detail-price">' + priceHtml(p,true)
       + '<p class="detail-free">'+icon("truck",18)+'Free Delivery poore India mein<span class="sep">•</span>'+icon("rupee",18)+'Cash on Delivery</p></div>'
@@ -2449,7 +2459,7 @@ function adminOrders(){
       + '<p class="s">Isi browser se hua order yahan dikhega — naam, mobile, address sab ke saath. '
       + 'Yahin se aap order <b>Approve</b> ya <b>Deny</b> kar sakoge, aur product kahan tak pahuncha woh bhi yahin se update hoga. '
       + 'ℹ️ Abhi orders isi browser mein save hote hain — har customer ke phone se order seedha yahan aaye, iske liye <b>Firebase</b> connect karna hoga. '
-      + 'Tab tak customer order ka WhatsApp message bhej sakta hai (Store Settings mein apna WhatsApp number daal do).</p></div></section>';
+      + 'Tab tak customer order karte hi order ki poori detail ka WhatsApp message seedha aapke number 9970400154 par bhej sakta hai.</p></div></section>';
     return;
   }
   var statuses = ORDER_FLOW.concat(["Cancelled"]);
@@ -2863,12 +2873,11 @@ function adminSettings(){
     + '<p class="help">Apna brand naam yahan likh do — header aur footer mein dikhega.</p></div>'
     + '<div class="field"><label>Tagline</label><input class="input" id="setTag" value="'+esc(settings.tagline)+'"></div>'
     + '<div class="field"><label>WhatsApp Number — Order Message Ke Liye</label><input class="input" id="setWa" inputmode="tel" placeholder="10-digit WhatsApp number" value="'+esc(settings.whatsapp)+'">'
-    + '<p class="help">📲 <b>Apna WhatsApp number yahan daalo taaki har order ka WhatsApp message aapko aaye.</b> '
-    + 'Customer order karte hi WhatsApp khulega jismein order ID, product, paisa, naam, mobile aur address pehle se likha hoga — '
-    + 'customer ko bas Send dabana hai. Number khaali rakha to ye button customer ko nahi dikhega. '
-    + 'Dhyaan do: ye setting isi browser mein save hoti hai — sab customers ko button dikhane ke liye number Muse ko bhejkar website par publish karwa lo (ya Firebase connect karo).</p></div>'
+    + '<p class="help">📲 <b>Aapka WhatsApp number 9970400154 website mein pehle se set hai</b> — har customer ko floating WhatsApp button, '
+    + 'Contact mein Call/WhatsApp aur product par WhatsApp enquiry dikhta hai. Customer order karte hi WhatsApp khulega jismein order ID, product, paisa, naam, mobile aur address pehle se likha hoga — '
+    + 'customer ko bas Send dabana hai aur message seedha aapke WhatsApp par aayega. Number badalna ho to yahan naya number daal do (isi browser mein save hoga).</p></div>'
     + '<div class="field"><label>Call Number (optional)</label><input class="input" id="setCall" inputmode="tel" placeholder="10-digit number jis par customer call kare" value="'+esc(settings.callNumber||"")+'">'
-    + '<p class="help">Khaali chhoda to WhatsApp number hi call ke liye use hoga. Dono khaali hon to Contact section mein call button nahi dikhega.</p></div>'
+    + '<p class="help">Khaali chhoda to WhatsApp number hi call ke liye use hoga.</p></div>'
     + '<div class="field"><label>Email (optional)</label><input class="input" id="setEmail" inputmode="email" placeholder="e.g. shop@gmail.com" value="'+esc(settings.email||"")+'"></div>'
     + '<div class="field"><label>Shop Address (optional)</label><textarea class="input" id="setAddress" rows="2" placeholder="Dukaan ka pata, sheher, PIN">'+esc(settings.address||"")+'</textarea></div>'
     + '<div class="field"><label>Follow Link — Instagram/YouTube page (optional)</label><input class="input" id="setFollow" placeholder="https://…" value="'+esc(settings.followUrl||"")+'">'
@@ -2901,8 +2910,8 @@ function adminSettings(){
     if(!name){ document.getElementById("setMsg").textContent = "Store ka naam khaali nahi ho sakta."; return; }
     settings.shopName = name;
     settings.tagline = document.getElementById("setTag").value.trim();
-    settings.whatsapp = document.getElementById("setWa").value.replace(/\D/g,"");
-    settings.callNumber = document.getElementById("setCall").value.replace(/\D/g,"");
+    settings.whatsapp = document.getElementById("setWa").value.replace(/\D/g,"") || DEFAULT_SETTINGS.whatsapp;
+    settings.callNumber = document.getElementById("setCall").value.replace(/\D/g,"") || settings.whatsapp;
     settings.email = document.getElementById("setEmail").value.trim();
     settings.address = document.getElementById("setAddress").value.trim();
     settings.followUrl = document.getElementById("setFollow").value.trim();
