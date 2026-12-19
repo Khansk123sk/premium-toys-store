@@ -191,7 +191,16 @@ textarea.t{min-height:96px;resize:vertical}
 @keyframes pricePulse{0%,100%{box-shadow:0 0 0 3px rgba(255,77,126,.18)}50%{box-shadow:0 0 0 7px rgba(255,77,126,.38)}}
 .key-chip{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:900;background:#ffe9f0;color:var(--bad)}
 .key-chip.on{background:#e8f8f1;color:#0b7a52}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}#toast{transition:none}.price-glow{animation:none}.ai-box.flash{animation:none}}
+.link-quick{background:linear-gradient(92deg,#2874f0,#ff9900);box-shadow:0 16px 34px rgba(40,116,240,.38)}
+.link-box{background:linear-gradient(160deg,#e8f1ff,#fff3e0);border:2px solid #b9d2fb;border-radius:18px;padding:16px;margin:14px 0 4px}
+.link-box.flash{animation:aiFlash 1s ease-in-out 3}
+.link-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:19px}
+.link-box .help{margin-bottom:8px}
+.btn-link{background:linear-gradient(92deg,#2874f0,#ff9900);color:#fff;box-shadow:0 12px 26px rgba(40,116,240,.35);width:100%;font-size:18px;padding:14px 16px;margin-top:14px}
+.btn-link:disabled{opacity:.65;cursor:wait}
+.link-src{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:900;background:#e3ecff;color:var(--blue);margin:0 4px 6px 0}
+.link-src.amz{background:#fff0d6;color:#b35c00}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}#toast{transition:none}.price-glow{animation:none}.ai-box.flash,.link-box.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -243,6 +252,12 @@ textarea.t{min-height:96px;resize:vertical}
       <span class="ai-quick-arrow">›</span>
     </button>
 
+    <button class="ai-quick link-quick" id="linkQuickBtn" type="button">
+      <span class="ai-quick-ic">🔗</span>
+      <span><span class="ai-quick-t">Link Se Product Fetch Karo</span><span class="ai-quick-s">Flipkart / Amazon ka product link daalo — naam, photo, price, MRP, description sab automatic aa jayega.</span></span>
+      <span class="ai-quick-arrow">›</span>
+    </button>
+
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Deny</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
     <div class="tabs" role="tablist">
@@ -268,8 +283,20 @@ textarea.t{min-height:96px;resize:vertical}
     <section class="panel" id="panel-products">
       <div class="card">
         <h2 id="formTitle">Naya Product Add Karo</h2>
-        <p class="help">Sirf photo do, AI baaki detail khud bhar dega — <b>price aapko khud bharna hai</b>. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
+        <p class="help">Do aasan tareeke: <b>🔗 Flipkart / Amazon ka link daalo</b> — saari detail price ke saath automatic aa jayegi. Ya <b>📷 photo do</b> — AI detail bhar dega, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
         <input type="hidden" id="fId">
+        <div class="link-box" id="linkBox">
+          <h3>🔗 Link Se Product Fetch Karo — Flipkart / Amazon</h3>
+          <p class="help">Product ka link yahan paste karo — <b>paste karte hi fetch shuru ho jayega</b> (ya neeche wala button dabao). <b>Naam, photo, price, MRP, description, highlights</b> — sab apne aap neeche bhar jayega. Price link wali aayegi, aap chaaho to badal lena. Save se pehle ek baar dekh lena.</p>
+          <div>
+            <span class="link-src">🛒 Flipkart</span><span class="link-src amz">📦 Amazon</span><span class="link-src">🔗 Koi bhi product link</span>
+          </div>
+          <label class="f" for="fLinkUrl" style="margin-top:6px">Product ka link paste karo</label>
+          <input class="t" id="fLinkUrl" type="url" inputmode="url" autocomplete="off" placeholder="Jaise: https://www.flipkart.com/... ya https://amzn.in/d/...">
+          <p class="help" style="margin:8px 0 0">Share wala poora message paste kar doge to bhi chalega — link hum khud nikaal lenge. Chhote link (amzn.in, dl.flipkart.com) bhi chalte hain. Sach ye hai ki <b>Amazon / Flipkart kabhi-kabhi fetch rok dete hain</b> — tab neeche wala photo + AI wala tareeka use kar lena.</p>
+          <button class="btn btn-link" id="linkFetchBtn" type="button">🔗 Link Se Saari Detail Fetch Karo</button>
+          <div class="ai-status" id="linkStatus" role="status" aria-live="polite"></div>
+        </div>
         <div class="ai-box" id="aiBox">
           <h3>🤖 AI Se Product Fetch Karo — Photo Se Detail Bharo</h3>
           <p class="help">Product ki photo upload karo, phir neeche wala button dabao. Naam, description, category, age group, features — sab apne aap bhar jayega. <b>Sirf price khaali rahega</b>, woh aap bharna. Save karne se pehle detail ek baar dekh lena.</p>
@@ -715,6 +742,18 @@ $("aiQuickBtn").addEventListener("click",function(){
     },60);
   }
 });
+$("linkQuickBtn").addEventListener("click",function(){
+  var tab=document.querySelector('.tab[data-tab="products"]');
+  if(tab)tab.click();
+  var box=$("linkBox");
+  if(box){
+    setTimeout(function(){
+      box.scrollIntoView({behavior:"smooth",block:"start"});
+      box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash");
+      setTimeout(function(){$("fLinkUrl").focus();},500);
+    },60);
+  }
+});
 
 /* ---- Dashboard stats ---- */
 function renderStats(){
@@ -904,8 +943,8 @@ function renderProducts(){
   });
 }
 function resetForm(){
-  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fDesc","fFeatures","fImgUrl"].forEach(function(id){$(id).value="";});
-  $("fPrice").classList.remove("price-glow");aiStatus("","");
+  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
+  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");
   uploadedImage="";$("imgPrev").style.display="none";$("imgPrev").removeAttribute("src");
   $("formTitle").textContent="Naya Product Add Karo";$("saveProdBtn").textContent="Save Karo ✅";$("cancelEditBtn").style.display="none";
 }
@@ -916,7 +955,7 @@ function startEdit(id){
   $("fTagline").value=p.tagline||"";
   $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fDesc").value=p.description||"";
   $("fFeatures").value=Array.isArray(p.features)?p.features.join("\n"):"";
-  $("fPrice").classList.remove("price-glow");aiStatus("","");
+  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");
   $("fStock").value=(p.stock==null?"":p.stock);$("fAge").value=p.age||"";
   var img=(p.images&&p.images[0])||"";uploadedImage="";
   if(img&&img.indexOf("data:")===0){uploadedImage=img;$("fImgUrl").value="";}else $("fImgUrl").value=img;
@@ -1162,6 +1201,533 @@ $("aiFillBtn").addEventListener("click",function(){
   }).then(function(){
     btn.disabled=false;btn.textContent="🤖 AI Se Product Fetch Karo — Detail Bharo";
   });
+});
+
+/* ---- Link se Product Fetch: Flipkart / Amazon / koi bhi product link ----
+   Browser seedha dusri site nahi padh sakta (CORS), isliye reader proxy se
+   page laate hain: pehle r.jina.ai, phir allorigins, phir codetabs.
+   Amazon/Flipkart kabhi-kabhi rok dete hain — tab saaf Hindi mein bata kar
+   photo + AI wala pakka tareeka sujhate hain. Price/MRP link se aati hai,
+   owner badal sakta hai. Gemini key ho to description Hinglish mein saaf
+   ho jaati hai; na ho to link wali detail hi bhar jaati hai. */
+function linkStatus(kind,html){
+  var el=$("linkStatus");if(!el)return;
+  if(!html){el.className="ai-status";el.innerHTML="";return;}
+  el.className="ai-status show "+kind;el.innerHTML=html;
+}
+function extractProductUrl(raw){
+  var s=String(raw||"").trim();if(!s)return "";
+  var m=s.match(/https?:\/\/[^\s"'<>]+/i);
+  if(m)return m[0].replace(/[)\].,;]+$/,"");
+  m=s.match(/(?:www\.)?(?:flipkart\.com|amazon\.[a-z.]+|amzn\.in|amzn\.to|dl\.flipkart\.com|meesho\.com)\/[^\s"'<>]*/i);
+  if(m)return "https://"+m[0].replace(/[)\].,;]+$/,"");
+  return "";
+}
+function canonicalProductUrl(url){
+  try{
+    var u=new URL(url);
+    var host=u.hostname.toLowerCase();
+    if(/amazon\./.test(host)){
+      var m=u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
+      if(m)return "https://www.amazon.in/dp/"+m[1].toUpperCase();
+    }
+    if(/flipkart\.com$/.test(host)&&u.pathname.indexOf("/p/")>-1){
+      var pid=u.searchParams.get("pid");
+      return "https://www.flipkart.com"+u.pathname+(pid?"?pid="+encodeURIComponent(pid):"");
+    }
+    return url;
+  }catch(e){return url;}
+}
+function linkSourceName(url){
+  var h="";try{h=new URL(url).hostname.toLowerCase();}catch(e){}
+  if(h.indexOf("flipkart")>-1)return "Flipkart";
+  if(h.indexOf("amazon")>-1||h.indexOf("amzn")>-1)return "Amazon";
+  if(h.indexOf("meesho")>-1)return "Meesho";
+  return "website";
+}
+function decodeEntities(s){
+  var t=document.createElement("textarea");t.innerHTML=String(s||"");return t.value;
+}
+function cleanFetchedTitle(t){
+  t=decodeEntities(t).replace(/\s+/g," ").trim();
+  t=t.replace(/^amazon\.[a-z.]+:\s*/i,"");
+  t=t.replace(/^buy\s+/i,"");
+  t=t.replace(/\s+online at (?:low prices|best price|best prices).*$/i,"");
+  t=t.replace(/\s*[:|]\s*amazon\.[a-z.]+.*$/i,"");
+  t=t.replace(/\s*[-|]\s*flipkart(?:\.com)?.*$/i,"");
+  t=t.replace(/\s*[-|]\s*meesho.*$/i,"");
+  t=t.replace(/\s+at best price.*$/i,"");
+  if(t.length>110){
+    var cut=t.slice(0,110);
+    t=cut.slice(0,Math.max(60,cut.lastIndexOf(" ")))+"…";
+  }
+  return t.trim();
+}
+function isGenericTitle(t){
+  return !t||t.length<8||/^(amazon|flipkart|meesho|online shopping|just a moment|access denied|page not found|404)/i.test(t);
+}
+function parseAmount(s){
+  var n=Math.round(Number(String(s||"").replace(/[^0-9.]/g,""))||0);
+  return n>=30&&n<=500000?n:null;
+}
+function priceFromText(text){
+  var head=String(text||"").slice(0,9000);
+  var price=null,mrp=null,m;
+  m=head.match(/M\.?\s?R\.?\s?P\.?\s*:?\s*(?:₹|Rs\.?)\s*([\d,]+)/i);
+  if(m)mrp=parseAmount(m[1]);
+  if(!mrp){m=head.match(/List Price\s*:?\s*(?:₹|Rs\.?)\s*([\d,]+)/i);if(m)mrp=parseAmount(m[1]);}
+  m=head.match(/(?:₹|Rs\.?)\s*([\d,]+)\s*(?:₹|Rs\.?)\s*([\d,]+)\s*\d{1,2}\s*%\s*off/i);
+  if(m){price=parseAmount(m[1]);if(!mrp)mrp=parseAmount(m[2]);}
+  if(!price){
+    m=head.match(/(?:Deal Price|Special Price|Offer Price|Price)\s*:?\s*(?:₹|Rs\.?)\s*([\d,]+)/i);
+    if(m)price=parseAmount(m[1]);
+  }
+  if(!price||!mrp){
+    var counts={},order=[],re=/(?:₹|Rs\.?)\s*([\d,]+)/g,mm;
+    while((mm=re.exec(head))!==null){
+      var before=head.slice(Math.max(0,mm.index-28),mm.index).toLowerCase();
+      var after=head.slice(mm.index,mm.index+40).toLowerCase();
+      if(/emi|per month|\/month|delivery|shipping|save|cashback|off\b/.test(before))continue;
+      if(/^\s*(?:₹|rs\.?)\s*[\d,]+\s*(?:off|emi|\/month|per month)/.test(after))continue;
+      var amt=parseAmount(mm[1]);if(!amt)continue;
+      if(!counts[amt]){counts[amt]=0;order.push(amt);}
+      counts[amt]++;
+    }
+    var cands=order.filter(function(a){return a!==mrp;});
+    cands.sort(function(a,b){return counts[b]-counts[a]||order.indexOf(a)-order.indexOf(b);});
+    if(!price&&cands.length)price=mrp?(cands.filter(function(a){return a<mrp;})[0]||cands[0]):cands[0];
+    if(!mrp&&price){
+      var higher=order.filter(function(a){return a>price;});
+      higher.sort(function(a,b){return counts[b]-counts[a]||a-b;});
+      if(higher.length&&/%\s*off|m\.?r\.?p|list price/i.test(head))mrp=higher[0];
+    }
+  }
+  if(price&&mrp&&mrp<=price)mrp=null;
+  return{price:price,mrp:mrp};
+}
+function upgradeImageUrl(u){
+  u=String(u||"").trim();
+  if(u.indexOf("//")===0)u="https:"+u;
+  u=u.replace(/\._[A-Z0-9_,]+_\./i,"."); /* Amazon chhoti photo -> badi */
+  u=u.replace(/\/image\/\d+\/\d+\//,"/image/832/832/"); /* Flipkart badi photo */
+  return u;
+}
+function isProductImage(u){
+  if(!/^https?:\/\//i.test(u))return false;
+  if(/sprite|logo|icon|favicon|placeholder|nav-|banner|badge|prime|rating|star/i.test(u))return false;
+  if(/\.(svg|gif)(\?|$)/i.test(u))return false;
+  return /media-amazon|ssl-images-amazon|images-amazon|rukminim|flixcart|meesho|\.(jpe?g|png|webp)(\?|$)/i.test(u);
+}
+function pickImage(list){
+  var seen={},out=[];
+  (list||[]).forEach(function(u){
+    u=upgradeImageUrl(u);
+    if(u&&!seen[u]&&isProductImage(u)){seen[u]=1;out.push(u);}
+  });
+  out.sort(function(a,b){
+    var sa=/media-amazon|rukminim/.test(a)?0:1,sb=/media-amazon|rukminim/.test(b)?0:1;
+    return sa-sb;
+  });
+  return out[0]||"";
+}
+function cleanFeatureList(list){
+  var seen={},out=[];
+  (list||[]).forEach(function(f){
+    f=decodeEntities(f).replace(/\s+/g," ").replace(/^[-•*·\s]+/,"").trim();
+    if(f.length<8||f.length>220)return;
+    if(/add to cart|buy now|deliver to|sign in|emi|warranty card|see more|read more/i.test(f))return;
+    var k=f.toLowerCase();if(seen[k])return;seen[k]=1;
+    out.push(f.length>150?f.slice(0,150)+"…":f);
+  });
+  return out.slice(0,6);
+}
+function guessCategory(text){
+  var s=" "+String(text||"").toLowerCase()+" ";
+  if(/kitchen|fridge|refrigerator|cooking|bartan|gas stove|mixer|dinner set|tea set/.test(s))return "Kitchen Play";
+  if(/train|track set|building block|blocks|lego|cube track|magnetic tiles/.test(s))return "Building & Train";
+  if(/soft toy|plush|teddy|stuffed/.test(s))return "Soft Toys";
+  if(/\bcar\b|\bcars\b|truck|vehicle|remote control|\brc\b|motorbike|helicopter|aeroplane|airplane/.test(s))return "Cars & Vehicles";
+  if(/board game|ludo|chess|card game|carrom/.test(s))return "Board Games";
+  if(/doll|barbie|action figure|figurine/.test(s))return "Dolls & Figures";
+  if(/water gun|pichkari|outdoor|cricket|football|skate|cycle|swing|slide/.test(s))return "Outdoor Play";
+  if(/learning|educational|alphabet|phonics|puzzle|activity book|writing tablet/.test(s))return "Learning Toys";
+  return "Toys";
+}
+function guessAge(text){
+  var s=String(text||""),m;
+  m=s.match(/(\d{1,2})\s*[-–]\s*(\d{1,2})\s*(?:years|yrs|saal)/i);
+  if(m&&Number(m[1])>=1&&Number(m[2])<=16)return m[1]+"-"+m[2]+" saal";
+  m=s.match(/(?:age|recommended age)[^0-9]{0,24}(\d{1,2})\s*\+/i)||s.match(/(\d{1,2})\s*\+\s*(?:years|yrs|saal)/i)||s.match(/(\d{1,2})\s*(?:years|yrs)\s*(?:and up|& up|and above|& above|above)/i);
+  if(m&&Number(m[1])>=1&&Number(m[1])<=16)return m[1]+"+ saal";
+  return "";
+}
+function emptyFetched(){return{name:"",description:"",features:[],price:null,mrp:null,image:"",category:"",age:""};}
+function scoreFetched(d){
+  if(!d)return 0;
+  var s=0;
+  if(d.name&&!isGenericTitle(d.name))s+=3;
+  if(d.price)s+=3;
+  if(d.image)s+=2;
+  if(d.description||(d.features&&d.features.length))s+=2;
+  return s;
+}
+function mergeFetched(a,b){
+  if(!a)return b;if(!b)return a;
+  ["name","description","image","category","age"].forEach(function(k){if(!a[k]&&b[k])a[k]=b[k];});
+  if(!a.price&&b.price)a.price=b.price;
+  if(!a.mrp&&b.mrp)a.mrp=b.mrp;
+  a.features=cleanFeatureList((a.features||[]).concat(b.features||[]));
+  return a;
+}
+function parseProductText(text,url){
+  var d=emptyFetched();
+  var raw=String(text||"");
+  var m=raw.match(/^Title:\s*(.+)$/m);
+  if(m)d.name=cleanFetchedTitle(m[1]);
+  var imgs=[],im,re=/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g;
+  while((im=re.exec(raw))!==null)imgs.push(im[1]);
+  re=/(https?:\/\/[^\s"'<>)]+\.(?:jpe?g|png|webp)(?:\?[^\s"'<>)]*)?)/gi;
+  while((im=re.exec(raw))!==null)imgs.push(im[1]);
+  d.image=pickImage(imgs);
+  var p=priceFromText(raw);d.price=p.price;d.mrp=p.mrp;
+  var lines=raw.split(/\n+/).map(function(l){
+    return l.replace(/!\[[^\]]*\]\([^)]*\)/g,"")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+      .replace(/^#+\s*/,"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
+  }).filter(Boolean);
+  if(!d.name){
+    for(var i=0;i<Math.min(lines.length,12);i++){
+      if(lines[i].length>25&&lines[i].length<220&&!/^url source|^markdown content/i.test(lines[i])){d.name=cleanFetchedTitle(lines[i]);break;}
+    }
+  }
+  var feats=[],descParas=[],section="";
+  lines.forEach(function(l){
+    if(/^(title|url source|markdown content):/i.test(l))return;
+    if(/^(about this item|highlights|key features|features)\b/i.test(l)){section="feat";return;}
+    if(/^(product description|description)\b/i.test(l)){section="desc";return;}
+    if(/^(product information|additional information|technical details|specifications|warranty|reviews|customer reviews|similar products|related products)\b/i.test(l)){section="";return;}
+    if(section==="feat"&&l.length>=10&&l.length<=220)feats.push(l);
+    if(section==="desc"&&l.length>=40&&l.length<=600&&!/₹|add to cart|buy now/i.test(l))descParas.push(l);
+  });
+  if(!feats.length){
+    feats=lines.filter(function(l){return /^[-•]/.test(l);});
+  }
+  d.features=cleanFeatureList(feats);
+  var paras=descParas.length?descParas:lines.filter(function(l){
+    return l.length>=70&&l.length<=600&&l!==d.name
+      &&!/^(title|url source|markdown content):/i.test(l)
+      &&!/₹|add to cart|buy now|deliver|emi|ratings|reviews|sign in/i.test(l);
+  });
+  if(paras.length)d.description=paras.slice(0,2).join(" ");
+  d.category=guessCategory(d.name+" "+d.description+" "+d.features.join(" "));
+  d.age=guessAge(raw.slice(0,12000));
+  return d;
+}
+function parseProductHtml(html,url){
+  var d=emptyFetched();
+  var doc;
+  try{doc=new DOMParser().parseFromString(html,"text/html");}catch(e){return d;}
+  function meta(sel){var el=doc.querySelector(sel);return el?(el.getAttribute("content")||"").trim():"";}
+  function textOf(sel){var el=doc.querySelector(sel);return el?el.textContent.replace(/\s+/g," ").trim():"";}
+  function allText(sel){
+    return Array.prototype.map.call(doc.querySelectorAll(sel),function(el){return el.textContent.replace(/\s+/g," ").trim();}).filter(Boolean);
+  }
+  var jsonLd=null;
+  Array.prototype.forEach.call(doc.querySelectorAll('script[type="application/ld+json"]'),function(sc){
+    if(jsonLd)return;
+    try{
+      var j=JSON.parse(sc.textContent);
+      var stack=[j];
+      while(stack.length){
+        var o=stack.pop();
+        if(!o||typeof o!=="object")continue;
+        if(Array.isArray(o)){o.forEach(function(x){stack.push(x);});continue;}
+        var type=String(o["@type"]||"");
+        if(/product/i.test(type)&&o.name){jsonLd=o;break;}
+        Object.keys(o).forEach(function(k){if(o[k]&&typeof o[k]==="object")stack.push(o[k]);});
+      }
+    }catch(e){}
+  });
+  d.name=cleanFetchedTitle(
+    textOf("#productTitle")||textOf("h1 span")||textOf("h1")
+    ||(jsonLd&&jsonLd.name)||meta('meta[property="og:title"]')||meta('meta[name="twitter:title"]')
+    ||(doc.title||"")
+  );
+  d.description=decodeEntities(
+    textOf("#productDescription")||(jsonLd&&jsonLd.description)
+    ||meta('meta[property="og:description"]')||meta('meta[name="description"]')||""
+  ).replace(/\s+/g," ").trim();
+  if(d.description.length>700)d.description=d.description.slice(0,700)+"…";
+  var imgs=[];
+  function pushImg(u){
+    if(!u)return;
+    try{imgs.push(new URL(u,url).href);}catch(e){imgs.push(u);}
+  }
+  pushImg(meta('meta[property="og:image"]'));
+  pushImg(meta('meta[name="twitter:image"]'));
+  if(jsonLd&&jsonLd.image){
+    (Array.isArray(jsonLd.image)?jsonLd.image:[jsonLd.image]).forEach(function(x){pushImg(typeof x==="string"?x:(x&&x.url));});
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll("#landingImage,#imgTagWrapperId img,.imgTagWrapper img,img"),function(img){
+    pushImg(img.getAttribute("data-old-hires")||img.getAttribute("data-src")||img.getAttribute("src"));
+    var dyn=img.getAttribute("data-a-dynamic-image");
+    if(dyn){try{Object.keys(JSON.parse(dyn)).forEach(pushImg);}catch(e){}}
+  });
+  d.image=pickImage(imgs);
+  if(jsonLd&&jsonLd.offers){
+    var off=Array.isArray(jsonLd.offers)?jsonLd.offers[0]:jsonLd.offers;
+    if(off)d.price=parseAmount(off.price||off.lowPrice||(off.priceSpecification&&off.priceSpecification.price));
+  }
+  if(!d.price)d.price=parseAmount(meta('meta[property="product:price:amount"]')||meta('meta[property="og:price:amount"]'));
+  var priceText=textOf("#corePrice_feature_div .a-offscreen")||textOf(".priceToPay .a-offscreen")
+    ||textOf("#priceblock_ourprice")||textOf("#priceblock_dealprice")
+    ||textOf("._30jeq3")||textOf(".Nx9bqj")||textOf("._16Jk6d");
+  if(!d.price&&priceText)d.price=parseAmount(priceText);
+  var mrpText=textOf(".basisPrice .a-offscreen")||textOf("#listPrice")||textOf("._3I9_wc")||textOf(".yRaY8j");
+  if(mrpText)d.mrp=parseAmount(mrpText);
+  var bodyText=doc.body?doc.body.textContent.replace(/\s+/g," "):"";
+  if(!d.price||!d.mrp){
+    var p=priceFromText(bodyText);
+    if(!d.price)d.price=p.price;
+    if(!d.mrp)d.mrp=p.mrp;
+  }
+  if(d.price&&d.mrp&&d.mrp<=d.price)d.mrp=null;
+  var feats=allText("#feature-bullets li").concat(allText("._21Ahn- li")).concat(allText("._2418kt li")).concat(allText(".xFVion li"));
+  if(!feats.length){
+    feats=allText("li").filter(function(l){return l.length>=15&&l.length<=200;}).slice(0,12);
+  }
+  d.features=cleanFeatureList(feats);
+  d.category=guessCategory(d.name+" "+d.description+" "+d.features.join(" "));
+  d.age=guessAge(bodyText.slice(0,15000));
+  return d;
+}
+function looksBlocked(text){
+  return /captcha|enter the characters you see below|type the characters|robot check|are you a human|verify you are human|unusual traffic|access denied|please enable javascript|just a moment/i.test(String(text||"").slice(0,6000));
+}
+function fetchWithTimeout(u,ms){
+  var opts={headers:{"Accept":"text/html,text/plain,*/*"}};
+  var timer=null;
+  if(window.AbortController){
+    var ctrl=new AbortController();opts.signal=ctrl.signal;
+    timer=setTimeout(function(){ctrl.abort();},ms);
+  }
+  return fetch(u,opts).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("http-"+r.status);
+    return r.text();
+  },function(e){if(timer)clearTimeout(timer);throw e;});
+}
+function fetchProductLink(url,source){
+  var proxies=[
+    {label:"reader",u:"https://r.jina.ai/"+url,ms:22000},
+    {label:"proxy 2",u:"https://api.allorigins.win/raw?url="+encodeURIComponent(url),ms:18000},
+    {label:"proxy 3",u:"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(url),ms:18000}
+  ];
+  var best=null,bestScore=0,blocked=false;
+  function attempt(i){
+    if(i>=proxies.length)return Promise.resolve({data:best,score:bestScore,blocked:blocked});
+    linkStatus("info","🔗 <b>"+esc(source)+"</b> se product ki detail la rahe hain…"
+      +(i>0?" (tareeka "+(i+1)+"/"+proxies.length+" try ho raha hai)":"")
+      +"<br>5-20 second lag sakte hain, page band mat karna.");
+    return fetchWithTimeout(proxies[i].u,proxies[i].ms).then(function(text){
+      if(looksBlocked(text))blocked=true;
+      var isHtml=/^\s*<(?:!doctype|html|head|meta)/i.test(text)||/<html[\s>]/i.test(text.slice(0,2000));
+      var d=isHtml?parseProductHtml(text,url):parseProductText(text,url);
+      if(isHtml&&scoreFetched(d)<7){
+        var stripped=text.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ")
+          .replace(/<[^>]+>/g,"\n");
+        d=mergeFetched(d,parseProductText(decodeEntities(stripped),url));
+      }
+      var s=scoreFetched(d);
+      if(s>bestScore){best=d;bestScore=s;}
+      if(bestScore>=7)return{data:best,score:bestScore,blocked:blocked};
+      return attempt(i+1);
+    }).catch(function(){
+      return attempt(i+1);
+    });
+  }
+  return attempt(0);
+}
+function embedFetchedImage(imageUrl){
+  /* Photo ko product ke saath save-ready bana lo, taaki bahar wali link
+     kal band ho to website par photo na toote. Na ho paye to URL hi rahega. */
+  function blobFetch(u){
+    var opts={};var timer=null;
+    if(window.AbortController){
+      var ctrl=new AbortController();opts.signal=ctrl.signal;
+      timer=setTimeout(function(){ctrl.abort();},12000);
+    }
+    return fetch(u,opts).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error("img-"+r.status);
+      return r.blob();
+    },function(e){if(timer)clearTimeout(timer);throw e;});
+  }
+  return blobFetch(imageUrl).catch(function(){
+    var proxied="https://images.weserv.nl/?url="+encodeURIComponent(imageUrl.replace(/^https:\/\//i,"ssl:").replace(/^http:\/\//i,""));
+    return blobFetch(proxied);
+  }).then(function(blob){
+    return new Promise(function(resolve,reject){
+      var img=new Image();var objUrl=URL.createObjectURL(blob);
+      img.onload=function(){
+        var max=900,w=img.width,h=img.height;
+        if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
+        var c=document.createElement("canvas");c.width=w;c.height=h;
+        c.getContext("2d").drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(objUrl);
+        resolve(c.toDataURL("image/jpeg",0.82));
+      };
+      img.onerror=function(){URL.revokeObjectURL(objUrl);reject(new Error("img-decode"));};
+      img.src=objUrl;
+    });
+  });
+}
+function callGeminiText(key,prompt,model){
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt}]}],
+      generationConfig:{responseMimeType:"application/json",temperature:0.4}
+    })
+  }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(j){
+      if(!r.ok){var err=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));err.status=r.status;throw err;}
+      return j;
+    });
+  });
+}
+function geminiCleanFetched(d){
+  var key=geminiKey();
+  if(!key||(!d.description&&!d.features.length))return Promise.resolve(false);
+  var prompt=[
+    "Tu ek Indian toys e-commerce store ke liye product detail likhne wala expert hai.",
+    "Neeche ek product ki detail hai jo Flipkart/Amazon link se aayi hai. Use saaf karke Hinglish selling copy banao.",
+    "SIRF di gayi jaankari use karo — nayi baatein, brand, price, discount ya guarantee bilkul mat invent karo.",
+    "Jawaab SIRF ek JSON object mein do, koi extra text nahi. Format exactly ye ho:",
+    '{"name":"...","tagline":"...","description":"...","category":"...","ageGroup":"...","badge":"...","features":["...","..."]}',
+    "- name: chhota saaf product naam (keyword bhara lamba naam chhota karo, asli product wahi rakho).",
+    "- tagline: ek chhoti Hinglish line jo customer ko khinche.",
+    "- description: 3-4 line ki Hinglish (Roman Hindi + English mix) selling copy Indian parents ke liye.",
+    "- category: inmein se ek: 'Kitchen Play', 'Building & Train', 'Soft Toys', 'Cars & Vehicles', 'Learning Toys', 'Dolls & Figures', 'Outdoor Play', 'Board Games', 'Toys'.",
+    "- ageGroup: jaise '3+ saal'; detail mein na ho to khaali chhodo.",
+    "- badge: chhota label, jaise 'New Arrival' ya 'Kids Love It'.",
+    "- features: 4-6 chhoti Hinglish/English bullet lines, sirf di gayi detail se.",
+    "",
+    "Product detail:",
+    "Naam: "+d.name,
+    "Description: "+(d.description||""),
+    "Highlights: "+d.features.join(" | "),
+    "Category andaaz: "+(d.category||""),
+    "Age andaaz: "+(d.age||"")
+  ].join("\n");
+  return callGeminiText(key,prompt,"gemini-2.5-flash").catch(function(err){
+    if(err&&err.status===404)return callGeminiText(key,prompt,"gemini-2.0-flash");
+    throw err;
+  }).then(function(j){
+    var text="";
+    try{text=j.candidates[0].content.parts.map(function(pt){return pt.text||"";}).join("");}catch(e){}
+    var out=null;
+    try{out=JSON.parse(text);}catch(e){var m=text.match(/\{[\s\S]*\}/);if(m)out=JSON.parse(m[0]);}
+    if(!out||!out.name)return false;
+    if(out.name)$("fName").value=cleanFetchedTitle(String(out.name));
+    if(out.tagline)$("fTagline").value=String(out.tagline).trim();
+    if(out.description)$("fDesc").value=String(out.description).trim();
+    if(out.category)$("fCat").value=String(out.category).trim();
+    if(out.ageGroup)$("fAge").value=String(out.ageGroup).trim();
+    if(out.badge)$("fBadge").value=String(out.badge).trim();
+    if(Array.isArray(out.features)&&out.features.length){
+      $("fFeatures").value=cleanFeatureList(out.features).join("\n");
+    }
+    return true;
+  }).catch(function(){return false;});
+}
+var fetchingLink=false;
+function runLinkFetch(){
+  if(fetchingLink)return;
+  var url=extractProductUrl($("fLinkUrl").value);
+  if(!url){
+    linkStatus("err","🔗 Pehle <b>Flipkart / Amazon product ka link</b> upar paste karo.<br>App mein product kholo → <b>Share</b> dabao → <b>Copy link</b> → yahan paste kar do.");
+    $("fLinkUrl").focus();return;
+  }
+  url=canonicalProductUrl(url);
+  $("fLinkUrl").value=url;
+  var source=linkSourceName(url);
+  fetchingLink=true;
+  var btn=$("linkFetchBtn");
+  btn.disabled=true;btn.textContent="🔗 Detail fetch ho rahi hai… thoda ruko";
+  fetchProductLink(url,source).then(function(res){
+    var d=res.data;
+    if(!d||res.score<3||isGenericTitle(d.name)){
+      linkStatus("err","❌ <b>"+esc(source)+" ne is baar detail fetch rok di.</b> Sach ye hai ki Amazon / Flipkart kabhi-kabhi bahar se detail laane nahi dete — aapki galti nahi hai.<br><br>"
+        +"Do tareeke hain:<br>"
+        +"1️⃣ Thodi der baad yahi link dobara try karo, ya product ka dusra link daalo.<br>"
+        +"2️⃣ <b>Pakka tareeka:</b> product ki photo download karke neeche <b>📷 Product Photo Upload Karo</b> se upload karo, phir <b>🤖 AI Se Detail Bharo</b> dabao — naam, description sab bhar jayega, sirf price aapko bharna hoga.");
+      toast("Link se detail nahi aayi ❌ Photo + AI wala tareeka try karo");
+      return null;
+    }
+    /* Form bharo — price/MRP link wali, owner badal sakta hai */
+    $("fName").value=d.name;
+    if(!$("fTagline").value)$("fTagline").value="";
+    var desc=d.description||"";
+    if(!desc&&d.features.length)desc=d.features.slice(0,3).join(". ").replace(/\.\./g,".");
+    $("fDesc").value=desc;
+    $("fFeatures").value=d.features.join("\n");
+    if(d.category)$("fCat").value=d.category;
+    if(d.age)$("fAge").value=d.age;
+    if(!$("fBadge").value)$("fBadge").value="New Arrival";
+    if(d.price)$("fPrice").value=d.price;
+    if(d.mrp)$("fMrp").value=d.mrp;
+    $("fPrice").classList.add("price-glow");
+    var imageReady=Promise.resolve(false);
+    if(d.image){
+      uploadedImage="";
+      $("fImgUrl").value=d.image;
+      $("imgPrev").src=d.image;$("imgPrev").style.display="block";
+      linkStatus("info","✅ <b>"+esc(source)+" se detail mil gayi!</b> Photo save-ready ki ja rahi hai"
+        +(geminiKey()?" aur AI description ko Hinglish mein saaf kar raha hai":"")+"… thoda ruko.");
+      imageReady=embedFetchedImage(d.image).then(function(dataUrl){
+        uploadedImage=dataUrl;
+        $("imgPrev").src=dataUrl;$("imgPrev").style.display="block";
+        return true;
+      }).catch(function(){return false;});
+    }else{
+      linkStatus("info","✅ <b>"+esc(source)+" se detail mil gayi!</b>"
+        +(geminiKey()?" AI description ko Hinglish mein saaf kar raha hai… thoda ruko.":""));
+    }
+    return Promise.all([imageReady,geminiCleanFetched(d)]).then(function(r){
+      var got=[],missing=[];
+      got.push("naam");
+      if(d.image)got.push(r[0]?"photo (save-ready)":"photo link");else missing.push("photo");
+      if(d.price)got.push("price "+inr(d.price)+(d.mrp?" (MRP "+inr(d.mrp)+")":""));else missing.push("price");
+      if(desc||d.features.length)got.push("description/highlights");else missing.push("description");
+      var partial=res.score<7||missing.length>0;
+      linkStatus(partial?"info":"ok",
+        (partial?"⚠️ <b>Detail aadhi aayi hai</b> — ":"✅ <b>Saari detail aa gayi!</b> — ")
+        +esc(got.join(", "))+" bhar diya hai."
+        +(r[1]?" Description AI ne Hinglish mein saaf kar di hai. 🤖":"")
+        +(missing.length?"<br><b>"+esc(missing.join(", "))+"</b> nahi mila — woh haath se bhar do"+(missing.indexOf("photo")>-1?" (photo neeche upload kar sakte ho)":"")+".":"")
+        +"<br>Ab neeche detail ek baar dekh lo — <b>price link wali aayi hai, chaaho to badal lo</b> — phir <b>Save Karo</b> dabao, product website par live ho jayega. 🎉");
+      toast(partial?"Detail aadhi aayi — baaki haath se bhar do":"Link se saari detail bhar gayi 🎉");
+      $("fName").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  }).catch(function(){
+    linkStatus("err","❌ Internet se detail nahi la paye. Internet check karke dobara try karo.<br>Phir bhi na chale to pakka tareeka: photo download karke neeche <b>📷 Upload</b> karo aur <b>🤖 AI Se Detail Bharo</b> dabao.");
+  }).then(function(){
+    fetchingLink=false;
+    btn.disabled=false;btn.textContent="🔗 Link Se Saari Detail Fetch Karo";
+  });
+}
+$("linkFetchBtn").addEventListener("click",runLinkFetch);
+$("fLinkUrl").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ev.preventDefault();runLinkFetch();}
+});
+$("fLinkUrl").addEventListener("paste",function(ev){
+  var pasted="";
+  try{pasted=(ev.clipboardData||window.clipboardData).getData("text");}catch(e){}
+  if(extractProductUrl(pasted)){
+    setTimeout(runLinkFetch,350);
+  }
 });
 
 /* ---- Reviews ---- */
