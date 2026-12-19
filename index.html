@@ -215,6 +215,71 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
 .why-card h3{margin-top:16px;font-size:20px;font-weight:800}
 .why-card p{margin-top:6px;font-weight:600;color:var(--dim)}
 
+/* reviews */
+.reviews{padding-top:56px;scroll-margin-top:96px}
+.reviews-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.rating-summary{display:flex;align-items:center;gap:10px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);padding:10px 18px;font-weight:800;box-shadow:0 1px 2px rgba(36,18,67,.06)}
+.rating-summary .avg{font-size:22px;line-height:1}
+.rating-summary .cnt{font-size:13px;color:var(--dim)}
+.stars{display:inline-flex;gap:2px;color:var(--amber);vertical-align:middle}
+.stars .off-star{color:var(--border)}
+.reviews-layout{margin-top:24px;display:grid;gap:16px;align-items:start}
+@media (min-width:1024px){.reviews-layout{grid-template-columns:24rem 1fr}}
+.review-form{border-radius:28.8px;border:1px solid var(--border);background:var(--surface);
+  padding:24px;box-shadow:0 1px 2px rgba(36,18,67,.06)}
+.review-form h3{font-size:22px;font-weight:800}
+.review-form .form-grid{grid-template-columns:1fr}
+.star-input{display:flex;gap:4px}
+.star-input button{display:flex;height:44px;width:44px;align-items:center;justify-content:center;
+  border-radius:14px;background:var(--surface-alt);color:var(--dim);transition:transform .12s}
+.star-input button:active{transform:scale(.92)}
+.star-input button svg{fill:none}
+.star-input button[aria-pressed="true"]{color:var(--amber);background:#fff7e0}
+.star-input button[aria-pressed="true"] svg{fill:currentColor}
+@media (prefers-color-scheme:dark){.star-input button[aria-pressed="true"]{background:#3a2a05}}
+.review-note{margin-top:12px;font-size:13px;font-weight:600;line-height:1.55;color:var(--dim)}
+.review-list{display:grid;gap:12px}
+@media (min-width:640px){.review-list{grid-template-columns:1fr 1fr}}
+.review-card{border-radius:24px;border:1px solid var(--border);background:var(--surface);padding:20px;
+  box-shadow:0 1px 2px rgba(36,18,67,.06)}
+.review-top{display:flex;align-items:center;gap:12px}
+.review-avatar{display:flex;height:46px;width:46px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:999px;background:linear-gradient(to bottom right,#ff4d7e,#7c3aed);color:#fff;
+  font-size:19px;font-weight:800}
+.review-name{font-size:17px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.review-meta{font-size:13px;font-weight:700;color:var(--dim)}
+.review-product{margin-top:12px;display:inline-block;border-radius:999px;background:var(--surface-alt);
+  padding:4px 12px;font-size:12px;font-weight:900;color:var(--accent)}
+.review-text{margin-top:10px;font-weight:600;line-height:1.625;overflow-wrap:anywhere;white-space:pre-line}
+.review-del{margin-top:12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--dim)}
+.reviews-empty{border-radius:24px;border:1px dashed var(--border);background:var(--surface);
+  padding:44px 24px;text-align:center}
+.reviews-empty .big{font-size:40px;line-height:1}
+.reviews-empty .t{margin-top:12px;font-size:22px;font-weight:800}
+.reviews-empty .s{margin:6px auto 0;max-width:26rem;font-weight:600;color:var(--dim);line-height:1.6}
+.card-rating{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--dim)}
+
+/* analytics (seller area) */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:768px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{border-radius:24px;border:1px solid var(--border);background:var(--surface);padding:18px;
+  box-shadow:0 1px 2px rgba(36,18,67,.06)}
+.stat-card .ico{display:flex;height:42px;width:42px;align-items:center;justify-content:center;
+  border-radius:14px;background:var(--surface-alt);color:var(--accent)}
+.stat-card .num{margin-top:10px;font-size:30px;line-height:1;font-weight:800}
+.stat-card .lab{margin-top:4px;font-size:13px;font-weight:800;color:var(--dim)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:18px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar-val{font-size:13px;font-weight:900;color:var(--dim)}
+.bar{width:100%;max-width:44px;border-radius:10px 10px 4px 4px;min-height:4px;
+  background:linear-gradient(to top,#7c3aed,#ff4d7e)}
+.bar-day{font-size:12px;font-weight:800;color:var(--dim)}
+.ana-list{margin-top:14px;display:grid;gap:0;list-style:none;padding:0}
+.ana-list li{display:flex;justify-content:space-between;gap:12px;padding-block:10px;font-weight:700}
+.ana-list li + li{border-top:1px solid var(--border)}
+.ana-list .when{flex-shrink:0;font-size:13px;font-weight:700;color:var(--dim)}
+
 /* footer */
 footer.site{margin-top:56px;background:var(--ink);color:#fff}
 .footer-in{padding-top:40px;padding-bottom:40px}
@@ -544,7 +609,11 @@ var ICON_PATHS = {
   msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
   bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
-  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/>',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
 };
 function icon(name, size){
   size = size || 24;
@@ -552,8 +621,8 @@ function icon(name, size){
 }
 
 /* ---------- data (same browser storage as before) ---------- */
-var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1" };
-var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein", whatsapp:"" };
+var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1" };
+var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein", whatsapp:"", gaId:"" };
 var DEFAULT_PRODUCTS = [
   { id:"cube-track-51", name:"Cube Track Set — 51 Pieces", tagline:"Bullet train jo ulta bhi chalti hai!",
     description:"51 colorful interlocking cubes se apna khud ka track banao — seedha, ghumaavdaar, ya poora loop! White bullet train red-blue stripes ke saath track par daudti hai, loop mein ulti bhi ho jaati hai. Saath mein mini traffic light aur road signs, bilkul asli sadak jaisa maza. Har baar naya design, har baar nayi race.",
@@ -582,6 +651,59 @@ orders.forEach(function(o){
   if(!o.city) o.city = ""; if(!o.state) o.state = "";
 });
 var view = "home", activeCat = "All Toys", searchQ = "", lastOrder = null;
+/* Reviews: shuru mein bilkul khaali — sirf customer ke khud likhe reviews dikhte hain. */
+var reviews = lsGet(LS.reviews, []);
+if(!Array.isArray(reviews)) reviews = [];
+reviews = reviews.filter(function(r){ return r && r.name && r.text && Number(r.rating) >= 1; });
+/* Analytics: events isi browser mein save hote hain (timestamp ke saath).
+   Sab customers ka asal data Google Analytics se aayega — Settings mein GA ID daalne par
+   yehi events wahan bhi bheje jate hain. */
+var analytics = lsGet(LS.analytics, null);
+if(!analytics || !Array.isArray(analytics.events)) analytics = { firstSeen: new Date().toISOString(), events: [] };
+var visitorId = null, isNewVisitor = false;
+try{
+  visitorId = localStorage.getItem(LS.visitor);
+  if(!visitorId){
+    visitorId = "v-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    localStorage.setItem(LS.visitor, visitorId);
+    isNewVisitor = true;
+  }
+}catch(e){}
+function trackEvent(type, data){
+  data = data || {};
+  analytics.events.push({ type: type, ts: new Date().toISOString(),
+    productId: data.productId || "", productName: data.productName || "",
+    value: (data.value == null ? null : data.value), newVisitor: !!data.newVisitor });
+  if(analytics.events.length > 1000) analytics.events = analytics.events.slice(-1000);
+  try{ localStorage.setItem(LS.analytics, JSON.stringify(analytics)); }catch(e){}
+  if(typeof window.gtag === "function"){
+    try{ window.gtag("event", type, { product_id: data.productId || undefined,
+      product_name: data.productName || undefined, value: data.value || undefined }); }catch(e){}
+  }
+}
+function initGoogleAnalytics(){
+  var id = String(settings.gaId || "").trim().toUpperCase();
+  if(!/^G-[A-Z0-9]+$/.test(id) || window.__gaLoaded) return;
+  window.__gaLoaded = true;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", id);
+}
+function saveReviews(){ lsSet(LS.reviews, reviews); }
+function productReviews(id){ return reviews.filter(function(r){ return r.productId === id; }); }
+function starsHtml(rating, size){
+  size = size || 18;
+  var out = '<span class="stars" role="img" aria-label="' + rating + ' out of 5 stars">';
+  for(var i = 1; i <= 5; i++){
+    out += '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" class="'+(i<=rating?"":"off-star")+'" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+ICON_PATHS.star+'</svg>';
+  }
+  return out + '</span>';
+}
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function inr(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
@@ -634,6 +756,7 @@ function addToCart(id, qty){
   cart[id] = Math.min(20, (cart[id]||0) + qty);
   if(cart[id] <= 0) delete cart[id];
   lsSet(LS.cart, cart); renderCartBadge();
+  if(qty > 0) trackEvent("add_to_cart", { productId: p.id, productName: p.name, value: qty });
   toast(p.name + " cart mein add ho gaya");
   if(view === "home") renderGrid();
 }
@@ -739,6 +862,113 @@ function whyHtml(){
           + '<h3 class="font-display">'+c[1]+'</h3><p>'+c[2]+'</p></div>';
       }).join("") + '</div></section>';
 }
+function reviewsHtml(){
+  var total = reviews.length;
+  var avg = total ? (reviews.reduce(function(s,r){ return s + Number(r.rating); }, 0) / total) : 0;
+  var summary = total
+    ? '<div class="rating-summary"><span class="avg font-display">' + avg.toFixed(1) + '</span>'
+      + starsHtml(Math.round(avg), 20)
+      + '<span class="cnt">' + total + (total === 1 ? " review" : " reviews") + '</span></div>'
+    : '<div class="rating-summary">' + starsHtml(0, 20) + '<span class="cnt">Abhi koi review nahi</span></div>';
+  var list = total
+    ? '<div class="review-list">' + reviews.map(function(r){
+        var d = new Date(r.date);
+        var when = isNaN(d) ? "" : d.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+        var initial = esc(String(r.name).trim().charAt(0).toUpperCase() || "★");
+        return '<article class="review-card animate-pop"><div class="review-top">'
+          + '<span class="review-avatar font-display" aria-hidden="true">' + initial + '</span>'
+          + '<div><p class="review-name font-display">' + esc(r.name) + '</p>'
+          + '<p class="review-meta">' + starsHtml(Number(r.rating), 16) + (when ? ' • ' + esc(when) : '') + '</p></div></div>'
+          + (r.productName ? '<span class="review-product">' + esc(r.productName) + '</span>' : '')
+          + '<p class="review-text">' + esc(r.text) + '</p>'
+          + '<button class="review-del" data-del-review="' + esc(r.id) + '" aria-label="Apna review hatao">'
+          + icon("trash", 15) + 'Review hatao</button></article>';
+      }).join("") + '</div>'
+    : '<div class="reviews-empty"><p class="big" aria-hidden="true">⭐</p>'
+      + '<p class="t font-display">Pehla review aap likho!</p>'
+      + '<p class="s">Abhi tak kisi customer ne review nahi likha. Toy mila ho to apna asli experience batao — aapka review yahin sabse pehle dikhega.</p></div>';
+  var options = activeProducts().map(function(p){
+    return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
+  }).join("");
+  return '<section id="reviews" class="wrap reviews"><div class="reviews-head"><div>'
+    + '<p class="eyebrow">Customer Reviews</p>'
+    + '<h2 class="sec-h2 font-display">Mummy-Papa kya keh rahe hain</h2>'
+    + '<p class="sec-sub">Har review customer ne khud likha hai — jo toy liya, waisa hi experience.</p></div>'
+    + summary + '</div>'
+    + '<div class="reviews-layout">'
+    + '<form class="review-form" id="reviewForm" novalidate><h3 class="font-display">Apna review likho ✍️</h3>'
+    + '<div class="form-grid">'
+    + '<div class="field"><label for="revName">Aapka Naam *</label>'
+    + '<input class="input" id="revName" autocomplete="name" maxlength="60" placeholder="e.g. Priya Sharma"></div>'
+    + '<div class="field"><label for="revProduct">Kaun sa toy liya? *</label>'
+    + '<select class="input" id="revProduct">' + options + '</select></div>'
+    + '<div class="field"><label id="revStarsLabel">Rating do *</label>'
+    + '<div class="star-input" role="group" aria-labelledby="revStarsLabel">'
+    + [1,2,3,4,5].map(function(n){
+        return '<button type="button" data-star="' + n + '" aria-pressed="false" aria-label="' + n + ' star">'
+          + '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">' + ICON_PATHS.star + '</svg></button>';
+      }).join("")
+    + '</div></div>'
+    + '<div class="field"><label for="revText">Review *</label>'
+    + '<textarea class="input" id="revText" rows="4" maxlength="600" placeholder="Toy kaisa laga? Quality, delivery, bacche ko pasand aaya?"></textarea></div>'
+    + '</div><div id="revError"></div>'
+    + '<button class="confirm-btn" type="submit" style="margin-top:18px">⭐ Review Publish Karo</button>'
+    + '<p class="review-note">Review isi browser mein save hokar yahin dikhta hai. Sab customers ko dikhane ke liye shop owner reviews ko website update mein shamil karta hai.</p>'
+    + '</form>'
+    + '<div id="reviewListRoot">' + list + '</div>'
+    + '</div></section>';
+}
+function wireReviews(){
+  var form = document.getElementById("reviewForm");
+  if(!form) return;
+  var rating = 0;
+  Array.prototype.forEach.call(form.querySelectorAll("[data-star]"), function(b){
+    b.addEventListener("click", function(){
+      rating = Number(b.getAttribute("data-star"));
+      Array.prototype.forEach.call(form.querySelectorAll("[data-star]"), function(x){
+        x.setAttribute("aria-pressed", String(Number(x.getAttribute("data-star")) <= rating));
+      });
+    });
+  });
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("revName").value.trim();
+    var productId = document.getElementById("revProduct").value;
+    var text = document.getElementById("revText").value.trim();
+    var p = byId(productId);
+    var error = "";
+    if(name.length < 2) error = "Apna naam likho.";
+    else if(!p) error = "Toy chuno jiska review de rahe ho.";
+    else if(rating < 1) error = "Star par tap karke rating do.";
+    else if(text.length < 5) error = "Review mein kuch line likho — toy kaisa laga?";
+    if(error){
+      document.getElementById("revError").innerHTML = '<p class="err-box" role="alert">' + esc(error) + '</p>';
+      return;
+    }
+    reviews.unshift({ id: "rev-" + Date.now().toString(36), name: name, rating: rating,
+      productId: p.id, productName: p.name, text: text, date: new Date().toISOString() });
+    saveReviews();
+    trackEvent("review_submitted", { productId: p.id, productName: p.name, value: rating });
+    refreshReviews();
+    toast("Dhanyavaad! Aapka review publish ho gaya ⭐");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del-review]"), function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-del-review");
+      reviews = reviews.filter(function(r){ return r.id !== id; });
+      saveReviews(); refreshReviews(); toast("Review hat gaya.");
+    });
+  });
+}
+function refreshReviews(){
+  var old = document.getElementById("reviews");
+  if(!old) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = reviewsHtml();
+  old.replaceWith(tmp.firstChild);
+  wireReviews();
+  if(view === "home") renderGrid();
+}
 function footerHtml(){
   return '<footer class="site"><div class="wrap footer-in"><div class="footer-top">'
     + '<div class="footer-brand"><p class="n font-display" id="footerShopName">'+esc(settings.shopName||"Premium Toys Store")+'</p>'
@@ -748,14 +978,16 @@ function footerHtml(){
     + '<div class="footer-links">'
     + '<button data-scroll="shop">Saare Toys Dekho</button>'
     + '<button data-scroll="giveaway">🎁 Giveaway — Pehle 300 Followers</button>'
+    + '<button data-scroll="reviews">⭐ Customer Reviews</button>'
     + '<button id="footerCart">Mera Cart</button>'
     + '</div></div>'
     + '<p class="footer-fine">Order karne par hum call karke confirm karenge. Paise tabhi dene hain jab toy aapke ghar pahunch jaye — Cash on Delivery.</p>'
     + '</div></footer>';
 }
 function renderHome(){
+  checkoutStartTracked = false;
   document.getElementById("viewRoot").innerHTML =
-    '<main id="top" class="home">' + heroHtml() + trustHtml() + shopHtml() + giveawayHtml() + whyHtml() + footerHtml() + '</main>';
+    '<main id="top" class="home">' + heroHtml() + trustHtml() + shopHtml() + giveawayHtml() + reviewsHtml() + whyHtml() + footerHtml() + '</main>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-scroll")); });
   });
@@ -763,7 +995,7 @@ function renderHome(){
   document.getElementById("searchInput").addEventListener("input", function(){
     searchQ = this.value; renderGrid();
   });
-  renderCats(); renderGrid(); applySettings();
+  renderCats(); renderGrid(); wireReviews(); applySettings();
 }
 function renderCats(){
   var cats = ["All Toys"];
@@ -801,6 +1033,13 @@ function renderGrid(){
       + '<div class="card-body"><p class="card-cat">'+esc(p.category||"Toy")+'</p>'
       + '<button class="card-name" data-open="'+esc(p.id)+'"><h3 class="font-display">'+esc(p.name)+'</h3></button>'
       + '<p class="card-tag">'+esc(p.tagline||"")+'</p>'
+      + (function(){
+          var pr = productReviews(p.id);
+          if(!pr.length) return "";
+          var avg = pr.reduce(function(s,r){ return s + Number(r.rating); }, 0) / pr.length;
+          return '<p class="card-rating">' + starsHtml(Math.round(avg), 15) + avg.toFixed(1)
+            + ' (' + pr.length + (pr.length === 1 ? " review" : " reviews") + ')</p>';
+        })()
       + '<div class="card-foot">' + priceHtml(p,false)
       + '<button class="add-btn" data-add="'+esc(p.id)+'" aria-label="'+esc(p.name)+' cart mein add karo">'
       + icon("cart",20) + (inCart>0 ? "Cart Mein Hai ("+inCart+") • Aur Add Karo" : "Add to Cart") + '</button>'
@@ -852,6 +1091,7 @@ function qtyStepperHtml(qty, label){
 }
 function openProduct(id){
   var p = byId(id); if(!p) return;
+  trackEvent("product_view", { productId: p.id, productName: p.name });
   var imgs = (p.images && p.images.length) ? p.images : [""];
   var qty = 1, cur = 0;
   function draw(){
@@ -952,7 +1192,12 @@ function openCart(){
 }
 
 /* ---------- checkout + success ---------- */
+var checkoutStartTracked = false;
 function renderCheckout(){
+  if(!checkoutStartTracked){
+    checkoutStartTracked = true;
+    trackEvent("checkout_start", { value: cartTotals().total });
+  }
   var lines = cartLines(), t = cartTotals();
   var summaryItems = lines.length ? '<ul>' + lines.map(function(l){
       var p = l.p, img = (p.images||[])[0] || "";
@@ -1019,6 +1264,7 @@ function renderCheckout(){
       total: t.total, porItems: t.por, status: "New"
     };
     orders.unshift(order); lsSet(LS.orders, orders);
+    trackEvent("order_placed", { value: order.total });
     cart = {}; lsSet(LS.cart, cart);
     lastOrder = order; view = "success"; renderView(); window.scrollTo(0,0);
   });
@@ -1057,10 +1303,10 @@ function sha256Hex(str){
   return Promise.resolve("fallback-" + (h1>>>0).toString(16) + (h2>>>0).toString(16));
 }
 function expectedPinHash(){
+  /* Koi ready-made/default PIN code mein nahi hai — pehli baar owner khud PIN set karta hai. */
   var stored = null;
   try{ stored = localStorage.getItem(LS.pin); }catch(e){}
-  if(stored) return Promise.resolve(stored);
-  return sha256Hex("1234");
+  return Promise.resolve(stored || null);
 }
 /* Admin entry ke saare tareeke:
    1) ?admin=1  (share link ke liye sabse bharosemand — hash strip ho sakta hai)
@@ -1111,25 +1357,48 @@ function closeAdminGate(){
   route();
 }
 function renderPinGate(){
-  document.getElementById("adminView").innerHTML =
-    '<div class="pin-wrap"><div class="pin-card">'
-    + '<div class="pin-lock">'+icon("lock",34)+'</div>'
-    + '<h1 class="font-display">Admin Panel</h1><p>Ye hissa sirf shop owner ke liye hai. Apna PIN daalo.</p>'
-    + '<form id="pinForm"><div class="field"><input class="input pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
-    + '<p class="pin-err hidden" id="pinErr">Galat PIN hai, phir try karo.</p>'
-    + '<button class="confirm-btn" type="submit">Kholo</button></form>'
-    + '<button class="back-btn" id="pinBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
-    + '</div></div>';
-  document.getElementById("pinBack").addEventListener("click", closeAdminGate);
-  document.getElementById("pinForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var val = document.getElementById("pinInput").value.trim();
-    Promise.all([sha256Hex(val), expectedPinHash()]).then(function(r){
-      if(r[0] === r[1]){ adminUnlocked = true; renderAdmin(); }
-      else { document.getElementById("pinErr").classList.remove("hidden"); document.getElementById("pinInput").value = ""; }
+  expectedPinHash().then(function(stored){
+    var firstTime = !stored;
+    document.getElementById("adminView").innerHTML =
+      '<div class="pin-wrap"><div class="pin-card">'
+      + '<div class="pin-lock">'+icon("lock",34)+'</div>'
+      + '<h1 class="font-display">Admin Panel</h1><p>'
+      + (firstTime
+          ? 'Ye hissa sirf shop owner ke liye hai. Pehli baar apna PIN set karo — phir har baar wahi PIN lagega.'
+          : 'Ye hissa sirf shop owner ke liye hai. Apna PIN daalo.')
+      + '</p>'
+      + '<form id="pinForm"><div class="field"><input class="input pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
+      + (firstTime
+          ? '<div class="field" style="margin-top:12px"><input class="input pin-input" id="pinInput2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="PIN phir se likho"></div>'
+          : '')
+      + '<p class="pin-err hidden" id="pinErr"></p>'
+      + '<button class="confirm-btn" type="submit">' + (firstTime ? 'PIN Set Karo Aur Kholo' : 'Kholo') + '</button></form>'
+      + '<button class="back-btn" id="pinBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
+      + '</div></div>';
+    document.getElementById("pinBack").addEventListener("click", closeAdminGate);
+    document.getElementById("pinForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var val = document.getElementById("pinInput").value.trim();
+      var err = document.getElementById("pinErr");
+      function fail(msg){ err.textContent = msg; err.classList.remove("hidden"); }
+      if(firstTime){
+        var val2 = document.getElementById("pinInput2").value.trim();
+        if(val.length < 4){ fail("PIN kam se kam 4 digit ka rakho."); return; }
+        if(val !== val2){ fail("Dono PIN match nahi ho rahe."); return; }
+        sha256Hex(val).then(function(h){
+          try{ localStorage.setItem(LS.pin, h); }catch(ex){}
+          adminUnlocked = true; renderAdmin();
+          toast("PIN set ho gaya ✓ Agli baar yahi PIN lagega.");
+        });
+        return;
+      }
+      Promise.all([sha256Hex(val), expectedPinHash()]).then(function(r){
+        if(r[1] && r[0] === r[1]){ adminUnlocked = true; renderAdmin(); }
+        else { fail("Galat PIN hai, phir try karo."); document.getElementById("pinInput").value = ""; }
+      });
     });
+    setTimeout(function(){ var i = document.getElementById("pinInput"); if(i) i.focus(); }, 60);
   });
-  setTimeout(function(){ var i = document.getElementById("pinInput"); if(i) i.focus(); }, 60);
 }
 function saveProducts(){ lsSet(LS.products, products); }
 function saveSettings(){ lsSet(LS.settings, settings); applySettings(); }
@@ -1146,6 +1415,7 @@ function confirmAction(msg, btnLabel, cb){
 function renderAdmin(){
   var newCount = orders.filter(function(o){ return o.status === "New"; }).length;
   var tabs = [["orders","Orders" + (newCount>0 ? " ("+newCount+" naye)" : "")],
+              ["analytics","📊 Analytics"],
               ["products","Products & Prices"],["settings","Store Settings"],["data","Export / Import"]];
   document.getElementById("adminView").innerHTML =
     '<main class="page" style="max-width:64rem">'
@@ -1165,7 +1435,101 @@ function renderAdmin(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
     b.addEventListener("click", function(){ adminTab = b.getAttribute("data-tab"); renderAdmin(); });
   });
-  ({ orders: adminOrders, products: adminProducts, settings: adminSettings, data: adminData })[adminTab]();
+  ({ orders: adminOrders, analytics: adminAnalytics, products: adminProducts, settings: adminSettings, data: adminData })[adminTab]();
+}
+
+/* --- admin: analytics (isi browser ke counts + GA ka raasta) --- */
+function adminAnalytics(){
+  var body = document.getElementById("adminBody");
+  var ev = analytics.events || [];
+  function count(type){ return ev.filter(function(e){ return e.type === type; }).length; }
+  var pageViews = count("page_view"), productViews = count("product_view"),
+      adds = count("add_to_cart"), checkouts = count("checkout_start"),
+      placed = count("order_placed"), revCount = reviews.length;
+  var conversion = pageViews ? Math.round((placed / pageViews) * 1000) / 10 : 0;
+  var firstSeen = analytics.firstSeen
+    ? new Date(analytics.firstSeen).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "—";
+  var gaOn = /^G-[A-Z0-9]+$/i.test(String(settings.gaId || "").trim());
+  var stats = [
+    ["eye", pageViews, "Page Views (ye browser)"],
+    ["users", visitorId ? 1 : 0, "Unique Visitor (ye browser)"],
+    ["blocks", productViews, "Product Views"],
+    ["cart", adds, "Add to Cart"],
+    ["bag", checkouts, "Checkout Start"],
+    ["check", placed, "Orders Placed"],
+    ["star", revCount, "Customer Reviews"],
+    ["chart", conversion + "%", "Order Conversion"]
+  ];
+  /* pichhle 7 din ke page views */
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+    var next = new Date(d); next.setDate(next.getDate() + 1);
+    var n = ev.filter(function(e){
+      if(e.type !== "page_view") return false;
+      var t = new Date(e.ts); return t >= d && t < next;
+    }).length;
+    days.push({ label: d.toLocaleDateString("en-IN", { weekday:"short" }), n: n });
+  }
+  var maxDay = Math.max.apply(null, days.map(function(x){ return x.n; }).concat([1]));
+  /* sabse zyada dekhe gaye products */
+  var byProduct = {};
+  ev.forEach(function(e){
+    if(!e.productName) return;
+    if(e.type !== "product_view" && e.type !== "add_to_cart") return;
+    byProduct[e.productName] = byProduct[e.productName] || { views:0, adds:0 };
+    if(e.type === "product_view") byProduct[e.productName].views++;
+    else byProduct[e.productName].adds++;
+  });
+  var topProducts = Object.keys(byProduct).map(function(name){
+    return { name: name, views: byProduct[name].views, adds: byProduct[name].adds };
+  }).sort(function(a,b){ return (b.views + b.adds) - (a.views + a.adds); });
+  var labels = { page_view:"Website khuli (page view)", product_view:"Product dekha",
+    add_to_cart:"Cart mein add kiya", checkout_start:"Checkout shuru kiya",
+    order_placed:"Order place kiya 🎉", review_submitted:"Review likha ⭐" };
+  var recent = ev.slice(-10).reverse();
+  body.innerHTML = '<section class="seller-sec" aria-label="Analytics">'
+    + '<p class="hint">📊 Ye counts <b>sirf isi browser</b> ke hain (tracking ' + esc(firstSeen) + ' se) — matlab is phone/browser par website kitni baar khuli, kya dekha gaya, kitne order hue. '
+    + (gaOn
+        ? 'Google Analytics connect hai (' + esc(String(settings.gaId).toUpperCase()) + ') — <b>sab customers</b> ka asal data Google Analytics app/website par dikhega.'
+        : '<b>Sab customers</b> ka asal analytics (kul kitne users aaye, kahan se aaye) dekhne ke liye <b>Store Settings</b> mein apni Google Analytics Measurement ID (G-XXXXXXX) daal do — phir har visitor ka data Google Analytics mein dikhne lagega.')
+    + '</p>'
+    + '<div class="stat-grid">' + stats.map(function(s){
+        return '<div class="stat-card"><span class="ico">' + icon(s[0], 22) + '</span>'
+          + '<p class="num font-display">' + esc(s[1]) + '</p><p class="lab">' + esc(s[2]) + '</p></div>';
+      }).join("") + '</div>'
+    + '<div class="seller-card" style="padding:24px"><h3 class="font-display">' + icon("chart", 22) + 'Pichhle 7 Din — Page Views</h3>'
+    + '<div class="bars">' + days.map(function(x){
+        return '<div class="bar-col"><span class="bar-val">' + x.n + '</span>'
+          + '<div class="bar" style="height:' + Math.max(4, Math.round((x.n / maxDay) * 100)) + '%"></div>'
+          + '<span class="bar-day">' + esc(x.label) + '</span></div>';
+      }).join("") + '</div></div>'
+    + '<div class="seller-card" style="padding:24px"><h3 class="font-display">' + icon("blocks", 22) + 'Sabse Zyada Dekhe Gaye Toys</h3>'
+    + (topProducts.length
+        ? '<ul class="ana-list">' + topProducts.map(function(p){
+            return '<li><span>' + esc(p.name) + '</span><span class="when">' + p.views + ' views • ' + p.adds + ' cart adds</span></li>';
+          }).join("") + '</ul>'
+        : '<p style="margin-top:10px;font-weight:600;color:var(--dim)">Abhi koi product view record nahi hua. Customer toy kholega to yahan dikhega.</p>')
+    + '</div>'
+    + '<div class="seller-card" style="padding:24px"><h3 class="font-display">' + icon("eye", 22) + 'Haal Ki Activity</h3>'
+    + (recent.length
+        ? '<ul class="ana-list">' + recent.map(function(e){
+            var when = new Date(e.ts).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" });
+            return '<li><span>' + esc(labels[e.type] || e.type)
+              + (e.productName ? ' — ' + esc(e.productName) : '')
+              + (e.newVisitor ? ' (naya visitor)' : '') + '</span>'
+              + '<span class="when">' + esc(when) + '</span></li>';
+          }).join("") + '</ul>'
+        : '<p style="margin-top:10px;font-weight:600;color:var(--dim)">Abhi koi activity record nahi hui.</p>')
+    + '<div style="margin-top:18px"><button class="btn-del" id="clearAnalytics">Analytics Data Saaf Karo</button></div>'
+    + '</div></section>';
+  document.getElementById("clearAnalytics").addEventListener("click", function(){
+    confirmAction("Is browser ka analytics data saaf kar dein? Counts zero se shuru honge.", "Haan, Saaf Karo", function(){
+      analytics = { firstSeen: new Date().toISOString(), events: [] };
+      try{ localStorage.setItem(LS.analytics, JSON.stringify(analytics)); }catch(e){}
+      renderAdmin(); toast("Analytics data saaf ho gaya.");
+    });
+  });
 }
 
 /* --- admin: orders --- */
@@ -1379,10 +1743,12 @@ function adminSettings(){
     + '<div class="field"><label>Tagline</label><input class="input" id="setTag" value="'+esc(settings.tagline)+'"></div>'
     + '<div class="field"><label>WhatsApp Number (optional)</label><input class="input" id="setWa" inputmode="tel" placeholder="10-digit WhatsApp number" value="'+esc(settings.whatsapp)+'">'
     + '<p class="help">Number doge to order ke baad customer ko WhatsApp button dikhega.</p></div>'
+    + '<div class="field"><label>Google Analytics ID (optional)</label><input class="input" id="setGa" placeholder="G-XXXXXXXXXX" value="'+esc(settings.gaId||"")+'">'
+    + '<p class="help">analytics.google.com par free account banakar Measurement ID yahan daal do — phir sab customers ka asal analytics (kitne users aaye, kahan se aaye) wahan dikhega. Bina iske Analytics tab sirf isi browser ke counts dikhata hai.</p></div>'
     + '</div><button class="btn-save" type="submit" style="margin:20px 0 0;padding:12px 28px">Settings Save Karo</button>'
     + '<p class="form-msg" id="setMsg"></p></form>'
     + '<form class="seller-card" id="pinChangeForm" style="padding:28px"><h3 class="font-display">Admin PIN Badlo</h3>'
-    + '<p class="help" style="margin-top:6px;font-weight:600;color:var(--dim)">Default PIN <b>1234</b> hai — suraksha ke liye apna PIN set kar lo.</p>'
+    + '<p class="help" style="margin-top:6px;font-weight:600;color:var(--dim)">PIN badalna ho to naya PIN set kar lo — agli baar naya PIN lagega.</p>'
     + '<div class="form-grid" style="gap:14px">'
     + '<div class="field"><label>Naya PIN (kam se kam 4 digit)</label><input class="input" id="newPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></div>'
     + '<div class="field"><label>Naya PIN phir se likho</label><input class="input" id="newPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></div>'
@@ -1395,7 +1761,13 @@ function adminSettings(){
     settings.shopName = name;
     settings.tagline = document.getElementById("setTag").value.trim();
     settings.whatsapp = document.getElementById("setWa").value.replace(/\D/g,"");
-    saveSettings(); renderAdmin(); toast("✅ Settings save ho gayi.");
+    var ga = document.getElementById("setGa").value.trim().toUpperCase();
+    if(ga && !/^G-[A-Z0-9]+$/.test(ga)){
+      document.getElementById("setMsg").textContent = "Google Analytics ID sahi format mein likho (G- se shuru hota hai), ya khaali chhodo.";
+      return;
+    }
+    settings.gaId = ga;
+    saveSettings(); initGoogleAnalytics(); renderAdmin(); toast("✅ Settings save ho gayi.");
   });
   document.getElementById("pinChangeForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -1414,7 +1786,7 @@ function adminSettings(){
 /* --- admin: export / import --- */
 function adminData(){
   var body = document.getElementById("adminBody");
-  var payload = JSON.stringify({ shop: settings, products: products }, null, 2);
+  var payload = JSON.stringify({ shop: settings, products: products, reviews: reviews }, null, 2);
   body.innerHTML = '<section class="seller-sec">'
     + '<div class="seller-card" style="padding:28px"><h3 class="font-display">Export — Data Bahar Nikalo</h3>'
     + '<p style="margin:8px 0 16px;font-weight:600;color:var(--dim)">Products aur shop settings ka JSON. Ise download ya copy karke Muse ko bhej do, to changes sab customers ke liye website par publish ho jayenge.</p>'
@@ -1462,6 +1834,10 @@ function adminData(){
       });
       confirmAction(list.length + " products import karein? Abhi ke products replace ho jayenge.", "Haan, Import Karo", function(){
         products = list; saveProducts();
+        if(Array.isArray(data.reviews)){
+          reviews = data.reviews.filter(function(r){ return r && r.name && r.text && Number(r.rating) >= 1; });
+          saveReviews();
+        }
         if(data.shop){ settings = Object.assign({}, DEFAULT_SETTINGS, data.shop); saveSettings(); }
         renderAdmin(); toast("✓ Import ho gaya — " + list.length + " products live hain.");
       });
@@ -1505,7 +1881,11 @@ document.getElementById("logoHome").addEventListener("click", function(){
   scrollToId("top");
 });
 applySettings();
+initGoogleAnalytics();
 route();
+if(!document.getElementById("storeView").classList.contains("hidden")){
+  trackEvent("page_view", { newVisitor: isNewVisitor });
+}
 </script>
 </body>
 </html>
