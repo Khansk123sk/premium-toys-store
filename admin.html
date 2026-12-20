@@ -1027,6 +1027,25 @@ $("saveProdBtn").addEventListener("click",function(){
    Key sirf is browser ke localStorage mein rehti hai — code, Firestore
    ya Export JSON mein kabhi nahi jaati. Price AI kabhi nahi bharta. */
 function geminiKey(){try{return (localStorage.getItem(LS.geminiKey)||"").trim();}catch(e){return "";}}
+/* Google purane Gemini model band kar deta hai (jaise gemini-2.0-flash band
+   ho gaya). Isliye pehle sabse naya model try karo; model band mile to
+   error mein Google jo naya model bataye, wahi apne aap try kar lo —
+   taaki aage model badle to AI bina code change ke chalta rahe. */
+var GEMINI_MODELS=["gemini-3.8-flash","gemini-2.5-flash"];
+function geminiTry(callFn,models,idx,lastErr){
+  if(idx>=models.length)throw lastErr||new Error("AI model nahi mila");
+  return callFn(models[idx]).catch(function(err){
+    var msg=String((err&&err.message)||"");
+    var m=msg.match(/use models\/([a-z0-9.\-]+)/i);
+    if(m&&models.indexOf(m[1])===-1){
+      var next=models.slice();next.splice(idx+1,0,m[1]);
+      return geminiTry(callFn,next,idx+1,err);
+    }
+    if(err&&(err.status===404||/no longer available|not found|not supported/i.test(msg)))
+      return geminiTry(callFn,models,idx+1,err);
+    throw err;
+  });
+}
 function aiStatus(kind,html){
   var el=$("aiStatus");if(!el)return;
   if(!html){el.className="ai-status";el.innerHTML="";return;}
@@ -1146,6 +1165,7 @@ function aiErrorMessage(err){
   if(msg==="gemini-network")return "❌ AI server se connection nahi ho paya. Internet check karke dobara try karo — photo theek hai, dikkat connection ki hai.";
   if(st===400||st===403||/api key/i.test(msg))return "❌ Gemini key galat lag rahi hai. <b>Shop Settings</b> mein jaakar sahi key paste karo — free key yahan milegi: <a href=\"https://aistudio.google.com/apikey\" target=\"_blank\" rel=\"noopener\">aistudio.google.com/apikey</a>";
   if(st===429)return "⏳ Aaj ki free AI limit khatm ho gayi hai. Kuch der baad ya kal dobara try karo — tab tak detail haath se bhar sakte ho.";
+  if(/no longer available|not found/i.test(msg))return "❌ AI ka model badal gaya hai aur naya model abhi nahi mila. Kuch der baad dobara try karo — tab tak detail haath se bhar do.";
   if(/failed to fetch|network/i.test(msg))return "❌ Internet connection nahi mila. Internet check karke dobara try karo.";
   return "❌ AI detail nahi bhar paya ("+esc(msg.slice(0,120))+"). Dobara try karo, ya detail haath se bhar do.";
 }
@@ -1166,10 +1186,7 @@ $("aiFillBtn").addEventListener("click",function(){
   var aiPhotoFromUrl=false;
   imageToBase64().then(function(img){
     aiPhotoFromUrl=!!img.fromUrl;
-    return callGemini(key,img,"gemini-2.5-flash").catch(function(err){
-      if(err&&err.status===404)return callGemini(key,img,"gemini-2.0-flash");
-      throw err;
-    });
+    return geminiTry(function(model){return callGemini(key,img,model);},GEMINI_MODELS,0,null);
   }).then(function(j){
     var text="";
     try{text=j.candidates[0].content.parts.map(function(pt){return pt.text||"";}).join("");}catch(e){}
@@ -1621,10 +1638,7 @@ function geminiCleanFetched(d){
     "Category andaaz: "+(d.category||""),
     "Age andaaz: "+(d.age||"")
   ].join("\n");
-  return callGeminiText(key,prompt,"gemini-2.5-flash").catch(function(err){
-    if(err&&err.status===404)return callGeminiText(key,prompt,"gemini-2.0-flash");
-    throw err;
-  }).then(function(j){
+  return geminiTry(function(model){return callGeminiText(key,prompt,model);},GEMINI_MODELS,0,null).then(function(j){
     var text="";
     try{text=j.candidates[0].content.parts.map(function(pt){return pt.text||"";}).join("");}catch(e){}
     var out=null;
