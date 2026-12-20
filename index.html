@@ -1570,7 +1570,7 @@ function icon(name, size){
 }
 
 /* ---------- data (same browser storage as before) ---------- */
-var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1", myOrderIds:"toysStore.myOrderIds.v1" };
+var LS = { products:"toysStore.products.v1", productsCloudKnown:"toysStore.productsCloudKnown.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1", myOrderIds:"toysStore.myOrderIds.v1" };
 var DEFAULT_FAQS = [
   { q:"Payment kaise karna hai?", a:"Teen tareeke hain: 1) Cash on Delivery — toy ghar pahunchne par cash do. 2) UPI QR se abhi payment — checkout par QR scan karke (PhonePe/GPay/Paytm) payment karo aur 12-digit UTR number daal do, hum payment check karke order confirm karenge. 3) UPI on Delivery — toy milne par UPI se payment karo." },
   { q:"Delivery ka charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein. Koi extra charge nahi." },
@@ -1616,8 +1616,22 @@ function isDemoProduct(p){
 function withoutDemoProducts(list){
   return (Array.isArray(list) ? list : []).filter(function(p){ return !isDemoProduct(p); });
 }
-var products = withoutDemoProducts(lsGet(LS.products, null));
-if(!products.length) products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+/* Deleted product wapas na aaye, isliye cache ke niyam:
+   - Cache mein list hai (khaali [] bhi) to wahi sach hai — owner ne sab
+     delete kiye hon to [] hi rahega, default 3 toys wapas nahi aayenge.
+   - Default 3 toys sirf bilkul pehli baar (cache hi nahi hai) dikhte hain,
+     jab tak Firestore snapshot na aa jaye. Snapshot aate hi wahi final hai.
+   - Ek baar Firestore se products aa jayein (ya seed ho jaye) to ye flag
+     hamesha ke liye yaad rehta hai — phir khaali Firestore ka matlab hai
+     "owner ne delete kar diya", default list kabhi wapas nahi aayegi. */
+var cachedSettingsForProducts = lsGet(LS.settings, {}) || {};
+var productsCloudKnown = lsGet(LS.productsCloudKnown, false) === true
+  || cachedSettingsForProducts.productsInitialized === true;
+var cachedProducts = lsGet(LS.products, null);
+var products = withoutDemoProducts(cachedProducts);
+if(!Array.isArray(cachedProducts) && !productsCloudKnown){
+  products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+}
 products.forEach(function(p, i){
   if(p.active === undefined) p.active = true;
   if(!p.ageGroup) p.ageGroup = "3+ saal";
@@ -2612,7 +2626,10 @@ function renderGrid(){
   }
   if(!list.length){
     root.innerHTML = '<div class="empty">' + icon("package",40)
-      + '<p class="t font-display">Koi toy nahi mila</p><p class="s">Search, category ya price filter badal kar dekho.</p></div>';
+      + (activeProducts().length
+          ? '<p class="t font-display">Koi toy nahi mila</p><p class="s">Search, category ya price filter badal kar dekho.</p>'
+          : '<p class="t font-display">Abhi koi toy available nahi hai</p><p class="s">Jald hi naye toys aayenge — thodi der baad phir dekho.</p>')
+      + '</div>';
     return;
   }
   root.innerHTML = '<div class="grid">' + list.map(function(p){
@@ -2736,7 +2753,7 @@ function openProduct(id){
         : '';
     }).join("")+'</div>';
     var cartN = cartCount();
-    openOverlay('<div class="detail-wrap"><div class="detail-sheet animate-pop" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'">'
+    openOverlay('<div class="detail-wrap"><div class="detail-sheet animate-pop" data-open-product="'+esc(p.id)+'" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'">'
       + '<div class="pd-topbar">'
       + '<button class="pd-icon-btn" id="pdClose" aria-label="Wapas jao">'+icon("chevL",30)+'</button>'
       + '<span class="pd-title font-display">'+esc(settings.shopName || "Premium Toys Store")+'</span>'
@@ -3439,9 +3456,13 @@ function renderAdminAuthGate(){
     if(typeof switchAdminGoogleAccount === "function") switchAdminGoogleAccount();
   });
 }
-function saveProducts(){
+function saveProducts(changed){
   lsSet(LS.products, products);
-  if(typeof cloudSyncProducts === "function") cloudSyncProducts();
+  /* Ek product save/add ho to sirf wahi Firestore mein likho — poori local
+     list dobara bhejne se kahin aur delete kiya product wapas zinda ho
+     sakta tha. Poori list sirf Import/Reset (changed na diya ho) par jaati hai. */
+  if(changed && typeof cloudSaveProduct === "function") cloudSaveProduct(changed);
+  else if(typeof cloudSyncProducts === "function") cloudSyncProducts();
 }
 function saveSettings(){
   lsSet(LS.settings, settings); applySettings();
@@ -4005,16 +4026,38 @@ function adminProducts(){
       var url = document.getElementById("ed"+i+"ImgUrl").value.trim();
       var image = url || holders[i].image;
       if(image && image !== (p.images||[])[0]) p.images = [image].concat((p.images||[]).slice(1));
-      saveProducts(); renderAdmin(); toast("✅ Save ho gaya — store par update dikh raha hai.");
+      saveProducts(p); renderAdmin(); toast("✅ Save ho gaya — store par update dikh raha hai.");
     });
   });
   Array.prototype.forEach.call(body.querySelectorAll("[data-del]"), function(b){
     b.addEventListener("click", function(){
       var p = products[Number(b.getAttribute("data-del"))];
-      confirmAction('"' + p.name + '" delete kar dein? Ye store se hat jayega.', "Haan, Delete Karo", function(){
-        products = products.filter(function(x){ return x.id !== p.id; });
-        delete cart[p.id]; lsSet(LS.cart, cart);
-        saveProducts(); renderAdmin(); toast("Product delete ho gaya.");
+      if(!p) return;
+      confirmAction('"' + p.name + '" delete kar dein? Ye website se turant hat jayega aur wapas nahi aayega.', "Haan, Delete Karo", function(){
+        var removed = p, idx = products.indexOf(p);
+        products = products.filter(function(x){ return x.id !== removed.id; });
+        delete cart[removed.id]; lsSet(LS.cart, cart);
+        if(typeof pruneDeletedFromCustomerLists === "function") pruneDeletedFromCustomerLists();
+        lsSet(LS.products, products);
+        renderAdmin();
+        toast("🗑️ Delete kar raha hoon…");
+        /* Asal delete Firestore se hoga — wahi pakka hone par hi success
+           bolo. Fail ho to product wapas dikhao taaki owner phir try kare,
+           warna "delete ho gaya" bolne ke baad woh website par laut aata. */
+        var attempt = (typeof cloudDeleteProduct === "function")
+          ? cloudDeleteProduct(removed.id) : Promise.resolve(false);
+        attempt.then(function(ok){
+          if(ok){
+            toast("✅ Product delete ho gaya — website se bhi hat gaya.");
+          } else {
+            if(!byId(removed.id)){
+              products.splice(Math.min(Math.max(idx, 0), products.length), 0, removed);
+              lsSet(LS.products, products);
+            }
+            renderAdmin();
+            toast("⚠️ Delete nahi ho paya — internet aur owner Google login check karke phir Delete dabao.");
+          }
+        });
       });
     });
   });
@@ -4032,7 +4075,7 @@ function adminProducts(){
     }
     var url = document.getElementById("newImgUrl").value.trim();
     var image = url || newHolder.image;
-    products.push({
+    var newProduct = {
       id: "p-" + Date.now().toString(36), name: name, category: cat,
       tagline: document.getElementById("newTag").value.trim(),
       description: document.getElementById("newDesc").value.trim(),
@@ -4042,8 +4085,9 @@ function adminProducts(){
       stockStatus: document.getElementById("newStock").value, stockQty: "",
       createdAt: Date.now(),
       images: image ? [image] : [], active: true
-    });
-    saveProducts(); renderAdmin(); toast("✅ Naya product store par add ho gaya!");
+    };
+    products.push(newProduct);
+    saveProducts(newProduct); renderAdmin(); toast("✅ Naya product store par add ho gaya!");
   });
 }
 
@@ -4482,6 +4526,8 @@ var db = null, auth = null, firebaseStatus = "local";
 var authReady = false, authUser = null, adminAuthError = "";
 var cloudProductsLoaded = false, cloudCouponsLoaded = false, cloudReviewsLoaded = false;
 var cloudProductIds = [], cloudCouponIds = [], cloudReviewIds = [];
+var cloudDemoProductIds = []; /* Firestore mein pada demo — admin write par saaf hoga */
+var lastProductsSnapshot = null; /* { list, hadCloudDocs } — settings late aaye to bhi faisla ho sake */
 var settingsKnown = false, productsSnapshotEmpty = null, couponsSnapshotEmpty = null,
     reviewsSnapshotEmpty = null, seedAttempted = false;
 var adminCloudStarted = false, adminCloudUnsubscribers = [], cloudAnalyticsEvents = [];
@@ -4689,9 +4735,75 @@ function refreshAdminFromCloud(tabs){
     if(si){ si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
   }
 }
+/* ---------- products: Firestore snapshot hi sach hai ----------
+   Owner admin (Seller Area ya alag Admin Panel) se product delete kare to
+   snapshot mein woh id gayab hoti hai — yahan list exact wahi ban jati hai
+   aur cache bhi wahi likha jata hai, taaki deleted product cache/default
+   list se wapas na aaye. Default 3 toys sirf tab, jab Firestore khaali ho
+   AUR kabhi seed na hua ho (productsInitialized bhi nahi, aur is browser
+   ne kabhi cloud products dekhe bhi nahi). */
+function markProductsCloudKnown(){
+  if(!productsCloudKnown){
+    productsCloudKnown = true;
+    lsSet(LS.productsCloudKnown, true);
+  }
+}
+function productsSeededKnown(){
+  return productsCloudKnown || settings.productsInitialized === true;
+}
+function pruneDeletedFromCustomerLists(){
+  var ids = {};
+  products.forEach(function(p){ ids[p.id] = true; });
+  var changed = false;
+  Object.keys(cart).forEach(function(id){
+    if(!ids[id]){ delete cart[id]; changed = true; }
+  });
+  if(changed) lsSet(LS.cart, cart);
+  var wishBefore = wishlist.length, recentBefore = recentIds.length;
+  wishlist = wishlist.filter(function(id){ return !!ids[id]; });
+  recentIds = recentIds.filter(function(id){ return !!ids[id]; });
+  if(wishlist.length !== wishBefore) lsSet(LS.wishlist, wishlist);
+  if(recentIds.length !== recentBefore) lsSet(LS.recent, recentIds);
+  /* Khula hua product page bhi band karo agar wohi toy delete ho gaya ho */
+  var openSheet = document.querySelector("[data-open-product]");
+  if(openSheet && !ids[openSheet.getAttribute("data-open-product")]) closeOverlay();
+  return changed || wishlist.length !== wishBefore || recentIds.length !== recentBefore;
+}
+function setProductsExact(list){
+  var changed = JSON.stringify(list) !== JSON.stringify(products);
+  products = list;
+  lsSet(LS.products, products); /* cache bhi exact — deleted zinda nahi rahega */
+  var pruned = pruneDeletedFromCustomerLists();
+  if(changed || pruned){
+    refreshStoreFromCloud();
+    refreshAdminFromCloud(["products"]);
+  }
+}
+function applyCloudProducts(){
+  if(!lastProductsSnapshot) return;
+  var list = lastProductsSnapshot.list;
+  if(list.length){
+    markProductsCloudKnown(); /* ek baar products aa gaye — ab delete pakka */
+    setProductsExact(list);
+    return;
+  }
+  /* Firestore mein koi asli product nahi hai */
+  if(productsSeededKnown()){
+    setProductsExact([]); /* owner ne delete kiya hai — default wapas nahi */
+    return;
+  }
+  if(!settingsKnown) return; /* settings aate hi ye phir chalega (race fix) */
+  /* Firestore khaali hai aur kabhi seed nahi hua — tabhi default 3 toys */
+  var defaults = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  defaults.forEach(function(p, i){ normalizeProduct(p, i); });
+  setProductsExact(defaults);
+}
 function settingsDocData(){
   var data = cloudClone(settings);
   delete data.coupons;
+  /* Seed ho chuka hai to flag kabhi peeche mat le jao — warna saare
+     products delete hone par default list wapas aa sakti hai. */
+  if(productsCloudKnown) data.productsInitialized = true;
   return data;
 }
 function maybeSeedCloud(){
@@ -4701,7 +4813,10 @@ function maybeSeedCloud(){
   if(!db || seedAttempted || !settingsKnown || !isAdminAuthed()) return;
   if(productsSnapshotEmpty === null || couponsSnapshotEmpty === null
       || reviewsSnapshotEmpty === null) return; /* teeno ki haalat pakki ho tab seed karo */
-  var needProducts = productsSnapshotEmpty === true && !settings.productsInitialized;
+  /* Ek baar cloud products aa chuke hon to khaali Firestore ka matlab delete
+     hai — owner ke login par deleted products dobara seed kabhi mat karo. */
+  var needProducts = productsSnapshotEmpty === true && !settings.productsInitialized
+    && !productsCloudKnown;
   var needCoupons = couponsSnapshotEmpty === true && !settings.couponsInitialized;
   var needReviews = reviewsSnapshotEmpty === true && !settings.reviewsInitialized;
   if(!needProducts && !needCoupons && !needReviews) return;
@@ -4733,6 +4848,7 @@ function maybeSeedCloud(){
   batch.commit().then(function(){
     Object.assign(settings, flags);
     lsSet(LS.settings, settings);
+    if(flags.productsInitialized) markProductsCloudKnown();
   }, function(err){
     seedAttempted = false; /* login/internet theek ho to phir try ho sake */
     cloudError("seed")(err);
@@ -4806,13 +4922,72 @@ function startAdminCloudListeners(){
     if(JSON.stringify(list) !== before) refreshAdminFromCloud(["analytics"]);
   }, cloudError("analytics")));
 }
+/* Har admin product write ke saath productsInitialized flag bhi pakka karo —
+   taaki saare products delete ho jayein to bhi har customer ko pata chale
+   ki store seed ho chuka tha aur khaali list hi sach hai (default nahi). */
+function productWriteBatch(){
+  var batch = db.batch();
+  batch.set(db.collection("settings").doc("main"),
+    { productsInitialized:true }, { merge:true });
+  cloudDemoProductIds.forEach(function(id){
+    batch.delete(db.collection("products").doc(id));
+  });
+  return batch;
+}
+function productWriteDone(){
+  settings.productsInitialized = true;
+  lsSet(LS.settings, settings);
+  markProductsCloudKnown();
+  firebaseStatus = "live"; updateFirebaseStatusUi();
+}
+function cloudSaveProduct(p){
+  /* Sirf yehi ek product likho — baaki local list dobara bhejne se kahin
+     aur delete kiya gaya product Firestore mein wapas zinda ho sakta tha. */
+  if(!db || !p || !p.id) return Promise.resolve(false);
+  if(!requireAdminWrite("product save")){
+    toast("🔒 Product save karne ke liye owner ka Google admin login zaroori hai.");
+    return Promise.resolve(false);
+  }
+  normalizeProduct(p, products.indexOf(p));
+  var batch = productWriteBatch();
+  batch.set(db.collection("products").doc(p.id), cloudClone(p));
+  return batch.commit().then(function(){
+    if(cloudProductIds.indexOf(p.id) < 0) cloudProductIds.push(p.id);
+    cloudDemoProductIds = [];
+    productWriteDone();
+    return true;
+  }, function(err){
+    cloudError("product save")(err);
+    toast("⚠️ Firebase par product save nahi ho paya — photo bahut badi ho sakti hai ya internet band hai. Isi browser mein save hai.");
+    return false;
+  });
+}
+function cloudDeleteProduct(id){
+  /* Seller Area ka Delete = Firestore document ka asal delete. Commit
+     pakka hone par hi true — tabhi owner ko "delete ho gaya" bolte hain,
+     aur snapshot se product har customer ki website se turant gayab hota hai. */
+  if(!db || !id) return Promise.resolve(false);
+  if(!requireAdminWrite("product delete")) return Promise.resolve(false);
+  var batch = productWriteBatch();
+  batch.delete(db.collection("products").doc(id));
+  return batch.commit().then(function(){
+    cloudProductIds = cloudProductIds.filter(function(x){ return x !== id; });
+    cloudDemoProductIds = [];
+    productWriteDone();
+    return true;
+  }, function(err){
+    cloudError("product delete")(err);
+    return false;
+  });
+}
 function cloudSyncProducts(){
-  if(!db) return;
+  /* Poori list sirf Import/Reset par — owner jaan-bujhkar replace kar raha hai. */
+  if(!db) return Promise.resolve(false);
   if(!requireAdminWrite("products save")){
     toast("🔒 Product save karne ke liye owner ka Google admin login zaroori hai.");
-    return;
+    return Promise.resolve(false);
   }
-  var batch = db.batch(), ids = [];
+  var batch = productWriteBatch(), ids = [];
   products.forEach(function(p, i){
     normalizeProduct(p, i); ids.push(p.id);
     batch.set(db.collection("products").doc(p.id), cloudClone(p));
@@ -4822,11 +4997,15 @@ function cloudSyncProducts(){
       if(ids.indexOf(id) < 0) batch.delete(db.collection("products").doc(id));
     });
   }
-  batch.commit().then(function(){
-    firebaseStatus = "live"; updateFirebaseStatusUi();
+  return batch.commit().then(function(){
+    cloudProductIds = ids.slice();
+    cloudDemoProductIds = [];
+    productWriteDone();
+    return true;
   }, function(err){
     cloudError("products save")(err);
     toast("⚠️ Firebase par product save nahi ho paya — photo bahut badi ho sakti hai ya internet band hai. Isi browser mein save hai.");
+    return false;
   });
 }
 function cloudSyncSettings(){
@@ -4997,6 +5176,10 @@ function initFirebase(){
       else applySettings();
       refreshAdminFromCloud(["settings", "coupons"]);
     }
+    /* Products snapshot settings se pehle aa gaya ho to khaali-list ka
+       faisla yahin hoga — warna deleted product cache se zinda reh jata. */
+    if(settings.productsInitialized === true) markProductsCloudKnown();
+    applyCloudProducts();
     maybeSeedCloud();
   }, cloudError("settings"));
   db.collection("products").onSnapshot(function(snap){
@@ -5010,33 +5193,18 @@ function initFirebase(){
       list.push(normalizeProduct(Object.assign({ id:doc.id }, doc.data()), list.length));
     });
     /* Firestore mein pada demo/sample product website par kabhi nahi aayega.
-       cloudProductIds mein uski id rehti hai, isliye admin ke agle product
-       save par woh document Firestore se bhi hamesha ke liye delete ho jayega. */
+       Uski id yaad rakho — admin ke agle product write par woh document
+       Firestore se bhi hamesha ke liye delete ho jayega. */
     var hadCloudDocs = list.length > 0;
+    cloudDemoProductIds = list.filter(function(p){ return isDemoProduct(p); })
+      .map(function(p){ return p.id; });
     list = withoutDemoProducts(list);
-    if(list.length){
-      list.sort(function(a, b){ return (a.sortOrder || 0) - (b.sortOrder || 0); });
-      if(JSON.stringify(list) !== JSON.stringify(products)){
-        products = list;
-        lsSet(LS.products, products);
-        refreshStoreFromCloud();
-        refreshAdminFromCloud(["products"]);
-      }
-    } else if(hadCloudDocs){
-      /* Cloud mein sirf demo product tha — asli 3 toys hi dikhenge. */
-      var defaults = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      if(JSON.stringify(defaults) !== JSON.stringify(products)){
-        products = defaults;
-        lsSet(LS.products, products);
-        refreshStoreFromCloud();
-        refreshAdminFromCloud(["products"]);
-      }
-    } else if(settingsKnown && settings.productsInitialized && products.length){
-      products = [];
-      lsSet(LS.products, products);
-      refreshStoreFromCloud();
-      refreshAdminFromCloud(["products"]);
-    }
+    list.sort(function(a, b){ return (a.sortOrder || 0) - (b.sortOrder || 0); });
+    /* Snapshot hi sach hai: owner ne jo delete kiya woh is list mein nahi
+       hai, to website/cache se bhi turant gayab. Khaali list ka faisla
+       (delete vs kabhi-seed-nahi) applyCloudProducts karta hai. */
+    lastProductsSnapshot = { list:list, hadCloudDocs:hadCloudDocs };
+    applyCloudProducts();
     maybeSeedCloud();
   }, cloudError("products"));
   db.collection("coupons").onSnapshot(function(snap){
