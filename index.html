@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Premium quality toys for kids — free delivery across India, Cash on Delivery.">
+<meta name="description" content="Premium quality toys for kids — free delivery across India, Cash on Delivery aur UPI QR payment.">
 <link rel="icon" href="data:,">
 <title>Premium Toys Store — Free Delivery Across India</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   color-scheme:light dark;
@@ -642,6 +643,66 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .chip-btn.wa{background:#1faa55;border-color:#1faa55;color:#fff;text-decoration:none}
 .pay-options{display:grid;gap:12px;margin-top:12px}
 .pay-label.off{border-color:var(--border);background:var(--surface)}
+.pay-label{transition:border-color .15s,background .15s}
+.pay-label .ric{flex-shrink:0}
+.pay-label>span:nth-of-type(2){flex:1;min-width:0}
+.pay-label .t{color:var(--text)}
+.pay-pill{flex-shrink:0}
+@media (max-width:560px){
+  .pay-label{gap:10px;padding:14px}
+  .pay-pill{display:none}
+  .pay-pill.amt{display:block}
+}
+.pay-label.sel{border-color:var(--green);background:#ecfdf5}
+@media (prefers-color-scheme:dark){.pay-label.sel{background:rgba(6,78,59,.4)}}
+.pay-label.disabled{opacity:.62;cursor:not-allowed}
+.pay-label.disabled input{cursor:not-allowed}
+.upi-panel{margin-top:14px;border:2px solid var(--green);border-radius:20px;
+  background:var(--surface);padding:20px;text-align:center}
+.upi-panel .upi-amt-k{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.upi-panel .upi-amt{font-size:38px;line-height:1.15;font-weight:800;color:var(--text)}
+.upi-panel .upi-how{margin:6px auto 0;max-width:26rem;font-weight:700;color:var(--dim);line-height:1.6}
+.upi-qr-box{margin:16px auto 0;width:fit-content;max-width:100%;background:#fff;
+  border:1px solid var(--border);border-radius:18px;padding:14px}
+.upi-qr-box img,.upi-qr-box canvas{display:block;margin-inline:auto;max-width:100%;height:auto}
+.upi-qr-box table{margin-inline:auto}
+.upi-id-line{margin-top:12px;font-weight:800;overflow-wrap:anywhere}
+.upi-id-line .upi-id{font-family:ui-monospace,monospace;font-size:15px}
+.upi-copy-box{margin-top:16px;border:2px dashed var(--green);border-radius:16px;
+  background:var(--surface-alt);padding:16px;text-align:center}
+.upi-copy-box .k{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.upi-copy-box .upi-id-big{margin-top:6px;font-family:ui-monospace,monospace;font-size:19px;
+  font-weight:900;overflow-wrap:anywhere;color:var(--text)}
+.upi-copy-box .note{margin:8px auto 0;max-width:26rem;font-weight:700;line-height:1.6;color:var(--dim)}
+.btn-copy-upi{margin-top:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:14px;background:var(--ink);color:#fff;padding:13px 24px;font-size:16px;font-weight:900;
+  transition:transform .15s}
+.btn-copy-upi:active{transform:scale(.97)}
+.upi-apps{margin-top:4px;font-size:13px;font-weight:700;color:var(--dim)}
+.btn-upi-app{margin-top:16px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;
+  border-radius:14px;background:#0e9f6e;color:#fff;padding:15px 20px;font-size:17px;font-weight:900;
+  text-decoration:none;box-shadow:0 12px 20px -8px rgba(14,159,110,.55);transition:transform .15s}
+.btn-upi-app:active{transform:scale(.98)}
+.upi-or{margin-top:14px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.utr-field{margin-top:14px;text-align:left}
+.utr-field label{margin-bottom:6px;display:block;font-size:15px;font-weight:900}
+.utr-input{letter-spacing:.14em;font-size:18px;font-weight:800;text-align:center}
+.utr-help{margin-top:8px;font-size:14px;font-weight:600;line-height:1.6;color:var(--dim)}
+.upi-warn{margin-top:14px;border-radius:14px;background:#fff7e0;border:1px solid #f2d492;
+  padding:12px 16px;font-weight:700;line-height:1.6;color:#7a5200;text-align:left}
+@media (prefers-color-scheme:dark){.upi-warn{background:#3a2a05;border-color:#6b4e0a;color:#fcd34d}}
+.pay-badge{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:4px 11px;
+  font-size:12px;font-weight:900;background:#d1fae5;color:#065f46}
+.pay-badge.cod{background:var(--surface-alt);color:var(--dim)}
+.pay-badge.utr{background:#fef3c7;color:#92400e}
+@media (prefers-color-scheme:dark){
+  .pay-badge{background:#022c22;color:#6ee7b7}
+  .pay-badge.utr{background:#451a03;color:#fcd34d}}
+.utr-line{margin-top:8px;font-weight:800;overflow-wrap:anywhere}
+.utr-line .mono{font-family:ui-monospace,monospace;letter-spacing:.08em}
+.success-utr{margin:18px auto 0;max-width:34rem;border-radius:18px;border:2px solid var(--green);
+  background:var(--surface);padding:16px 20px;text-align:left;font-weight:700;line-height:1.65}
+.success-utr .mono{font-family:ui-monospace,monospace;letter-spacing:.08em;font-weight:900}
 .coupon-admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
 /* ===== Button shape fix: clean e-commerce buttons, modest radius (no pills/circles) ===== */
@@ -953,14 +1014,14 @@ function icon(name, size){
 /* ---------- data (same browser storage as before) ---------- */
 var LS = { products:"toysStore.products.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1", myOrderIds:"toysStore.myOrderIds.v1" };
 var DEFAULT_FAQS = [
-  { q:"Payment kaise karna hai?", a:"Cash on Delivery hai — toy aapke ghar pahunch jaye, tabhi cash dena hai. Online payment ki zaroorat nahi. UPI on Delivery bhi chun sakte hain, delivery ke time par UPI se payment ho jayega." },
+  { q:"Payment kaise karna hai?", a:"Teen tareeke hain: 1) Cash on Delivery — toy ghar pahunchne par cash do. 2) UPI QR se abhi payment — checkout par QR scan karke (PhonePe/GPay/Paytm) payment karo aur 12-digit UTR number daal do, hum payment check karke order confirm karenge. 3) UPI on Delivery — toy milne par UPI se payment karo." },
   { q:"Delivery ka charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein. Koi extra charge nahi." },
   { q:"Order ke baad kya hoga?", a:"Order karne ke baad hum aapko call karke address aur order confirm karenge, phir toy bhej denge." },
   { q:"Price on Request ka matlab kya hai?", a:"Kuch toys ka price abhi website par set nahi hai. Order karne par hum call karke price confirm karenge — price pasand aaye tabhi toy bheja jayega, pehle koi paisa nahi dena." },
   { q:"Giveaway mein free toy kaise milega?", a:"Page ko follow karo aur video par comment mein LINK likho. Pehle 300 followers ko toy bilkul free milega, free delivery ke saath." }
 ];
 var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",
-  whatsapp:"9970400154", callNumber:"9970400154", email:"", address:"", followUrl:"", giveawayVideoUrl:"",
+  whatsapp:"9970400154", callNumber:"9970400154", upiId:"9970400154-2@ybl", email:"", address:"", followUrl:"", giveawayVideoUrl:"",
   giveawayClaimed:0, giveawayTotal:300,
   deliveryText:"Delivery ka samay order confirmation call par bataya jayega. Delivery poore India mein bilkul FREE hai.",
   returnText:"Return ya replacement ke baare mein jaankari order confirmation call par di jayegi. Toy milne par check karke hi payment karein — Cash on Delivery mein paise tabhi dene hain jab toy haath mein aa jaye.",
@@ -997,6 +1058,10 @@ if(!settings.tagline) settings.tagline = DEFAULT_SETTINGS.tagline;
    Seller Area mein alag number daala ho to wahi chalega (override). */
 if(!String(settings.whatsapp||"").replace(/\D/g,"")) settings.whatsapp = DEFAULT_SETTINGS.whatsapp;
 if(!String(settings.callNumber||"").replace(/\D/g,"")) settings.callNumber = settings.whatsapp;
+/* Owner ki UPI ID pehle se set hai — checkout par UPI QR isi par banta hai.
+   Seller Area mein badli ho to wahi chalegi; khaali/galat ho to yehi default. */
+if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(settings.upiId||"").trim())) settings.upiId = DEFAULT_SETTINGS.upiId;
+else settings.upiId = String(settings.upiId).trim();
 if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = JSON.parse(JSON.stringify(DEFAULT_FAQS));
 if(!Array.isArray(settings.coupons)) settings.coupons = [];
 settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
@@ -1137,6 +1202,25 @@ function waNumber(){
   if(!d) return "";
   return d.length === 10 ? "91" + d : d;
 }
+/* ---------- UPI QR payment ---------- */
+function ownerUpiId(){
+  var id = String(settings.upiId || "").trim();
+  return /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id) ? id : DEFAULT_SETTINGS.upiId;
+}
+function upiPayLink(amount, note){
+  /* pa (UPI ID) raw rakho — kuch UPI apps %40 wala @ nahi samajhte. */
+  return "upi://pay?pa=" + ownerUpiId()
+    + "&pn=" + encodeURIComponent(settings.shopName || "Premium Toys Store")
+    + "&am=" + Number(amount || 0).toFixed(2)
+    + "&cu=INR&tn=" + encodeURIComponent(note || "Premium Toys Store order");
+}
+function isUpiQrOrder(o){ return !!o && o.paymentMethod === "UPI QR"; }
+function paymentLabel(o){
+  if(!o) return "Cash on Delivery";
+  if(o.paymentMethod === "UPI QR") return "UPI QR se Payment (abhi kiya)";
+  if(o.paymentMethod === "upi") return "UPI on Delivery";
+  return "Cash on Delivery";
+}
 /* Order ka WhatsApp message — customer ek tap mein shop ko bhejta hai */
 function orderWhatsAppText(o){
   var lines = ["Namaste! Maine aapki website se order kiya hai 🧸", "",
@@ -1150,7 +1234,13 @@ function orderWhatsAppText(o){
       + (o.porItems ? " + baaki item ka price call par" : "")
     : "💰 Total: Price call par confirm hoga (Free Delivery)");
   if(o.coupon) lines.push("🎟️ Coupon: " + o.coupon + " (−" + inr(o.discount || 0) + ")");
-  lines.push("💵 Payment: " + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery"), "",
+  lines.push("💵 Payment: " + paymentLabel(o));
+  if(isUpiQrOrder(o)){
+    lines.push("🧾 UTR / Transaction No: " + (o.utr || ""));
+    lines.push("⏳ Payment status: " + (o.paymentStatus || "UTR Check Karo")
+      + " — kripya UTR check karke payment confirm kar dein.");
+  }
+  lines.push("",
     "👤 Naam: " + (o.name || ""),
     "📱 Mobile: " + (o.mobile || ""),
     "📍 Address: " + [o.address, o.city, o.state].filter(Boolean).join(", ")
@@ -1188,8 +1278,13 @@ function customerOrderWaText(o){
       + (o.porItems ? " + baaki item ka price call par" : "")
     : "💰 Total: Price call par confirm hoga (Free Delivery)");
   if(o.coupon) lines.push("🎟️ Coupon: " + o.coupon + " (−" + inr(o.discount || 0) + ")");
-  lines.push("💵 Payment: " + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery")
-    + " — paise toy milne par hi dene hain");
+  if(isUpiQrOrder(o)){
+    lines.push("💵 Payment: UPI QR se abhi kiya gaya hai");
+    lines.push("🧾 UTR / Transaction No: " + (o.utr || ""));
+    lines.push("⏳ Hum UTR check karke payment confirm karenge — delivery par dobara paisa nahi dena hai.");
+  } else {
+    lines.push("💵 Payment: " + paymentLabel(o) + " — paise toy milne par hi dene hain");
+  }
   lines.push("📍 Address: " + [o.address, o.city, o.state].filter(Boolean).join(", ")
     + (o.pin ? " — " + o.pin : ""));
   lines.push("", "Order kahan pahuncha, website par Mere Orders mein bhi dekh sakte hain. Dhanyavaad! 🧸");
@@ -1364,7 +1459,7 @@ function renderWaFloat(){
 
 /* ---------- home (first version layout) ---------- */
 function marqueeHtml(){
-  var items = "<span>🚚 FREE DELIVERY — Poore India Mein</span><span>💵 Cash on Delivery Available</span><span>🎁 Pehle 300 Followers Ko FREE Toy</span>";
+  var items = "<span>🚚 FREE DELIVERY — Poore India Mein</span><span>💵 Cash on Delivery Available</span><span>📱 UPI QR Payment Bhi Available</span><span>🎁 Pehle 300 Followers Ko FREE Toy</span>";
   return '<span class="dup">' + items + items + '</span><span class="dup" aria-hidden="true">' + items + items + '</span>';
 }
 function heroHtml(){
@@ -1670,8 +1765,13 @@ function orderStatusHtml(o){
           + '<span>'+(i.price==null ? "Price on Request" : inr(i.price*i.qty))+'</span></li>';
       }).join("") + '</ul>'
     + '<p style="margin-top:10px;font-weight:700;color:var(--dim)">'
-    + esc(o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery") + ' • Free Delivery'
+    + esc(paymentLabel(o)) + ' • Free Delivery'
     + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '') + '</p>'
+    + (isUpiQrOrder(o)
+        ? '<p class="utr-line">🧾 UTR: <span class="mono">' + esc(o.utr || "") + '</span>'
+          + ' <span class="pay-badge utr">⏳ ' + esc(o.paymentStatus || "UTR Check Karo") + '</span></p>'
+          + '<p style="margin-top:4px;font-weight:600;color:var(--dim)">Shop owner UTR check karke payment confirm karega — delivery par dobara paisa nahi dena hai.</p>'
+        : '')
     + '<div class="order-addr"><span class="b">📍 Delivery Address</span>'
     + '<div class="d">'+esc(o.name || "")+(o.mobile ? ' • 📱 '+esc(o.mobile) : '')+'</div>'
     + '<div class="d">'+esc(o.address || "")
@@ -2131,7 +2231,7 @@ function openCart(){
       + '<div class="r grand"><dt class="k">Total (delivery par dena hai)</dt><dd class="v font-display">'+(t.subtotal>0 ? inr(t.total) : "Call par confirm")+'</dd></div>'
       + '</dl>'
       + (t.por ? '<p class="por-note">Kuch items ka price order ke baad call par confirm hoga. Paise toy milne par hi dene hain.</p>' : '')
-      + '<button class="checkout-btn" id="goCheckout">Order Karo — Cash on Delivery</button>'
+      + '<button class="checkout-btn" id="goCheckout">Order Karo — Checkout</button>'
       + '<p class="drawer-cap">Online payment nahi chahiye • Toy mile tab paise do</p></div>';
   }
   openOverlay('<div class="drawer animate-pop" role="dialog" aria-modal="true" aria-label="Shopping cart">'
@@ -2188,6 +2288,19 @@ function renderCheckout(){
     trackEvent("checkout_start", { value: cartTotals().total });
   }
   var lines = cartLines(), t = cartTotals();
+  /* UPI QR sirf tab, jab poora total pakka pata ho. Price-on-Request item ho
+     to total adhura hai — tab customer COD / UPI on Delivery chune, price
+     call par confirm hoga (ya WhatsApp par pooch le). */
+  var upiQrAvailable = lines.length > 0 && !t.por && t.total > 0;
+  /* Order ID pehle se bana lo taaki UPI note (tn) mein wahi ID jaye —
+     owner payment ko order se aasani se mila sakega. */
+  var checkoutOrderId = newOrderId();
+  var upiLink = upiQrAvailable
+    ? upiPayLink(t.total, "Order " + checkoutOrderId + " - " + (settings.shopName || "Premium Toys Store"))
+    : "";
+  var waHelpLink = waNumber()
+    ? "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent("Namaste! Mujhe toy ka price confirm karna hai 🧸")
+    : "";
   var summaryItems = lines.length ? '<ul>' + lines.map(function(l){
       var p = l.p, img = (p.images||[])[0] || "";
       return '<li>' + (img ? '<img src="'+esc(img)+'" alt="">' : '<span class="noimg">'+icon("blocks",24)+'</span>')
@@ -2198,7 +2311,7 @@ function renderCheckout(){
   document.getElementById("viewRoot").innerHTML =
     '<main class="page"><button class="back-btn" id="coBack">'+icon("chevL",20)+'Wapas Shopping</button>'
     + '<h1 class="font-display">Checkout</h1>'
-    + '<p class="sub">Bas address bhar do — paise toy ghar pahunchne par dene hain (Cash on Delivery).'
+    + '<p class="sub">Bas address bhar do aur payment ka tareeka chuno — Cash on Delivery, UPI QR se abhi payment, ya UPI on Delivery.'
     + (profile.name ? ' <strong style="color:var(--green)">✓ Aapki saved jaankari bhar di hai — check karke order karo.</strong>' : '')
     + '</p>'
     + '<div class="co-grid"><form class="panel-card" id="checkoutForm" novalidate>'
@@ -2211,19 +2324,62 @@ function renderCheckout(){
     + '<div class="field"><label for="coPin">PIN Code *</label><input class="input" id="coPin" value="'+esc(profile.pin || "")+'" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN"></div>'
     + '<div class="field"><label for="coNote">Note (optional)</label><input class="input" id="coNote" placeholder="Kuch khaas baat?"></div>'
     + '</div>'
-    + '<h2 class="font-display" style="margin-top:28px">Payment — delivery ke time par</h2>'
+    + '<h2 class="font-display" style="margin-top:28px">Payment ka tareeka chuno</h2>'
     + '<div class="pay-options">'
-    + '<label class="pay-label"><input type="radio" name="payment" value="cod" checked aria-label="Cash on Delivery">'
+    + '<label class="pay-label sel" data-paylabel="cod"><input type="radio" name="payment" value="cod" checked aria-label="Cash on Delivery">'
     + '<span class="ric">'+icon("rupee",28)+'</span>'
     + '<span><span class="t font-display">Cash on Delivery (COD)</span>'
     + '<span class="s">Online payment nahi chahiye. Toy mile, tab cash do.</span></span>'
     + '<span class="pay-pill">FREE DELIVERY</span></label>'
-    + '<label class="pay-label off"><input type="radio" name="payment" value="upi" aria-label="UPI on Delivery">'
+    + '<label class="pay-label off' + (upiQrAvailable ? '' : ' disabled') + '" data-paylabel="UPI QR">'
+    + '<input type="radio" name="payment" value="UPI QR" aria-label="UPI QR se abhi payment"'
+    + (upiQrAvailable ? '' : ' disabled') + '>'
+    + '<span class="ric">'+icon("phone",28)+'</span>'
+    + '<span><span class="t font-display">UPI QR se Abhi Payment</span>'
+    + '<span class="s">'
+    + (upiQrAvailable
+        ? 'QR scan karke PhonePe / GPay / Paytm se abhi ' + inr(t.total) + ' payment karo, phir UTR number daal do.'
+        : 'Is order mein Price-on-Request item hai, isliye poora total abhi pakka nahi hai — UPI QR abhi nahi chalega.')
+    + '</span></span>'
+    + '<span class="pay-pill amt">' + (upiQrAvailable ? inr(t.total) : 'PRICE CALL PAR') + '</span></label>'
+    + '<label class="pay-label off" data-paylabel="upi"><input type="radio" name="payment" value="upi" aria-label="UPI on Delivery">'
     + '<span class="ric">'+icon("phone",28)+'</span>'
     + '<span><span class="t font-display">UPI on Delivery</span>'
     + '<span class="s">Toy ghar pahunchne par PhonePe / GPay / Paytm se UPI payment karo. Pehle koi payment nahi.</span></span>'
     + '<span class="pay-pill">FREE DELIVERY</span></label>'
     + '</div>'
+    + (upiQrAvailable
+        ? '<div class="upi-panel hidden" id="upiPanel">'
+          + '<p class="upi-amt-k">UPI se kul payment</p>'
+          + '<p class="upi-amt font-display">' + inr(t.total) + '</p>'
+          + '<p class="upi-how">Neeche wala QR code apne UPI app (PhonePe / Google Pay / Paytm) se scan karke '
+          + '<b>' + inr(t.total) + '</b> payment karo. Amount QR mein pehle se bhara hai — badalna mat.</p>'
+          + '<div class="upi-qr-box" id="upiQrBox" role="img" aria-label="UPI payment QR code, ' + inr(t.total) + '"></div>'
+          + '<p class="upi-apps" style="margin-top:12px">Payment seedha shop owner ke account mein jayega • Free Delivery</p>'
+          + '<a class="btn-upi-app" id="upiAppBtn" href="' + esc(upiLink) + '">📱 UPI App Kholkar Payment Karo</a>'
+          + '<div class="upi-copy-box">'
+          + '<p class="k">Dusra mobile nahi hai scan karne ke liye?</p>'
+          + '<p class="upi-id-big" id="upiIdText">' + esc(ownerUpiId()) + '</p>'
+          + '<p class="note">Ye UPI ID copy karke apne UPI app (PhonePe / GPay / Paytm) mein daalo aur '
+          + '<b>' + inr(t.total) + '</b> bhejo. Payment ho jaye to neeche 12-digit UTR number daal do.</p>'
+          + '<button type="button" class="btn-copy-upi" id="copyUpiBtn">📋 UPI ID Copy Karo</button>'
+          + '</div>'
+          + '<p class="upi-or">Payment ho gaya? Phir ye bharo</p>'
+          + '<div class="utr-field"><label for="coUtr">UTR / Transaction Number (12 digit) *</label>'
+          + '<input class="input utr-input" id="coUtr" inputmode="numeric" autocomplete="off" '
+          + 'maxlength="12" placeholder="e.g. 512345678901" aria-describedby="utrHelp">'
+          + '<p class="utr-help" id="utrHelp">Payment ke baad UPI app ki receipt / history mein 12-digit ka '
+          + '<b>UTR</b> ya <b>Transaction ID</b> dikhta hai. Wahi number yahan daalo — shop owner UTR check karke '
+          + 'payment confirm karega, tab order pakka hoga. Bina UTR ke UPI QR order nahi hoga.</p></div>'
+          + '<p class="upi-warn">⚠️ <b>Dhyaan do:</b> Sirf upar dikhe QR / UPI ID (<b>' + esc(ownerUpiId())
+          + '</b>) par hi <b>' + inr(t.total) + '</b> bhejo. Payment kisi aur number par mat karo.</p>'
+          + '</div>'
+        : '<p class="por-note" style="margin-top:14px">💡 <b>UPI QR abhi kyun nahi?</b> Is cart mein Price-on-Request '
+          + 'item hai, isliye poora total abhi pakka nahi hai. <b>Cash on Delivery</b> ya <b>UPI on Delivery</b> chuno — '
+          + 'hum call karke price confirm karenge, phir hi toy bhejenge.'
+          + (waHelpLink ? ' Price pehle jaanna hai to <a href="' + esc(waHelpLink)
+              + '" target="_blank" rel="noreferrer" style="font-weight:900;text-decoration:underline">WhatsApp par pooch lo</a>.' : '')
+          + '</p>')
     + '<div id="coError"></div>'
     + '<button class="confirm-btn" type="submit" id="coSubmit"'+(lines.length?"":" disabled style=\"opacity:.5\"")+'>✅ Order Confirm Karo</button>'
     + '</form>'
@@ -2232,11 +2388,88 @@ function renderCheckout(){
     + '<div style="display:flex;justify-content:space-between"><dt style="color:var(--dim)">Subtotal</dt><dd style="font-weight:800">'+(t.subtotal>0 ? inr(t.subtotal) : "—")+'</dd></div>'
     + (t.discount>0 ? '<div style="display:flex;justify-content:space-between" class="discount-row"><dt>Coupon '+esc(t.coupon.code)+'</dt><dd>−'+inr(t.discount)+'</dd></div>' : '')
     + '<div class="r" style="display:flex;justify-content:space-between"><dt style="color:var(--dim)">Delivery</dt><dd style="font-weight:900;color:var(--green)">FREE 🚚</dd></div>'
-    + '<div style="display:flex;justify-content:space-between;font-size:18px"><dt style="font-weight:900">Total (delivery par dena hai)</dt><dd class="font-display" style="font-weight:800">'+(t.subtotal>0 ? inr(t.total) : "—")+'</dd></div></dl>'
+    + '<div style="display:flex;justify-content:space-between;font-size:18px"><dt style="font-weight:900">Kul Total</dt><dd class="font-display" style="font-weight:800">'+(t.subtotal>0 ? inr(t.total) : "—")+'</dd></div></dl>'
     + '<p style="margin-top:12px;font-weight:600;color:var(--dim);font-size:14px">'+esc(settings.deliveryText || DEFAULT_SETTINGS.deliveryText)+'</p>'
-    + (t.por ? '<p class="por-note">Price-on-request item ka price hum call karke confirm karenge, phir hi toy bhejenge.</p>' : '')
+    + (t.por ? '<p class="por-note">Price-on-request item ka price hum call karke confirm karenge, phir hi toy bhejenge. Isliye is order par UPI QR se abhi payment nahi hoga — COD ya UPI on Delivery chuno.</p>' : '')
     + '</aside></div></main>';
   document.getElementById("coBack").addEventListener("click", function(){ view = "home"; renderView(); });
+  /* Payment option badle to selected wala green dikhe; UPI QR chune par
+     QR panel khule aur QR code bane (pehli baar hi generate hota hai). */
+  var upiQrDrawn = false;
+  function drawUpiQr(){
+    var box = document.getElementById("upiQrBox");
+    if(!box || upiQrDrawn || !upiLink) return;
+    upiQrDrawn = true;
+    try{
+      if(typeof QRCode !== "undefined"){
+        box.innerHTML = "";
+        new QRCode(box, { text: upiLink, width: 220, height: 220,
+          colorDark: "#1a0b33", colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M });
+        return;
+      }
+      throw new Error("qrcode library nahi mili");
+    }catch(err){
+      /* Library load na ho to fallback QR image service se wahi UPI link ka QR */
+      box.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=12&data='
+        + encodeURIComponent(upiLink) + '" width="220" height="220" alt="UPI payment QR code">';
+    }
+  }
+  function syncPaymentUi(){
+    var checked = document.querySelector('input[name="payment"]:checked');
+    var val = checked ? checked.value : "cod";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-paylabel]"), function(lab){
+      lab.classList.toggle("sel", lab.getAttribute("data-paylabel") === val);
+      lab.classList.toggle("off", lab.getAttribute("data-paylabel") !== val);
+    });
+    var panel = document.getElementById("upiPanel");
+    if(panel){
+      panel.classList.toggle("hidden", val !== "UPI QR");
+      if(val === "UPI QR") drawUpiQr();
+    }
+    var submitBtn = document.getElementById("coSubmit");
+    if(submitBtn && lines.length){
+      submitBtn.textContent = val === "UPI QR"
+        ? "✅ Payment Kar Diya — Order Confirm Karo"
+        : "✅ Order Confirm Karo";
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="payment"]'), function(r){
+    r.addEventListener("change", syncPaymentUi);
+  });
+  var utrInput = document.getElementById("coUtr");
+  if(utrInput){
+    utrInput.addEventListener("input", function(){
+      this.value = this.value.replace(/\D/g, "").slice(0, 12);
+    });
+  }
+  var copyUpiBtn = document.getElementById("copyUpiBtn");
+  if(copyUpiBtn){
+    copyUpiBtn.addEventListener("click", function(){
+      var id = ownerUpiId();
+      function done(){ toast("UPI ID copy ho gayi ✓"); }
+      function fallbackCopy(){
+        var ta = document.createElement("textarea");
+        ta.value = id;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try{ ta.setSelectionRange(0, id.length); }catch(e){}
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta);
+        if(ok) done();
+        else toast("UPI ID: " + id + " — ise haath se likh lo.");
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(id).then(done, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  }
+  syncPaymentUi();
   document.getElementById("checkoutForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name = document.getElementById("coName").value.trim();
@@ -2246,6 +2479,9 @@ function renderCheckout(){
     var state = document.getElementById("coState").value.trim();
     var pin = document.getElementById("coPin").value.trim();
     var note = document.getElementById("coNote").value.trim();
+    var paymentMethod = (document.querySelector('input[name="payment"]:checked') || {}).value || "cod";
+    var utrEl = document.getElementById("coUtr");
+    var utr = utrEl ? utrEl.value.replace(/\D/g, "") : "";
     var error = "";
     if(name.length < 2) error = "Apna poora naam likho.";
     else if(!/^[6-9]\d{9}$/.test(phone)) error = "Sahi 10-digit mobile number likho (jis par call aa sake).";
@@ -2254,19 +2490,30 @@ function renderCheckout(){
     else if(state.length < 2) error = "Apna state likho.";
     else if(!/^\d{6}$/.test(pin)) error = "PIN code 6 digit ka hona chahiye.";
     else if(!lines.length) error = "Cart khaali hai — pehle toy add karo.";
+    else if(paymentMethod === "UPI QR" && !upiQrAvailable)
+      error = "Is order ka poora total pakka nahi hai (Price-on-Request item), isliye UPI QR nahi chalega. Cash on Delivery ya UPI on Delivery chuno.";
+    else if(paymentMethod === "UPI QR" && !/^\d{12}$/.test(utr))
+      error = "UPI payment ka 12-digit UTR / Transaction Number daalo. Payment ke baad UPI app ki receipt mein ye number dikhta hai. Payment nahi kiya hai to pehle QR scan karke " + inr(t.total) + " payment karo, ya Cash on Delivery chuno.";
     if(error){
       document.getElementById("coError").innerHTML = '<p class="err-box" role="alert">'+esc(error)+'</p>';
+      document.getElementById("coError").scrollIntoView({ behavior:"smooth", block:"center" });
+      if(paymentMethod === "UPI QR" && utrEl && !/^\d{12}$/.test(utr)) utrEl.focus();
       return;
     }
     var nowIso = new Date().toISOString();
     var order = {
-      id: newOrderId(),
+      id: checkoutOrderId,
       date: nowIso, name: name, mobile: phone, address: address,
       city: city, state: state, pin: pin, note: note,
       items: lines.map(function(l){ return { id:l.p.id, name:l.p.name, qty:l.qty, price:(l.p.price==null||l.p.price==="")?null:Number(l.p.price) }; }),
       subtotal: t.subtotal, discount: t.discount,
       coupon: t.coupon ? t.coupon.code : "",
-      paymentMethod: (document.querySelector('input[name="payment"]:checked') || {}).value || "cod",
+      paymentMethod: paymentMethod,
+      /* UPI QR order: paisa customer ne bhej diya hai, lekin pakka tabhi
+         mana jayega jab owner UTR apne account mein check kar le. */
+      paymentStatus: paymentMethod === "UPI QR" ? "UTR Check Karo" : "Delivery par payment",
+      utr: paymentMethod === "UPI QR" ? utr : "",
+      upiId: paymentMethod === "UPI QR" ? ownerUpiId() : "",
       total: t.total, porItems: t.por, status: "New",
       history: [{ status: "New", at: nowIso }]
     };
@@ -2297,7 +2544,10 @@ function renderCheckout(){
 function renderSuccess(){
   var o = lastOrder, wa = waNumber();
   var msg = "Dhanyavaad! Aapka order mil gaya hai. Hum jald hi call karke confirm karenge.";
-  if(o.total > 0) msg += " Toy milne par <strong style=\"color:var(--text)\">" + inr(o.total) + "</strong> "
+  if(isUpiQrOrder(o)){
+    msg += " Aapne UPI QR se <strong style=\"color:var(--text)\">" + inr(o.total)
+      + "</strong> payment kiya hai — delivery par dobara paisa nahi dena hai.";
+  } else if(o.total > 0) msg += " Toy milne par <strong style=\"color:var(--text)\">" + inr(o.total) + "</strong> "
     + (o.paymentMethod === "upi" ? "UPI se dena hai" : "cash dena hai")
     + (o.porItems ? " (baaki item ka price call par confirm hoga)" : "") + ".";
   else msg += " Price hum call karke confirm karenge, phir toy bhejenge.";
@@ -2306,6 +2556,13 @@ function renderSuccess(){
     + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID — sambhal kar rakho</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + (isUpiQrOrder(o)
+        ? '<div class="success-utr">✅ <b>UPI QR payment mil gaya hai (check baaki hai)</b><br>'
+          + '🧾 UTR / Transaction No: <span class="mono">' + esc(o.utr || "") + '</span><br>'
+          + '💰 Amount: <b>' + inr(o.total) + '</b> • UPI ID: <span class="mono">' + esc(o.upiId || ownerUpiId()) + '</span><br>'
+          + '⏳ Shop owner aapka UTR apne account mein check karke payment confirm karega, '
+          + 'phir order pakka hokar toy bheja jayega. UTR mein galti ho to WhatsApp par sahi UTR bhej do.</div>'
+        : '')
     + '<p class="wa-note" style="margin:14px auto 0;max-width:34rem">🔒 Order ka status dekhne ke liye yahi <b>Order ID</b> lagega — '
     + 'suraksha ke liye mobile number se tracking nahi hoti, taaki koi dusra aapka order na dekh sake. '
     + 'Isi phone par <b>Mere Orders</b> mein status live dikhega.</p>'
@@ -2760,7 +3017,8 @@ function adminOrders(){
     var shown = orders.map(function(o, idx){ return { o:o, idx:idx }; }).filter(function(x){
       if(adminOrderFilter !== "All" && x.o.status !== adminOrderFilter) return false;
       if(!q) return true;
-      var hay = [x.o.id, x.o.name, x.o.mobile, x.o.city, x.o.state, x.o.pin, x.o.status]
+      var hay = [x.o.id, x.o.name, x.o.mobile, x.o.city, x.o.state, x.o.pin, x.o.status,
+                 x.o.paymentMethod, x.o.paymentStatus, x.o.utr]
         .concat((x.o.items || []).map(function(i){ return i.name; }))
         .join(" ").toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -2802,6 +3060,11 @@ function adminOrders(){
             + '<span class="order-code font-display">' + esc(o.id) + '</span>'
             + '<span class="status-pill ' + statusClass(o.status) + '">' + esc(o.status) + '</span>'
             + (o.status === "New" ? '<span class="pending-tag">⏳ Approval Pending</span>' : '')
+            + (isUpiQrOrder(o)
+                ? '<span class="pay-badge">📱 UPI QR Paid</span>'
+                  + '<span class="pay-badge utr">🧾 UTR: ' + esc(o.utr || "—")
+                  + ' • ' + esc(o.paymentStatus || "UTR Check Karo") + '</span>'
+                : '<span class="pay-badge cod">' + esc(paymentLabel(o)) + '</span>')
             + '<span class="order-when">' + esc(when) + '</span>'
             + '<span class="order-total font-display">'
             + (o.total > 0 ? inr(o.total) : "Price confirm karna hai")
@@ -2816,11 +3079,21 @@ function adminOrders(){
             + '<div class="order-addr"><p class="b">👤 ' + esc(o.name) + ' • 📱 ' + esc(o.mobile) + '</p>'
             + '<p class="d">📍 ' + esc(addr) + '</p>'
             + (o.note ? '<p class="d">Note: ' + esc(o.note) + '</p>' : '')
-            + '<p class="sm">' + (o.paymentMethod === "upi" ? "UPI on Delivery" : "Cash on Delivery")
+            + '<p class="sm">' + esc(paymentLabel(o))
             + ' • Free Delivery'
             + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '')
             + (o.subtotal > 0 && o.discount > 0 ? ' • Kul ' + inr(o.subtotal) + ' mein se discount' : '')
-            + '</p></div>'
+            + '</p>'
+            + (isUpiQrOrder(o)
+                ? '<p class="utr-line">🧾 UTR / Transaction No: <span class="mono">' + esc(o.utr || "—") + '</span>'
+                  + ' • Amount: ' + inr(o.total || 0)
+                  + (o.upiId ? ' • UPI ID: <span class="mono">' + esc(o.upiId) + '</span>' : '')
+                  + '</p>'
+                  + '<p class="sm">⏳ <b>' + esc(o.paymentStatus || "UTR Check Karo") + '</b> — apne UPI/bank account mein '
+                  + 'ye UTR aur ' + inr(o.total || 0) + ' check karke hi order Approve karo. '
+                  + 'Payment na mila ho to customer ko call/WhatsApp karke sahi UTR maango.</p>'
+                : '')
+            + '</div>'
             + orderProgressHtml(o)
             + '<div class="ord-main-actions">' + mainBtns + '</div>'
             + '<div class="order-actions">'
@@ -3155,6 +3428,11 @@ function adminSettings(){
     + 'customer ko bas Send dabana hai aur message seedha aapke WhatsApp par aayega. Number badalna ho to yahan naya number daal do — Firebase se sab customers ke liye live ho jayega.</p></div>'
     + '<div class="field"><label>Call Number (optional)</label><input class="input" id="setCall" inputmode="tel" placeholder="10-digit number jis par customer call kare" value="'+esc(settings.callNumber||"")+'">'
     + '<p class="help">Khaali chhoda to WhatsApp number hi call ke liye use hoga.</p></div>'
+    + '<div class="field"><label>UPI ID — QR Payment Ke Liye</label><input class="input" id="setUpi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. 9970400154-2@ybl" value="'+esc(ownerUpiId())+'">'
+    + '<p class="help">📱 <b>Aapki UPI ID 9970400154-2@ybl pehle se set hai.</b> Checkout par customer '
+    + '<b>UPI QR se Abhi Payment</b> chune to isi ID ka QR code banta hai, amount order total ke barabar bhara aata hai. '
+    + 'Customer payment karke 12-digit UTR daalta hai — order aapke paas <b>“UPI QR Paid • UTR Check Karo”</b> badge ke saath aayega. '
+    + 'Apne account mein UTR check karke hi Approve karna. UPI ID badalni ho to yahan nayi ID daal do — Firebase se sab customers ke liye live ho jayegi.</p></div>'
     + '<div class="field"><label>Email (optional)</label><input class="input" id="setEmail" inputmode="email" placeholder="e.g. shop@gmail.com" value="'+esc(settings.email||"")+'"></div>'
     + '<div class="field"><label>Shop Address (optional)</label><textarea class="input" id="setAddress" rows="2" placeholder="Dukaan ka pata, sheher, PIN">'+esc(settings.address||"")+'</textarea></div>'
     + '<div class="field"><label>Follow Link — Instagram/YouTube page (optional)</label><input class="input" id="setFollow" placeholder="https://…" value="'+esc(settings.followUrl||"")+'">'
@@ -3189,6 +3467,12 @@ function adminSettings(){
     settings.tagline = document.getElementById("setTag").value.trim();
     settings.whatsapp = document.getElementById("setWa").value.replace(/\D/g,"") || DEFAULT_SETTINGS.whatsapp;
     settings.callNumber = document.getElementById("setCall").value.replace(/\D/g,"") || settings.whatsapp;
+    var upiVal = document.getElementById("setUpi").value.trim();
+    if(upiVal && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiVal)){
+      document.getElementById("setMsg").textContent = "UPI ID sahi format mein likho (e.g. 9970400154-2@ybl), ya khaali chhodo to purani ID chalegi.";
+      return;
+    }
+    settings.upiId = upiVal || DEFAULT_SETTINGS.upiId;
     settings.email = document.getElementById("setEmail").value.trim();
     settings.address = document.getElementById("setAddress").value.trim();
     settings.followUrl = document.getElementById("setFollow").value.trim();
@@ -3291,6 +3575,7 @@ function adminData(){
           settings = Object.assign({}, DEFAULT_SETTINGS, data.shop);
           if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = JSON.parse(JSON.stringify(DEFAULT_FAQS));
           if(!Array.isArray(settings.coupons)) settings.coupons = [];
+          if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(settings.upiId || "").trim())) settings.upiId = DEFAULT_SETTINGS.upiId;
           saveSettings();
         }
         renderAdmin(); toast("✓ Import ho gaya — " + list.length + " products live hain.");
@@ -3660,6 +3945,8 @@ function normalizeSettings(){
   if(!settings.tagline) settings.tagline = DEFAULT_SETTINGS.tagline;
   if(!String(settings.whatsapp || "").replace(/\D/g, "")) settings.whatsapp = DEFAULT_SETTINGS.whatsapp;
   if(!String(settings.callNumber || "").replace(/\D/g, "")) settings.callNumber = settings.whatsapp;
+  if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(settings.upiId || "").trim())) settings.upiId = DEFAULT_SETTINGS.upiId;
+  else settings.upiId = String(settings.upiId).trim();
   if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = cloudClone(DEFAULT_FAQS);
   if(!Array.isArray(settings.coupons)) settings.coupons = [];
   settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
