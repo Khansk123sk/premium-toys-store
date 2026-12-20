@@ -177,7 +177,6 @@ textarea.t{min-height:96px;resize:vertical}
 .act-row .when{margin-left:auto;color:var(--dim);font-weight:800;font-size:12.5px;flex:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,90px);background:#241243;color:#fff;font-weight:900;padding:14px 22px;border-radius:999px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
-.imgprev{width:110px;height:110px;object-fit:cover;border-radius:16px;border:2px solid var(--line);margin-top:10px;display:none;background:#f1eaff}
 .filebtn{display:inline-flex;align-items:center;gap:8px;background:#f1eaff;color:var(--purple);font-weight:900;border-radius:12px;padding:11px 18px;cursor:pointer;min-height:44px}
 .ai-quick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:none;border-radius:20px;padding:16px 18px;margin:0 0 16px;background:linear-gradient(92deg,#7c3aed,#ff4d7e);color:#fff;box-shadow:0 16px 34px rgba(124,58,237,.4)}
 .ai-quick:active{transform:scale(.99)}
@@ -198,9 +197,6 @@ textarea.t{min-height:96px;resize:vertical}
 .ai-status.ok{background:#e8f8f1;color:#0b7a52}
 .ai-status.err{background:#ffe9f0;color:var(--bad)}
 .ai-status a{color:inherit;font-weight:900}
-.ai-photo-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.ai-photo-row .imgprev{margin-top:0}
-.ai-photo-col{flex:1;min-width:210px}
 .price-glow{border-color:var(--pink)!important;background:#fff0f5!important;box-shadow:0 0 0 4px rgba(255,77,126,.25);animation:pricePulse 1s ease-in-out 4}
 @keyframes pricePulse{0%,100%{box-shadow:0 0 0 3px rgba(255,77,126,.18)}50%{box-shadow:0 0 0 7px rgba(255,77,126,.38)}}
 .key-chip{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:900;background:#ffe9f0;color:var(--bad)}
@@ -214,24 +210,36 @@ textarea.t{min-height:96px;resize:vertical}
 .btn-link:disabled{opacity:.65;cursor:wait}
 .link-src{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:900;background:#e3ecff;color:var(--blue);margin:0 4px 6px 0}
 .link-src.amz{background:#fff0d6;color:#b35c00}
-.hd-box{margin-top:16px;background:rgba(255,255,255,.72);border:2px dashed #c9a7ff;border-radius:16px;padding:14px}
-.hd-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:19px}
-.hd-box .help{margin-bottom:8px}
-.btn-hd{background:linear-gradient(92deg,#ff8a3d,#ff4d7e,#7c3aed);color:#fff;box-shadow:0 12px 26px rgba(255,77,126,.35);width:100%;font-size:18px;padding:14px 16px;margin-top:10px}
-.btn-hd:disabled{opacity:.65;cursor:wait}
-.btn-hd-backup{background:#fff;color:var(--purple);border:2.5px solid #c9a7ff;box-shadow:none;width:100%;font-size:16.5px;padding:12px 16px;margin-top:10px}
-.btn-hd-backup:disabled{opacity:.65;cursor:wait}
-.hd-progress{display:none;height:12px;background:#eadcff;border-radius:999px;overflow:hidden;margin-top:12px}
-.hd-progress.show{display:block}
-.hd-progress i{display:block;height:100%;width:0;background:linear-gradient(92deg,#ff8a3d,#ff4d7e,#7c3aed);border-radius:999px;transition:width .4s}
-.hd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.hd-grid:empty{margin-top:0}
-@media(max-width:560px){.hd-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
-.hd-item{position:relative;border:2.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-.hd-view-chip{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(20,12,40,.82);color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:900;line-height:1.2;pointer-events:none}
-.hd-img-wrap{position:relative}
-.hd-state{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;margin-bottom:3px;background:#e3ecff;color:var(--blue)}
-.hd-state.done{background:#e8f8f1;color:#0b7a52}.hd-state.wait{background:#f1eaff;color:var(--purple)}
+.photo-box{margin-top:14px;background:rgba(255,255,255,.72);border:2px dashed #c9a7ff;border-radius:16px;padding:14px}
+.photo-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:19px}
+.photo-box .help{margin-bottom:10px}
+.photo-upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(92deg,#ff8a3d,#ff4d7e,#7c3aed);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;border-radius:14px;padding:14px 16px;cursor:pointer;min-height:54px;text-align:center;box-shadow:0 12px 26px rgba(255,77,126,.3)}
+.photo-upload-btn:active{transform:scale(.99)}
+.photo-upload-btn.busy{opacity:.65;pointer-events:none}
+.photo-count{margin-top:10px;font-weight:900;font-size:14px;color:var(--purple);line-height:1.5}
+.photo-count .photo-size{display:block;color:var(--dim);font-size:12.5px;font-weight:800}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(max-width:560px){.photo-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+.photo-item{position:relative;border:2.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.photo-item.main{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,77,126,.22)}
+.photo-item img{width:100%;height:150px;object-fit:cover;display:block;background:#f1eaff}
+@media(max-width:560px){.photo-item img{height:112px}}
+.photo-img-wrap{position:relative}
+.photo-chip{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(20,12,40,.82);color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:900;line-height:1.2;pointer-events:none;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-meta{padding:8px 8px 4px;font-weight:900;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.photo-main-badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;margin-bottom:3px}
+.photo-acts{display:flex;flex-direction:column;gap:6px;padding:6px 8px 9px;margin-top:auto}
+.photo-acts button{border:none;border-radius:10px;padding:8px 6px;font-weight:900;font-size:12.5px;min-height:44px;line-height:1.25}
+.photo-acts button:disabled{opacity:.38;cursor:not-allowed}
+.photo-acts .photo-set-main{background:#f1eaff;color:var(--purple)}
+.photo-acts .photo-remove{background:#ffe9f0;color:var(--bad)}
+.photo-move-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.photo-move-row button{background:#e3ecff;color:var(--blue)}
+.photo-empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:16px;padding:22px 16px;text-align:center;background:#faf8ff;color:var(--dim);font-weight:900;font-size:14.5px;line-height:1.55}
+.photo-url-row{display:flex;gap:8px;flex-wrap:wrap}
+.photo-url-row input{flex:1;min-width:200px}
+.photo-url-row .btn{flex:none}
+@media(max-width:560px){.photo-url-row .btn{width:100%}}
 .preview-box{margin-top:22px;border:2.5px solid #d9c6ff;border-radius:20px;padding:16px;background:#fff}
 .preview-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:20px}
 .pv-main{position:relative;border-radius:16px;overflow:hidden;background:#faf8ff;border:2px solid var(--line)}
@@ -251,10 +259,10 @@ textarea.t{min-height:96px;resize:vertical}
 .pv-buy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
 .pv-buy button{border:none;border-radius:14px;padding:14px 8px;font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800;min-height:52px}
 .pv-cart{background:#ffd814;color:#241243}.pv-buynow{background:linear-gradient(92deg,#ff8a3d,#ff4d7e);color:#fff}
-.pv-angles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-@media(max-width:560px){.pv-angles{grid-template-columns:repeat(2,1fr)}}
-.pv-angle{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#faf8ff}
-.pv-angle img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.pv-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+@media(max-width:560px){.pv-gallery{grid-template-columns:repeat(2,1fr)}}
+.pv-gallery-item{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#faf8ff}
+.pv-gallery-item img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .pv-reviews{margin-top:20px;border-top:2px solid var(--line);padding-top:16px}
 .pv-reviews h4{font-family:'Baloo 2',sans-serif;margin:0 0 8px;font-size:21px}
 .pv-avg{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -267,19 +275,7 @@ textarea.t{min-height:96px;resize:vertical}
 .pv-avatar{width:42px;height:42px;border-radius:50%;flex:none;background:linear-gradient(135deg,#7c3aed,#ff4d7e);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px}
 .pv-review .rn{font-weight:900}.pv-review .rt{font-weight:700;font-size:14.5px;line-height:1.55;margin-top:2px;word-break:break-word}
 .pv-empty{background:#faf8ff;border:2px dashed var(--line);border-radius:14px;padding:14px;color:var(--dim);font-weight:800;line-height:1.55;font-size:14.5px}
-.hd-item.main{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,77,126,.22)}
-.hd-item img{width:100%;height:150px;object-fit:cover;display:block;background:#f1eaff}
-@media(max-width:560px){.hd-item img{height:112px}}
-.hd-empty{height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:#faf8ff;color:var(--dim);font-weight:900;font-size:13px;line-height:1.45}
-@media(max-width:560px){.hd-empty{height:112px}}
-.hd-meta{padding:8px 8px 4px;font-weight:900;font-size:12.5px;line-height:1.4;color:var(--ink)}
-.hd-meta .hd-size{display:block;color:var(--dim);font-size:11.5px;font-weight:800;margin-top:1px}
-.hd-main-badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;margin-bottom:3px}
-.hd-acts{display:flex;flex-direction:column;gap:6px;padding:6px 8px 9px;margin-top:auto}
-.hd-acts button{border:none;border-radius:10px;padding:8px 6px;font-weight:900;font-size:12.5px;min-height:44px;line-height:1.25}
-.hd-acts .hd-set-main{background:#f1eaff;color:var(--purple)}
-.hd-acts .hd-remove{background:#ffe9f0;color:var(--bad)}
-@media(prefers-reduced-motion:reduce){.hd-progress i{transition:none}.shake{animation:none}#toast{transition:none}.price-glow{animation:none}.ai-box.flash,.link-box.flash{animation:none}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}#toast{transition:none}.price-glow{animation:none}.ai-box.flash,.link-box.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -328,7 +324,7 @@ textarea.t{min-height:96px;resize:vertical}
 
     <button class="ai-quick" id="aiQuickBtn" type="button">
       <span class="ai-quick-ic">🤖</span>
-      <span><span class="ai-quick-t">AI Se Product Fetch Karo</span><span class="ai-quick-s">Photo do — naam, description sab automatic bhar jayega, aur alag-alag angle ki 7 photo gallery bhi banegi — Front, Rear, Side, Top, Close-Up, Lifestyle (AI band ho to backup crop). Sirf price aap bharna.</span></span>
+      <span><span class="ai-quick-t">AI Se Product Fetch Karo</span><span class="ai-quick-s">Photo do — naam, description sab automatic bhar jayega. Ek product ki multiple photo bhi ek saath laga sakte ho. Sirf price aap bharna.</span></span>
       <span class="ai-quick-arrow">›</span>
     </button>
 
@@ -364,7 +360,7 @@ textarea.t{min-height:96px;resize:vertical}
     <section class="panel" id="panel-products">
       <div class="card">
         <h2 id="formTitle">Naya Product Add Karo</h2>
-        <p class="help">Do aasan tareeke: <b>🔗 Flipkart / Amazon ka link daalo</b> — saari detail price ke saath automatic aa jayegi. Ya <b>📷 photo do</b> — AI detail bhar dega aur <b>alag-alag angle ki 7 HD photo</b> bhi bana dega, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
+        <p class="help">Do aasan tareeke: <b>🔗 Flipkart / Amazon ka link daalo</b> — saari detail price ke saath automatic aa jayegi. Ya <b>📷 photo do</b> — AI detail bhar dega, aur ek product ki <b>multiple photo</b> bhi ek saath laga sakte ho, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
         <input type="hidden" id="fId">
         <div class="link-box" id="linkBox">
           <h3>🔗 Link Se Product Fetch Karo — Flipkart / Amazon</h3>
@@ -380,34 +376,24 @@ textarea.t{min-height:96px;resize:vertical}
         </div>
         <div class="ai-box" id="aiBox">
           <h3>🤖 AI Se Product Fetch Karo — Photo Se Detail Bharo</h3>
-          <p class="help">Product ki photo upload karo, phir neeche wala button dabao. Naam, description, category, age group, features — sab apne aap bhar jayega. <b>Sirf price khaali rahega</b>, woh aap bharna. Uske neeche <b>🎨 HD Photo</b> wala button bhi hai — usse isi photo se Amazon/Flipkart style <b>7 angle wali gallery</b> ban jayegi. Save karne se pehle detail aur photo ek baar dekh lena.</p>
-          <div class="ai-photo-row">
-            <img class="imgprev" id="imgPrev" alt="Product photo preview">
-            <div class="ai-photo-col">
-              <label class="filebtn" for="fImgFile">📷 Product Photo Upload Karo</label>
-              <input type="file" id="fImgFile" accept="image/*" style="display:none">
-              <label class="f" for="fImgUrl" style="margin-top:12px">Ya photo ka Image URL daalo</label>
-              <input class="t" id="fImgUrl" placeholder="https://...">
-              <p class="help" style="margin:8px 0 0">Google search se copy ki hui photo link AI kabhi-kabhi nahi padh pata. Photo download karke upar se <b>upload karna sabse pakka tareeka</b> hai.</p>
+          <p class="help">Neeche product ki photo lagao, phir AI wala button dabao. Naam, description, category, age group, features — sab apne aap bhar jayega. <b>Sirf price khaali rahega</b>, woh aap bharna. Save karne se pehle detail aur photo ek baar dekh lena.</p>
+          <div class="photo-box" id="photoBox">
+            <h3>📷 Product Ki Photos — Multiple Image</h3>
+            <p class="help">Ek product ki <b>kai photo ek saath</b> gallery se chun sakte ho. Jo photo sabse achhi lage use <b>⭐ Main Photo</b> banao — woh website par sabse pehle dikhegi. <b>⬆️ Upar / ⬇️ Neeche</b> se baaki photo ka order badlo, galat photo <b>🗑 Hatao</b> kar do. Zyada se zyada <b>10 photo</b> lagengi. <b>Save Karo</b> dabate hi saari photo website ki product gallery mein set ho jayengi.</p>
+            <label class="photo-upload-btn" id="photoUploadBtn" for="fImgFile">📷 Gallery Se Multiple Photo Chuno</label>
+            <input type="file" id="fImgFile" accept="image/*" multiple style="display:none">
+            <div class="photo-count" id="photoCount" role="status" aria-live="polite"></div>
+            <div class="photo-grid" id="photoGrid"></div>
+            <label class="f" for="fImgUrl" style="margin-top:16px">Ya Image URL se photo jodo</label>
+            <div class="photo-url-row">
+              <input class="t" id="fImgUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://... (photo ka link)">
+              <button class="btn btn-soft" id="addImgUrlBtn" type="button">➕ URL Se Photo Jodo</button>
             </div>
+            <p class="help" style="margin:8px 0 0">Google search se copy ki hui photo link AI kabhi-kabhi nahi padh pata. Photo download karke upar se <b>gallery se upload karna sabse pakka tareeka</b> hai.</p>
+            <div class="ai-status" id="photoStatus" role="status" aria-live="polite"></div>
           </div>
           <button class="btn btn-ai" id="aiFillBtn" type="button">🤖 AI Se Product Fetch Karo — Detail Bharo</button>
           <div class="ai-status" id="aiStatus" role="status" aria-live="polite"></div>
-          <div class="hd-box" id="hdBox">
-            <h3>🎨 AI Se Angle Gallery Banao — 7 Image</h3>
-            <p class="help">Upar wali product photo se AI Amazon/Flipkart style <b>7 alag angle ki photo</b> banayega, har photo par uska label lagega: <b>1) Main Hero</b> (front three-quarter), <b>2) Front View</b>, <b>3) Rear View</b> (peeche se), <b>4) Side View</b>, <b>5) Top View</b> (upar se), <b>6) Close-Up</b>, <b>7) Lifestyle</b> (khelne wale mahaul mein). Angle wali photo safed studio background par hongi. Product hubahu wahi rakhne ko AI ko sakhti se bola jayega — rang, shape, parts aur accessory (jaise remote, agar photo mein hai) nahi badalne chahiye, aur photo mein naya text/logo nahi aana chahiye.</p>
-            <p class="help">⏳ 7 photo ek-ek karke banengi, har photo mein kuch samay lagega — neeche har photo ka progress dikhega. Aadhi ban jayein aur beech mein ruk jaye, to <b>dobara wahi button dabane se sirf baaki photo banengi</b>, bani hui dobara nahi banengi.</p>
-            <p class="help">Sach ye hai ki asal <b>8K nahi milega</b> — website ke liye <b>saaf HD quality</b> milegi, jo phone par bilkul saaf dikhegi. Photo ban jayein to jo sabse achhi lage use <b>⭐ Main Photo</b> banao, baaki gallery mein rahengi. Phir <b>Save Karo</b> dabate hi saari photo <b>unke label ke saath</b> (Front View, Rear View, Side View…) website par product gallery mein set ho jayengi.</p>
-            <p class="help">⚠️ Save se pehle har photo dhyaan se dekho — khaas karke <b>Rear View aur Top View</b>, kyunki peeche/upar ka hissa asal photo mein dikhai nahi deta, AI use andaze se banata hai. Agar kisi photo mein product ka rang ya shape badla lage, to use <b>🗑 Hatao</b> karke sirf wahi photo dobara banao. Galat photo customer ko galat ummeed degi.</p>
-            <p class="help">🔍 Button dabane par pehle <b>aapki key par asal mein kaun se photo wale AI model available hain</b>, ye Google se check hoga — phir woh model ek-ek karke try honge. Sach ye bhi hai ki <b>free key par Google aksar AI photo banana band rakhta hai (limit 0 / billing maangta hai)</b>, jabki detail wala AI chal jata hai. Aisa nikla to wajah saaf dikhegi aur <b>asli photo se hi saaf backup crop apne aap gallery mein set ho jayenge (unpar <b>Backup</b> label lagega — backup crop ko Rear/Top View kehkar jhooth nahi bolenge)</b> — kaam rukega nahi.</p>
-            <button class="btn btn-hd" id="hdBtn" type="button">🎨 AI Se 7 Angle Photo Banao (Front • Rear • Side • Top)</button>
-            <button class="btn btn-hd-backup" id="hdBackupBtn" type="button">🖼 Bina AI: Asli Photo Se Saaf Backup Crop Banao</button>
-            <p class="help" style="margin:8px 0 0">Backup mein AI nahi chalega — ek hi asli photo se peeche/upar ka angle sach mein nahi ban sakta, isliye aapki asli photo hi saaf karke alag-alag crop/size mein banegi aur har photo par <b>(Backup)</b> label lagega. Product bilkul wahi rahega, quality asli photo jitni hi rahegi. Ye button dabane par gallery ki photo in backup crop se badal jayengi.</p>
-            <div class="hd-progress" id="hdProgress" aria-hidden="true"><i id="hdProgressBar"></i></div>
-            <div class="ai-status" id="hdStatus" role="status" aria-live="polite"></div>
-            <div class="hd-grid" id="hdGrid"></div>
-            <p class="help" id="hdHint" style="display:none;margin:10px 0 0">⭐ <b>Main Photo</b> wali photo website par sabse pehle dikhegi. Baaki photo apne label (Front View, Rear View…) ke saath product page ki gallery mein dikhengi. Neeche <b>Customer Preview</b> mein dekh lo ki Buy Now ke neeche gallery aur customer reviews kaise dikhenge.</p>
-          </div>
         </div>
         <label class="f" for="fName">Product ka naam *</label>
         <input class="t" id="fName" placeholder="Jaise: Cube Track Set — 51 Pieces">
@@ -512,7 +498,7 @@ textarea.t{min-height:96px;resize:vertical}
       </div>
       <div class="card">
         <h2>🤖 AI Auto-Fill — Gemini Key</h2>
-        <p class="help">Product photo se AI detail bharne aur <b>7 angle wali HD gallery banane</b> ke liye Google ki <b>Gemini API key</b> chahiye — dono ke liye yahi ek key chalegi. Ek sach ye bhi hai: <b>detail wala AI free key par chal jata hai, par AI photo banana Google free key par aksar band rakhta hai (limit 0)</b> — uske liye AI Studio mein billing/paid tier on karna pad sakta hai. Photo banane se pehle admin aapki key par available photo model khud check karke ek-ek karke try karega. AI photo band nikli to Google ka asal error saaf dikhega aur <b>asli photo se saaf backup crop apne aap gallery mein set ho jayenge</b> — product tab bhi save ho jayega, kaam rukega nahi. Ek baar yahan daal do, phir har product par AI chalega. Key sirf <b>isi phone/browser mein save</b> hoti hai — website ya customers ko kabhi nahi dikhti.</p>
+        <p class="help">Product photo se AI detail bharne ke liye Google ki <b>Gemini API key</b> chahiye. Ek baar yahan daal do, phir har product par AI chalega. Key sirf <b>isi phone/browser mein save</b> hoti hai — website ya customers ko kabhi nahi dikhti.</p>
         <p class="help"><b>Free key 1 minute mein aise milegi:</b><br>
         1️⃣ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> kholo (apne Google account se login karo)<br>
         2️⃣ <b>&ldquo;Create API key&rdquo;</b> button dabao<br>
@@ -1108,22 +1094,13 @@ function copyText(text,okMsg){
 $("orderSearch").addEventListener("input",renderOrders);
 
 /* ---- Products ---- */
-var uploadedImage="";
-/* HD angle gallery: 7 AI shots — Main Hero (front three-quarter),
-   Front, Rear, Side, Top, Close-Up, Lifestyle. Har shot ka label
-   images[] ke saath imageLabels[] mein save hota hai, taaki customer
-   website par har photo ke neeche Front View / Rear View jaisa label
-   dikh sake.
-   hdSource asal photo hai — dobara banane par AI wali photo se nahi,
-   asal photo se hi banegi, taaki product dheere-dheere badal na jaye.
-   existingGallery edit ho rahe product ki purani gallery hai,
-   existingLabels uske label hain (images ke same order mein). */
-var HD_TOTAL=7;
-function emptyHd(){var a=[];for(var i=0;i<HD_TOTAL;i++)a.push(null);return a;}
-var hdShots=emptyHd(),hdRawShots=emptyHd(),hdMeta=emptyHd();
-var hdMainIndex=0,hdSource=null,hdBusy=false;
-var hdCurrentIndex=-1,hdQueue=[];
-var existingGallery=[],existingLabels=[],existingMainIndex=0;
+/* Ek product ki multiple photo: formImages mein har photo {src,label}
+   hai. formMainIndex wali photo ⭐ Main Photo hai — Save par woh
+   images[] mein sabse pehle jayegi, baaki photo uske baad apne order
+   mein. Purane product ke label (jaise Front View) edit karne par
+   photo ke saath bane rehte hain; nayi photo par koi label nahi lagta. */
+var MAX_PRODUCT_PHOTOS=10;
+var formImages=[],formMainIndex=0,photoBusy=false;
 var previewIndex=0;
 function priceHtml(p){
   if(p.price==null||p.price==="")return'<span class="price">Price on Request</span>';
@@ -1187,12 +1164,11 @@ function renderProducts(){
 }
 function resetForm(){
   ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
-  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");hdStatus("","");
-  hdShots=emptyHd();hdRawShots=emptyHd();hdMeta=emptyHd();
-  hdMainIndex=0;hdSource=null;hdCurrentIndex=-1;hdQueue=[];
-  existingGallery=[];existingLabels=[];existingMainIndex=0;previewIndex=0;renderHdGallery();
-  uploadedImage="";$("imgPrev").style.display="none";$("imgPrev").removeAttribute("src");
+  $("fImgFile").value="";
+  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
+  formImages=[];formMainIndex=0;previewIndex=0;
   $("formTitle").textContent="Naya Product Add Karo";$("saveProdBtn").textContent="Save Karo ✅";$("cancelEditBtn").style.display="none";
+  renderPhotoGallery();
 }
 function startEdit(id){
   var p=products.filter(function(x){return x.id===id;})[0];if(!p)return;
@@ -1201,74 +1177,59 @@ function startEdit(id){
   $("fTagline").value=p.tagline||"";
   $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fDesc").value=p.description||"";
   $("fFeatures").value=Array.isArray(p.features)?p.features.join("\n"):"";
-  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");hdStatus("","");
-  hdShots=emptyHd();hdRawShots=emptyHd();hdMeta=emptyHd();
-  hdMainIndex=0;hdSource=null;hdCurrentIndex=-1;hdQueue=[];
-  existingGallery=(p.images||[]).slice();
-  existingLabels=existingGallery.map(function(_,i){return (p.imageLabels&&p.imageLabels[i])||"";});
-  existingMainIndex=0;previewIndex=0;renderHdGallery();
   $("fStock").value=(p.stock==null?"":p.stock);$("fAge").value=p.age||"";
-  var img=(p.images&&p.images[0])||"";uploadedImage="";
-  if(img&&img.indexOf("data:")===0){uploadedImage=img;$("fImgUrl").value="";}else $("fImgUrl").value=img;
-  if(img){$("imgPrev").src=img;$("imgPrev").style.display="block";}else $("imgPrev").style.display="none";
+  $("fImgUrl").value="";$("fImgFile").value="";$("fLinkUrl").value="";
+  $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
+  setFormPhotos(p.images||[],p.imageLabels||[]);
   $("formTitle").textContent="Product Edit Karo";$("saveProdBtn").textContent="Changes Save Karo ✅";$("cancelEditBtn").style.display="";
+  renderPhotoGallery();
   window.scrollTo({top:0,behavior:"smooth"});$("fName").focus();
 }
 $("cancelEditBtn").addEventListener("click",resetForm);
+$("fImgFile").addEventListener("change",function(){
+  var files=this.files;
+  /* Input khaali kar do taaki wahi photo dobara chunne par bhi change chale */
+  var picked=files?Array.prototype.slice.call(files):[];
+  this.value="";
+  handlePhotoFiles(picked);
+});
+$("addImgUrlBtn").addEventListener("click",function(){
+  if(!$("fImgUrl").value.trim()){
+    photoStatus("err","🔗 Pehle upar wale khane mein <b>photo ka Image URL</b> daalo, phir ye button dabao.");
+    $("fImgUrl").focus();return;
+  }
+  if(ensurePendingUrlPhoto())toast("URL se photo jud gayi 📷 Kul "+formImages.length+" photo");
+});
+$("fImgUrl").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ev.preventDefault();$("addImgUrlBtn").click();}
+});
 $("fImgUrl").addEventListener("input",function(){
   var v=$("fImgUrl").value.trim();
-  if(v){uploadedImage="";$("imgPrev").src=v;$("imgPrev").style.display="block";noteSourcePhotoChanged(v);}
-  else if(!uploadedImage)$("imgPrev").style.display="none";
   if(/encrypted-tbn|gstatic\.com|googleusercontent\.com/i.test(v)){
-    aiStatus("info","ℹ️ Ye Google search wali photo link lag rahi hai. AI button dabao — hum ise laane ki poori koshish karenge. Agar na chale, to photo download karke <b>📷 Upload</b> kar dena, woh pakka chalega.");
+    photoStatus("info","ℹ️ Ye Google search wali photo link lag rahi hai. <b>➕ URL Se Photo Jodo</b> dabakar jod lo — AI use laane ki poori koshish karega. Agar na chale, to photo download karke gallery se upload kar dena, woh pakka chalega.");
   }
-});
-$("fImgFile").addEventListener("change",function(){
-  var file=$("fImgFile").files&&$("fImgFile").files[0];if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(){
-    var img=new Image();
-    img.onload=function(){
-      /* Asal photo badi rakho (1600px) — HD/backup crop saaf banein.
-         Website par save hote waqt size apne aap compress ho jata hai. */
-      var max=1600,w=img.width,h=img.height;
-      if(w>max||h>max){var s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
-      var c=document.createElement("canvas");c.width=w;c.height=h;
-      c.getContext("2d").drawImage(img,0,0,w,h);
-      uploadedImage=c.toDataURL("image/jpeg",0.88);
-      $("fImgUrl").value="";$("imgPrev").src=uploadedImage;$("imgPrev").style.display="block";
-      noteSourcePhotoChanged(uploadedImage);
-      aiStatus("ok","📷 Photo lag gayi! Ab neeche <b>🤖 AI Se Product Fetch Karo</b> se detail bharo, aur <b>🎨 AI Se 7 Angle Photo Banao</b> se is photo ki Front, Rear, Side, Top wali gallery banao.");
-      toast("Photo lag gayi 📷 Ab AI button dabao");
-    };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
 });
 var savingProduct=false;
 $("saveProdBtn").addEventListener("click",function(){
-  if(savingProduct||hdBusy){toast(hdBusy?"🎨 HD photo ban rahi hain — pehle woh poori hone do":"Save ho raha hai… thoda ruko");return;}
+  if(savingProduct||photoBusy){toast(photoBusy?"📷 Photo lag rahi hain — pehle woh poori hone do":"Save ho raha hai… thoda ruko");return;}
+  /* URL khane mein likhi photo gallery mein jod lo, taaki woh chhoote nahi */
+  if(!ensurePendingUrlPhoto()){$("photoBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
   var name=$("fName").value.trim();
   if(!name){toast("Product ka naam likho pehle ✏️");$("fName").focus();return;}
   var pr=$("fPrice").value.trim(),mr=$("fMrp").value.trim(),stk=$("fStock").value.trim();
   var price=pr===""?null:Math.max(0,Math.round(Number(pr)||0));
   var mrp=mr===""?null:Math.max(0,Math.round(Number(mr)||0));
   var stock=stk===""?null:Math.max(0,Math.round(Number(stk)||0));
-  var img=uploadedImage||$("fImgUrl").value.trim();
   var features=$("fFeatures").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
   var id=$("fId").value;
-  /* Photo gallery ka order: owner ki chuni hui main photo sabse pehle,
-     baaki uske baad. HD photo bani hon to wahi gallery jayegi; nahi to
-     edit ho rahe product ki purani gallery; nahi to ek photo. */
-  var hdImages=orderedHdImages();
-  var finalImages=hdImages.length?hdImages:orderedExistingGallery();
-  var finalLabels=hdImages.length?orderedHdLabels():orderedExistingLabels();
-  if(!finalImages.length){finalImages=img?[img]:[];finalLabels=img?["Main Hero"]:[];}
-  finalLabels=finalImages.map(function(_,i){return finalLabels[i]||"";});
+  /* Photo gallery ka order: ⭐ Main Photo sabse pehle, baaki photo
+     owner ke rakhe hue order mein. Saari photo images[] mein jayengi. */
+  var finalImages=orderedFormImages();
+  var finalLabels=orderedFormLabels();
   var btn=$("saveProdBtn");
   savingProduct=true;btn.disabled=true;btn.textContent="Save ho raha hai…";
-  /* Firestore ke ek product ki size limit hoti hai — saari angle photo
-     usmein sama jayein, isliye zaroorat pade to aur compress karo. */
+  /* Firestore ke ek product ki size limit hoti hai — saari photo
+     usmein sama jayein, isliye zaroorat pade to compress karo. */
   fitImagesForFirestore(finalImages).then(function(fitted){
     finalImages=fitted;
     var saved=null,isNew=false;
@@ -1278,8 +1239,7 @@ $("saveProdBtn").addEventListener("click",function(){
         saved.name=name;saved.price=price;saved.mrp=mrp;saved.stock=stock;saved.age=$("fAge").value.trim();
         saved.category=$("fCat").value.trim()||"Toys";saved.badge=$("fBadge").value.trim();saved.description=$("fDesc").value.trim();
         saved.tagline=$("fTagline").value.trim();saved.features=features;
-        if(finalImages.length){saved.images=finalImages;saved.imageLabels=finalLabels;}
-        if(!saved.images||!saved.images.length){saved.images=img?[img]:[];saved.imageLabels=img?["Main Hero"]:[];}
+        saved.images=finalImages;saved.imageLabels=finalLabels;
       }
     }
     if(!saved){
@@ -1297,9 +1257,8 @@ $("saveProdBtn").addEventListener("click",function(){
     }
     return fbPushProduct(saved).then(function(ok){
       if(ok){
-        var backupCount=hdMeta.filter(function(m,i){return hdShots[i]&&m&&m.kind==="backup";}).length;
-        toast(hdImages.length
-          ?"✅ Product save ho gaya — "+hdImages.length+" photo label ke saath website gallery mein set ho gayi"+(backupCount?" (kuch asli photo ke backup crop hain) 🖼":" 🎨")
+        toast(finalImages.length
+          ?"✅ Product save ho gaya — "+finalImages.length+" photo website gallery mein set ho gayi 📷"
           :(isNew?"Naya product add ho gaya 🎉":"Product update ho gaya ✅"));
         resetForm();renderAll();
       }else{
@@ -1310,19 +1269,20 @@ $("saveProdBtn").addEventListener("click",function(){
         $("cancelEditBtn").style.display="";
         var why=!db?"Firebase nahi juda hai — internet check karke page dobara kholo"
           :(lastFbError&&lastFbError.code==="permission-denied"?"owner ke Google account se login zaroori hai"
-          :(lastFbError&&/too large|exceeds|maximum|invalid-argument/i.test(String(lastFbError.message||lastFbError.code||""))?"photo ka size ab bhi bada hai — ek photo hata kar ya HD photo dobara bana kar try karo"
+          :(lastFbError&&/too large|exceeds|maximum|invalid-argument/i.test(String(lastFbError.message||lastFbError.code||""))?"photo ka size ab bhi bada hai — ek-do photo hata kar dobara try karo"
           :"internet / Firebase ki dikkat hai"));
-        hdStatus("err","❌ <b>Product website par live nahi gaya:</b> "+esc(why)+"। Form aur photo yahin surakshit hain — dikkat theek karke <b>dobara Save Karo</b> dabao, product duplicate nahi banega.");
+        photoStatus("err","❌ <b>Product website par live nahi gaya:</b> "+esc(why)+"। Form aur photo yahin surakshit hain — dikkat theek karke <b>dobara Save Karo</b> dabao, product duplicate nahi banega.");
         toast("❌ Live save nahi hua — dobara Save dabao");
         renderAll();
       }
     });
   }).catch(function(err){
     if(err&&err.message==="image-too-large"){
-      hdStatus("err","❌ <b>Photo ka size bahut bada hai</b> — itni badi photo website par set nahi ho payegi. Ek photo <b>🗑 Hatao</b> karke dobara Save karo, ya chhoti photo upload karo.");
+      photoStatus("err","❌ <b>Photo ka kul size bahut bada hai</b> — itni photo website ki limit mein nahi aa payengi. Ek-do photo <b>🗑 Hatao</b> karke dobara Save karo. Sabse achhi 5-7 photo rakhna behtar rahega.");
+      $("photoBox").scrollIntoView({behavior:"smooth",block:"center"});
       toast("❌ Photo size bada hai — ek photo hatao");
     }else{
-      hdStatus("err","❌ Save nahi ho paya. Internet check karke dobara <b>Save Karo</b> dabao — form yahin hai.");
+      photoStatus("err","❌ Save nahi ho paya. Internet check karke dobara <b>Save Karo</b> dabao — form yahin hai.");
       toast("❌ Save nahi hua — dobara try karo");
     }
   }).then(function(){
@@ -1389,28 +1349,26 @@ $("saveGeminiKeyBtn").addEventListener("click",function(){
   var k=$("sGeminiKey").value.trim();
   if(!k){toast("Pehle key paste karo 🔑");$("sGeminiKey").focus();return;}
   try{localStorage.setItem(LS.geminiKey,k);}catch(e){toast("Key save nahi ho payi ❌");return;}
-  resetHdModelDiscovery();
   $("sGeminiKey").value="";renderGeminiKeyStatus();
   toast("Gemini key save ho gayi 🔑 Ab Products mein photo daalkar AI chalao");
 });
 $("removeGeminiKeyBtn").addEventListener("click",function(){
   try{localStorage.removeItem(LS.geminiKey);}catch(e){}
-  resetHdModelDiscovery();
   $("sGeminiKey").value="";$("sGeminiKey").placeholder="AIza... wali key yahan paste karo";
   renderGeminiKeyStatus();toast("Key hata di gayi 🗑");
 });
 $("fPrice").addEventListener("input",function(){$("fPrice").classList.remove("price-glow");});
 
 function imageToBase64(){
-  /* Returns Promise<{mime,data}> — uploaded photo, ya URL wali photo */
-  if(uploadedImage&&uploadedImage.indexOf("data:")===0){
-    var m=uploadedImage.match(/^data:([^;]+);base64,(.*)$/);
+  /* Returns Promise<{mime,data}> — ⭐ Main Photo ko AI padhta hai */
+  var main=mainFormPhoto();
+  if(!main)return Promise.reject(new Error("no-image"));
+  var src=main.src;
+  if(src.indexOf("data:")===0){
+    var m=src.match(/^data:([^;]+);base64,(.*)$/);
     if(m)return Promise.resolve({mime:m[1],data:m[2]});
   }
-  var url=$("fImgUrl").value.trim();
-  var prev=$("imgPrev").getAttribute("src")||"";
-  if(!url&&prev&&prev.indexOf("data:")!==0)url=prev;
-  if(!url)return Promise.reject(new Error("no-image"));
+  var url=src;
   function fetchBlob(u){
     return fetch(u).then(function(r){
       if(!r.ok)throw new Error("fetch-fail");
@@ -1432,16 +1390,22 @@ function imageToBase64(){
       var img=new Image();
       var objUrl=URL.createObjectURL(blob);
       img.onload=function(){
-        var max=1600,w=img.width,h=img.height;
+        var max=1400,w=img.width,h=img.height;
         if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
         var c=document.createElement("canvas");c.width=w;c.height=h;
-        c.getContext("2d").drawImage(img,0,0,w,h);
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
         URL.revokeObjectURL(objUrl);
-        var dataUrl=c.toDataURL("image/jpeg",0.88);
-        /* Bahar ki link wali photo ko product ke saath hi save kar lo,
-           taaki woh link kal band ho jaye to website par photo na toote. */
+        var dataUrl=c.toDataURL("image/jpeg",0.86);
+        /* Bahar ki link wali main photo ko product ke saath hi save
+           kar lo, taaki woh link kal band ho jaye to website par
+           photo na toote. */
         var fromUrl=/^https?:\/\//i.test(url);
-        if(fromUrl){uploadedImage=dataUrl;if(existingGallery.length)existingGallery[existingMainIndex]=dataUrl;$("imgPrev").src=dataUrl;$("imgPrev").style.display="block";}
+        if(fromUrl&&formImages[formMainIndex]&&formImages[formMainIndex].src===url){
+          formImages[formMainIndex].src=dataUrl;
+          renderPhotoGallery();
+        }
         resolve({mime:"image/jpeg",data:dataUrl.split(",")[1],fromUrl:fromUrl});
       };
       img.onerror=function(){URL.revokeObjectURL(objUrl);reject(new Error("fetch-fail"));};
@@ -1469,18 +1433,6 @@ var AI_PROMPT=[
    (jaise RESOURCE_EXHAUSTED), quota ki detail (limit 0 waghera) aur model
    ka naam. UI mein ye chhota karke dikhta hai, taaki wajah (quota /
    billing / region / model band) agli baar saaf samajh aaye. */
-function fetchWithTimeout(url,opts,ms){
-  opts=opts||{};
-  if(typeof AbortController==="undefined")return fetch(url,opts);
-  var ctrl=new AbortController();
-  opts.signal=ctrl.signal;
-  var timer=setTimeout(function(){ctrl.abort();},ms);
-  return fetch(url,opts).then(function(r){
-    clearTimeout(timer);return r;
-  },function(e){
-    clearTimeout(timer);throw e;
-  });
-}
 function googleApiError(j,status,model){
   var e=(j&&j.error)||{};
   var err=new Error(e.message||("HTTP "+status));
@@ -1513,11 +1465,6 @@ function googleApiError(j,status,model){
   err.googleDetail=bits.join(", ").slice(0,240);
   return err;
 }
-function shortGoogleMessage(msg){
-  return String(msg||"").replace(/\s+/g," ")
-    .replace(/For more information[^.]*\.?/i,"")
-    .replace(/https?:\/\/\S+/g,"").trim().slice(0,190);
-}
 function callGemini(key,img,model){
   return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
     method:"POST",
@@ -1538,8 +1485,8 @@ function callGemini(key,img,model){
 }
 function aiErrorMessage(err){
   var st=err&&err.status,msg=String((err&&err.message)||err||"");
-  if(msg==="no-image")return "📷 Pehle product ki photo upload karo, phir AI button dabao.";
-  if(msg==="fetch-fail")return "❌ Is photo link se AI photo nahi padh paya. Google search se copy ki hui link ko browser aksar rok deta hai — internet ki dikkat nahi hai. Photo ko phone mein <b>download karke 📷 Product Photo Upload Karo</b> se upload karo, phir AI button dabao — pakka chalega.";
+  if(msg==="no-image")return "📷 Pehle <b>📷 Gallery Se Multiple Photo Chuno</b> se photo lagao ya Image URL se photo jodo, phir AI button dabao.";
+  if(msg==="fetch-fail")return "❌ Is photo link se AI photo nahi padh paya. Google search se copy ki hui link ko browser aksar rok deta hai — internet ki dikkat nahi hai. Photo ko phone mein <b>download karke 📷 Gallery Se Multiple Photo Chuno</b> se upload karo, phir AI button dabao — pakka chalega.";
   if(msg==="gemini-network")return "❌ AI server se connection nahi ho paya. Internet check karke dobara try karo — photo theek hai, dikkat connection ki hai.";
   if(st===400||st===403||/api key/i.test(msg))return "❌ Gemini key galat lag rahi hai. <b>Shop Settings</b> mein jaakar sahi key paste karo — free key yahan milegi: <a href=\"https://aistudio.google.com/apikey\" target=\"_blank\" rel=\"noopener\">aistudio.google.com/apikey</a>";
   if(st===503||/high demand|overloaded/i.test(msg))return "⏳ <b>AI server par abhi bahut bheed hai</b> (Google ki taraf se) — aapki photo aur key dono theek hain, galti aapki nahi hai. <b>1-2 minute ruk kar dobara button dabao</b>, detail bhar jayegi. Tab tak chaaho to detail haath se bhar sakte ho.";
@@ -1549,6 +1496,8 @@ function aiErrorMessage(err){
   return "❌ AI detail nahi bhar paya ("+esc(msg.slice(0,120))+"). Dobara try karo, ya detail haath se bhar do.";
 }
 $("aiFillBtn").addEventListener("click",function(){
+  if(photoBusy){toast("📷 Photo lag rahi hain — pehle woh poori hone do");return;}
+  if(!ensurePendingUrlPhoto()){$("photoBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
   var key=geminiKey();
   if(!key){
     aiStatus("err","🔑 <b>Pehle free Gemini key daalni hogi</b> — sirf ek baar, 1 minute lagega:<br>"
@@ -1587,7 +1536,8 @@ $("aiFillBtn").addEventListener("click",function(){
     if(!$("fId").value)$("fPrice").value="";
     $("fPrice").classList.add("price-glow");
     aiStatus("ok","✅ <b>AI ne detail bhar di!</b> Naam, description, category, age, features sab aa gaya. "
-      +(aiPhotoFromUrl?"Photo bhi product ke saath save hone ke liye taiyaar hai. ":"")
+      +(aiPhotoFromUrl?"Main photo bhi product ke saath save hone ke liye taiyaar hai. ":"")
+      +(formImages.length?"Gallery ki <b>"+formImages.length+" photo</b> Save par website par set hongi. ":"")
       +"Ab bas <b>neeche chamak rahe khane mein price bharo</b> 💰, detail ek baar dekh lo, phir <b>Save Karo</b> dabao.");
     renderCustomerPreview();
     toast("AI detail bhar gayi ✅ Ab sirf price bharo");
@@ -1600,259 +1550,256 @@ $("aiFillBtn").addEventListener("click",function(){
   });
 });
 
-/* ---- AI Angle Gallery: ek photo se 7 alag angle ki HD image ----
-   Pehle owner ki key se ListModels API (GET /v1beta/models, key
-   x-goog-api-key header mein — URL mein kabhi nahi) karke
-   dekho ki is key par asal mein kaun se image-generation model available
-   hain — ek naam par atke rehne se hi "model is key par nahi mila" wala
-   error aata tha (Google model naam badalta/band karta rehta hai).
-   Jo model key par milein woh pehle, phir neeche wali lambi fallback
-   chain — har model ek-ek karke try hota hai. Gemini image model
-   generateContent se, Imagen model alag :predict endpoint se chalta hai.
-   Ek model chal jaye to baaki photo usi se banti hain.
-   Sach ye hai ki free key par Google aksar AI photo ki limit 0 rakhta
-   hai (billing/paid tier maangta hai) — tab Google ka asal error chhota
-   karke UI mein dikhta hai aur asli photo se saaf backup crop
-   apne aap gallery mein set
-   ho jate hain, taaki kaam ruke nahi.
-   Asal 8K nahi milta — website ke liye saaf HD quality milti hai, ye
-   UI mein saaf likha hai. Saari photo Firestore ke ek product doc
-   (1MB limit) mein sama jayein, isliye ~1200px JPEG mein compress
-   hoti hain, zaroorat pade to aur chhoti. */
-var GEMINI_IMAGE_FALLBACKS=[
-"gemini-2.5-flash-image",
-"gemini-3.1-flash-image-preview",
-"gemini-3.1-flash-image",
-"gemini-3.1-flash-lite-image",
-"gemini-3-pro-image-preview",
-"gemini-3-pro-image",
-"gemini-2.5-flash-image-preview",
-"gemini-2.0-flash-preview-image-generation",
-"gemini-2.0-flash-exp-image-generation",
-"gemini-nano-banana-2.1",
-"nano-banana-pro-preview",
-"imagen-4.0-fast-generate-001",
-"imagen-4.0-generate-001",
-"imagen-4.0-ultra-generate-001",
-"imagen-3.0-fast-generate-001",
-"imagen-3.0-generate-002",
-"imagen-3.0-generate-001"
-];
-var hdModelChain=null,hdModelChainKey="",hdWorkingModel="",hdDiscovery=null;
-function resetHdModelDiscovery(){
-  hdModelChain=null;hdModelChainKey="";hdWorkingModel="";hdDiscovery=null;
-}
-var HD_COMMON=[
-"Use the attached photo as the exact reference. Recreate ONLY the same physical toy product from the photo, as one consistent product photographed from a different camera angle — like an Amazon / Flipkart product gallery of the exact same item.",
-"STRICT RULES: the product must stay exactly the same in every angle — identical shape, colors, proportions, material, parts, accessories, buttons, stickers and any printed design. Do not redesign it. Do not add or remove any part. Do not change its color. Do not invent any brand name, logo or text, and do not write any label or caption inside the image. No watermark, no border, no collage, no extra toys, no people, no hands.",
-"If a remote controller or accessory is visible in the reference photo, keep that exact same accessory with the product. If no accessory is visible, do not invent one.",
-"Photorealistic e-commerce product photography, sharp focus, high detail, clean professional studio lighting, realistic soft shadow under the product."
-].join(" ");
-var HD_WHITE=" Clean pure white seamless studio background.";
-var HD_FULL=" The full product must be visible, centered, nothing cropped out.";
-var HD_SHOTS=[
-{label:"Main Hero",view:"Front Three-Quarter",aspect:"1:1",prompt:HD_COMMON+" Shot 1 of 7 — MAIN HERO image: front three-quarter view of the product, camera slightly above eye level, like the main photo of a premium online store listing."+HD_WHITE+HD_FULL},
-{label:"Front View",view:"Seedha Saamne Se",aspect:"1:1",prompt:HD_COMMON+" Shot 2 of 7 — FRONT VIEW: straight-on front view of the product, camera directly in front at the product's height, perfectly symmetrical framing."+HD_WHITE+HD_FULL},
-{label:"Rear View",view:"Peeche Se",aspect:"1:1",prompt:HD_COMMON+" Shot 3 of 7 — REAR VIEW: straight-on back view of the exact same product, camera directly behind it. The back must belong to this same product — same colors, same material, same design language, same parts continuing around the body. Do not invent new buttons, logos, text or accessories on the back."+HD_WHITE+HD_FULL},
-{label:"Side View",view:"Side Profile",aspect:"1:1",prompt:HD_COMMON+" Shot 4 of 7 — SIDE VIEW: full side profile view of the product, camera directly at its side at the product's height, showing its complete side shape and proportions."+HD_WHITE+HD_FULL},
-{label:"Top View",view:"Upar Se",aspect:"1:1",prompt:HD_COMMON+" Shot 5 of 7 — TOP VIEW: directly overhead top-down view of the exact same product, camera looking straight down at its top. The top must belong to this same product — same colors, same material, same parts seen from above. Do not invent new parts, logos or text on top."+HD_WHITE+HD_FULL},
-{label:"Close-Up",view:"Detail Close-Up",aspect:"4:5",prompt:HD_COMMON+" Shot 6 of 7 — CLOSE-UP: macro close-up of the product's most distinctive detail (such as its wheels, buttons, face, texture or main working part), sharply detailed so the quality and finish are clearly visible. The close-up must clearly be a part of this exact same product."+HD_WHITE},
-{label:"Lifestyle",view:"Khelte Hue / In Action",aspect:"4:3",prompt:HD_COMMON+" Shot 7 of 7 — LIFESTYLE / IN ACTION: the product in natural use in a bright cheerful Indian kids playroom / play table setting, soft daylight, colorful but blurred background so the product stays the hero. Landscape composition."+HD_FULL}
-];
-function hdStatus(kind,html){
-  var el=$("hdStatus");if(!el)return;
+/* ---- Product Photos: multiple image upload ----
+   Gallery se ek saath kai photo chuno, ya Image URL se ek-ek karke
+   jodo. Har photo par ⭐ Main Photo, ⬆️ Upar, ⬇️ Neeche aur 🗑 Hatao
+   hai. Save par saari photo images[] gallery mein website par set
+   hoti hain — main photo sabse pehle. */
+function photoStatus(kind,html){
+  var el=$("photoStatus");if(!el)return;
   if(!html){el.className="ai-status";el.innerHTML="";return;}
   el.className="ai-status show "+kind;el.innerHTML=html;
 }
-function hdProgress(pct,show){
-  var box=$("hdProgress"),bar=$("hdProgressBar");if(!box||!bar)return;
-  box.className="hd-progress"+(show?" show":"");
-  bar.style.width=Math.max(0,Math.min(100,pct))+"%";
-}
-function hdCount(){return hdShots.filter(Boolean).length;}
-function orderedHdImages(){
-  if(!hdCount())return [];
+function orderedFormPhotos(){
   var out=[];
-  if(hdShots[hdMainIndex])out.push(hdShots[hdMainIndex]);
-  hdShots.forEach(function(src,i){if(src&&i!==hdMainIndex)out.push(src);});
+  if(formImages[formMainIndex])out.push(formImages[formMainIndex]);
+  formImages.forEach(function(ph,i){if(ph&&ph.src&&i!==formMainIndex)out.push(ph);});
   return out;
 }
-function orderedExistingGallery(){
-  if(!existingGallery.length)return [];
-  var out=[];
-  if(existingGallery[existingMainIndex])out.push(existingGallery[existingMainIndex]);
-  existingGallery.forEach(function(src,i){if(src&&i!==existingMainIndex)out.push(src);});
-  return out;
+function orderedFormImages(){
+  return orderedFormPhotos().map(function(ph){return ph.src;});
 }
-/* Label hamesha photo ke saath chalta hai — main photo pehle aati hai
-   to uska label bhi pehle, baaki label apni photo ke saath. */
-function hdLabelFor(i){
-  var meta=hdMeta[i];
-  if(meta&&meta.label)return meta.label;
-  return HD_SHOTS[i]?HD_SHOTS[i].label:"";
+function orderedFormLabels(){
+  return orderedFormPhotos().map(function(ph){return ph.label||"";});
 }
-function orderedHdLabels(){
-  if(!hdCount())return [];
-  var out=[];
-  if(hdShots[hdMainIndex])out.push(hdLabelFor(hdMainIndex));
-  hdShots.forEach(function(src,i){if(src&&i!==hdMainIndex)out.push(hdLabelFor(i));});
-  return out;
+function mainFormPhoto(){
+  return formImages[formMainIndex]||formImages[0]||null;
 }
-function orderedExistingLabels(){
-  if(!existingGallery.length)return [];
-  var out=[];
-  if(existingGallery[existingMainIndex])out.push(existingLabels[existingMainIndex]||"");
-  existingGallery.forEach(function(src,i){if(src&&i!==existingMainIndex)out.push(existingLabels[i]||"");});
-  return out;
+function setFormPhotos(images,labels){
+  formImages=(images||[]).filter(Boolean).map(function(src,i){
+    return{src:src,label:(labels&&labels[i])||""};
+  });
+  formMainIndex=0;previewIndex=0;
 }
-function hdAiCount(){
-  return hdMeta.filter(function(m,i){return hdShots[i]&&m&&m.kind==="ai";}).length;
+function addFormPhoto(src,label){
+  src=String(src||"").trim();
+  if(!src)return"empty";
+  if(formImages.some(function(ph){return ph.src===src;}))return"duplicate";
+  if(formImages.length>=MAX_PRODUCT_PHOTOS)return"full";
+  formImages.push({src:src,label:label||""});
+  return"ok";
 }
-function hdBackupCount(){
-  return hdMeta.filter(function(m,i){return hdShots[i]&&m&&m.kind==="backup";}).length;
+function formPhotosSizeKb(){
+  var chars=0,urlCount=0;
+  formImages.forEach(function(ph){
+    if(ph.src.indexOf("data:")===0)chars+=ph.src.length;
+    else urlCount++;
+  });
+  return{kb:Math.round(chars*3/4/1024),urlCount:urlCount};
 }
-function noteSourcePhotoChanged(img){
-  /* Nayi asal photo aayi — purani HD photo ab is product ki nahi rahi. */
-  hdShots=emptyHd();hdRawShots=emptyHd();hdMeta=emptyHd();
-  hdMainIndex=0;hdSource=null;hdCurrentIndex=-1;hdQueue=[];previewIndex=0;
-  hdStatus("","");hdProgress(0,false);
-  if(existingGallery.length&&img)existingGallery[existingMainIndex]=img;
-  renderHdGallery();
-}
-function syncMainPreview(){
-  var img=hdShots[hdMainIndex]||orderedHdImages()[0]||existingGallery[existingMainIndex]||"";
-  if(!img)return;
-  if(img.indexOf("data:")===0){uploadedImage=img;$("fImgUrl").value="";}
-  else{uploadedImage="";$("fImgUrl").value=img;}
-  $("imgPrev").src=img;$("imgPrev").style.display="block";
-}
-function renderHdGallery(){
-  var grid=$("hdGrid");if(!grid)return;
-  var hint=$("hdHint");
-  var useHd=hdCount()>0||hdBusy;
-  var btn=$("hdBtn");
-  if(btn&&!hdBusy){
-    var n=hdCount(),bk=hdBackupCount();
-    btn.disabled=false;
-    btn.textContent=(n===HD_TOTAL&&bk===0)?"🎨 7 Angle Photo Dobara Banao"
-      :(n===HD_TOTAL&&bk>0)?"🎨 Backup Wali "+bk+" Photo AI Se Banao"
-      :(n>0?"🎨 Baaki Angle Photo Banao ("+n+"/"+HD_TOTAL+" taiyaar)"
-           :"🎨 AI Se 7 Angle Photo Banao (Front • Rear • Side • Top)");
+function renderPhotoGallery(){
+  var grid=$("photoGrid"),count=$("photoCount");
+  if(!grid)return;
+  if(formMainIndex>=formImages.length)formMainIndex=0;
+  if(count){
+    if(!formImages.length){
+      count.innerHTML="Abhi <b>0/"+MAX_PRODUCT_PHOTOS+" photo</b> lagi hai.";
+    }else{
+      var size=formPhotosSizeKb();
+      var sizeLine="";
+      if(size.kb>0)sizeLine="Upload ki hui photo ka kul size lagbhag <b>"+size.kb+" KB</b> hai. ";
+      if(size.urlCount)sizeLine+=size.urlCount+" photo URL se judi hai. ";
+      sizeLine+="Save par photo apne aap compress hongi taaki website ki limit mein aa jayein.";
+      if(formImages.length>MAX_PRODUCT_PHOTOS)
+        sizeLine+=" <b>Photo "+MAX_PRODUCT_PHOTOS+" se zyada hain</b> — kuch photo hata doge to quality aur achhi rahegi.";
+      else if(formImages.length>=MAX_PRODUCT_PHOTOS)
+        sizeLine+=" <b>Photo ki limit poori ho gayi hai</b> — nayi photo jodne ke liye pehle ek photo hatao.";
+      count.innerHTML="📷 Kul <b>"+formImages.length+"/"+MAX_PRODUCT_PHOTOS+" photo</b> lagi hain • ⭐ Main Photo: <b>Photo "+(formMainIndex+1)+"</b>"
+        +'<span class="photo-size">'+sizeLine+"</span>";
+    }
   }
-  var backupBtn=$("hdBackupBtn");
-  if(backupBtn&&!hdBusy){
-    backupBtn.disabled=false;
-    backupBtn.textContent="🖼 Bina AI: Asli Photo Se Saaf Backup Crop Banao";
+  if(!formImages.length){
+    grid.innerHTML='<div class="photo-empty">📷 Abhi koi photo nahi lagi hai.<br>Upar wale button se gallery se ek ya <b>kai photo ek saath</b> chuno,<br>ya neeche Image URL se photo jodo.</div>';
+    renderCustomerPreview();
+    return;
   }
-  if(!useHd&&existingGallery.length<2){
-    grid.innerHTML="";if(hint)hint.style.display="none";
-    renderCustomerPreview();return;
-  }
-  var html="";
-  if(useHd){
-    html=HD_SHOTS.map(function(shot,i){
-      var src=hdShots[i],meta=hdMeta[i];
-      var label=hdLabelFor(i);
-      var isMain=!!src&&i===hdMainIndex;
-      var size=meta?(meta.w+"×"+meta.h+" • ~"+meta.kb+" KB"):"";
-      var state,stateCls;
-      if(src&&meta&&meta.kind==="backup"){state="🖼 Backup taiyaar";stateCls="done";}
-      else if(src){state="✅ Taiyaar";stateCls="done";}
-      else if(hdBusy&&i===hdCurrentIndex){state="🎨 Ban rahi hai…";stateCls="";}
-      else if(hdBusy&&hdQueue.indexOf(i)>-1){state="⏳ Line mein hai";stateCls="wait";}
-      else{state="Abhi nahi bani";stateCls="wait";}
-      return'<div class="hd-item'+(isMain?" main":"")+'">'
-        +(src?'<div class="hd-img-wrap"><img src="'+esc(src)+'" alt="'+esc(label)+' photo">'
-               +'<span class="hd-view-chip">'+esc(label)+"</span></div>"
-             :'<div class="hd-empty">'+(hdBusy&&i===hdCurrentIndex?"🎨 "+esc(label)+" ban rahi hai…"
-               :(hdBusy&&hdQueue.indexOf(i)>-1?"⏳ "+esc(label)+" line mein hai"
-               :esc(label)+"<br>photo abhi nahi bani"))+"</div>")
-        +'<div class="hd-meta"><span class="hd-state '+stateCls+'">'+state+"</span><br>"
-        +(isMain?'<span class="hd-main-badge">⭐ MAIN PHOTO</span><br>':"")
-        +(i+1)+". "+esc(label)
-        +((!meta||meta.kind!=="backup")&&shot.view?'<span class="hd-size">'+esc(shot.view)+"</span>":"")
-        +(size?'<span class="hd-size">'+esc(size)+"</span>":"")+"</div>"
-        +(src?'<div class="hd-acts">'
-          +(isMain?"":'<button type="button" class="hd-set-main" data-hd-main="'+i+'">⭐ Main Photo Banao</button>')
-          +'<button type="button" class="hd-remove" data-hd-remove="'+i+'">🗑 Hatao</button></div>':"")
-        +"</div>";
-    }).join("");
-  }else{
-    html=existingGallery.map(function(src,i){
-      var isMain=i===existingMainIndex;
-      var label=existingLabels[i]||("Photo "+(i+1));
-      return'<div class="hd-item'+(isMain?" main":"")+'">'
-        +'<div class="hd-img-wrap"><img src="'+esc(src)+'" alt="'+esc(label)+' photo">'
-        +'<span class="hd-view-chip">'+esc(label)+"</span></div>"
-        +'<div class="hd-meta">'+(isMain?'<span class="hd-main-badge">⭐ MAIN PHOTO</span><br>':"")
-        +esc(label)+"</div>"
-        +'<div class="hd-acts">'
-        +(isMain?"":'<button type="button" class="hd-set-main" data-gallery-main="'+i+'">⭐ Main Photo Banao</button>')
-        +'<button type="button" class="hd-remove" data-gallery-remove="'+i+'">🗑 Hatao</button></div>'
-        +"</div>";
-    }).join("");
-  }
-  grid.innerHTML=html;
-  if(hint)hint.style.display=(hdCount()>0||existingGallery.length>1)?"":"none";
-  Array.prototype.forEach.call(grid.querySelectorAll("[data-hd-main]"),function(b){
+  grid.innerHTML=formImages.map(function(ph,i){
+    var isMain=i===formMainIndex;
+    var label=ph.label||("Photo "+(i+1));
+    return'<div class="photo-item'+(isMain?" main":"")+'">'
+      +'<div class="photo-img-wrap"><img src="'+esc(ph.src)+'" alt="'+esc(label)+'">'
+      +'<span class="photo-chip">'+esc(isMain?"⭐ Main Photo":label)+"</span></div>"
+      +'<div class="photo-meta">'
+      +(isMain?'<span class="photo-main-badge">⭐ MAIN PHOTO</span><br>':"")
+      +"Photo "+(i+1)+(ph.label?'<br><span style="color:var(--dim)">'+esc(ph.label)+"</span>":"")
+      +"</div>"
+      +'<div class="photo-acts">'
+      +(isMain
+        ?'<button type="button" class="photo-set-main" disabled>⭐ Ye Main Photo Hai</button>'
+        :'<button type="button" class="photo-set-main" data-photo-main="'+i+'">⭐ Main Photo Banao</button>')
+      +'<div class="photo-move-row">'
+      +'<button type="button" data-photo-up="'+i+'"'+(i===0?" disabled":"")+' aria-label="Photo '+(i+1)+' upar karo">⬆️ Upar</button>'
+      +'<button type="button" data-photo-down="'+i+'"'+(i===formImages.length-1?" disabled":"")+' aria-label="Photo '+(i+1)+' neeche karo">⬇️ Neeche</button>'
+      +"</div>"
+      +'<button type="button" class="photo-remove" data-photo-remove="'+i+'">🗑 Hatao</button>'
+      +"</div></div>";
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-photo-main]"),function(b){
     b.addEventListener("click",function(){
-      hdMainIndex=Number(b.getAttribute("data-hd-main"));previewIndex=0;
-      syncMainPreview();renderHdGallery();
-      toast("⭐ Ye main photo set ho gayi — baaki gallery mein rahengi");
+      formMainIndex=Number(b.getAttribute("data-photo-main"));
+      previewIndex=0;renderPhotoGallery();
+      toast("⭐ Photo "+(formMainIndex+1)+" main photo set ho gayi — website par sabse pehle dikhegi");
     });
   });
-  Array.prototype.forEach.call(grid.querySelectorAll("[data-hd-remove]"),function(b){
-    b.addEventListener("click",function(){
-      var i=Number(b.getAttribute("data-hd-remove"));
-      var goneLabel=hdLabelFor(i);
-      hdShots[i]=null;hdRawShots[i]=null;hdMeta[i]=null;
-      if(hdMainIndex===i){
-        hdMainIndex=0;
-        for(var k=0;k<HD_TOTAL;k++)if(hdShots[k]){hdMainIndex=k;break;}
-      }
-      previewIndex=0;
-      if(hdCount())syncMainPreview();
-      else if(hdSource){
-        /* Saari HD hata di — asal photo wapas main photo bana do. */
-        uploadedImage="data:"+hdSource.mime+";base64,"+hdSource.data;
-        $("fImgUrl").value="";$("imgPrev").src=uploadedImage;$("imgPrev").style.display="block";
-      }else syncMainPreview();
-      renderHdGallery();
-      toast("🗑 "+goneLabel+" hata di — dobara button dabane se sirf baaki photo banengi");
-    });
+  function movePhoto(i,dir){
+    var j=i+dir;
+    if(j<0||j>=formImages.length)return;
+    var tmp=formImages[i];formImages[i]=formImages[j];formImages[j]=tmp;
+    if(formMainIndex===i)formMainIndex=j;
+    else if(formMainIndex===j)formMainIndex=i;
+    previewIndex=0;renderPhotoGallery();
+    toast("Photo ka order badal gaya "+(dir<0?"⬆️":"⬇️")+" Ab ye Photo "+(j+1)+" hai");
+  }
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-photo-up]"),function(b){
+    b.addEventListener("click",function(){movePhoto(Number(b.getAttribute("data-photo-up")),-1);});
   });
-  Array.prototype.forEach.call(grid.querySelectorAll("[data-gallery-main]"),function(b){
-    b.addEventListener("click",function(){
-      existingMainIndex=Number(b.getAttribute("data-gallery-main"));previewIndex=0;
-      syncMainPreview();renderHdGallery();
-      toast("⭐ Ye main photo set ho gayi — Save karte hi website par pehle dikhegi");
-    });
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-photo-down]"),function(b){
+    b.addEventListener("click",function(){movePhoto(Number(b.getAttribute("data-photo-down")),1);});
   });
-  Array.prototype.forEach.call(grid.querySelectorAll("[data-gallery-remove]"),function(b){
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-photo-remove]"),function(b){
     b.addEventListener("click",function(){
-      var i=Number(b.getAttribute("data-gallery-remove"));
-      existingGallery.splice(i,1);existingLabels.splice(i,1);
-      if(existingMainIndex>=existingGallery.length)existingMainIndex=0;
-      previewIndex=0;
-      if(existingGallery.length)syncMainPreview();
-      renderHdGallery();
-      toast("Photo hata di 🗑 Save karte hi website se bhi hat jayegi");
+      var i=Number(b.getAttribute("data-photo-remove"));
+      var wasMain=i===formMainIndex;
+      formImages.splice(i,1);
+      if(formMainIndex>i)formMainIndex--;
+      if(formMainIndex>=formImages.length)formMainIndex=0;
+      previewIndex=0;renderPhotoGallery();
+      toast(wasMain&&formImages.length
+        ?"🗑 Main photo hata di — ab Photo "+(formMainIndex+1)+" main photo hai"
+        :"Photo hata di 🗑 Save karte hi website se bhi hat jayegi");
     });
   });
   renderCustomerPreview();
 }
+function validImageUrl(v){
+  v=String(v||"").trim();
+  if(!/^https?:\/\/[^\s]+$/i.test(v))return"";
+  try{
+    var u=new URL(v);
+    if(u.protocol!=="http:"&&u.protocol!=="https:")return"";
+    if(!u.hostname)return"";
+  }catch(e){return"";}
+  return v;
+}
+/* URL wale khane mein photo link likha reh gaya ho to Save / AI se pehle
+   use gallery mein jod do, taaki photo chhoote nahi. Galat link ya
+   photo limit poori ho to saaf message dekar roko. */
+function ensurePendingUrlPhoto(){
+  var input=$("fImgUrl");
+  var v=input?input.value.trim():"";
+  if(!v)return true;
+  var url=validImageUrl(v);
+  if(!url){
+    photoStatus("err","❌ <b>Image URL sahi nahi hai.</b> Photo ka poora link <b>https://</b> se shuru hona chahiye. Sahi link daalo, ya khana khaali karke gallery se photo chuno.");
+    if(input)input.focus();
+    return false;
+  }
+  var res=addFormPhoto(url,"");
+  if(res==="full"){
+    photoStatus("err","⚠️ <b>Photo ki limit poori hai — zyada se zyada "+MAX_PRODUCT_PHOTOS+" photo lag sakti hain.</b> URL wali photo jodne ke liye pehle upar se ek photo <b>🗑 Hatao</b> karo, phir dobara try karo.");
+    return false;
+  }
+  input.value="";
+  renderPhotoGallery();
+  if(res==="duplicate"){
+    photoStatus("info","ℹ️ Ye photo pehle se gallery mein lagi hai, dobara nahi jodi.");
+  }else{
+    photoStatus("ok","✅ URL se photo jud gayi — kul <b>"+formImages.length+"/"+MAX_PRODUCT_PHOTOS+" photo</b> ho gayi."
+      +(formImages.length>1?" AI ⭐ Main Photo ko padhega; is photo ko main banana ho to uspar <b>⭐ Main Photo Banao</b> dabao.":""));
+  }
+  return true;
+}
+function readPhotoFile(file){
+  return new Promise(function(resolve,reject){
+    if(file.type&&file.type.indexOf("image/")!==0){reject(new Error("not-image"));return;}
+    var reader=new FileReader();
+    reader.onerror=function(){reject(new Error("read-fail"));};
+    reader.onload=function(){
+      var img=new Image();
+      img.onerror=function(){reject(new Error("decode-fail"));};
+      img.onload=function(){
+        /* Photo 1400px tak rakho — saaf dikhegi, aur Save par saari
+           photo milkar website ki limit mein compress ho jayengi. */
+        var max=1400,w=img.width,h=img.height;
+        if(w>max||h>max){var s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+        var c=document.createElement("canvas");c.width=w;c.height=h;
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(c.toDataURL("image/jpeg",0.86));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function handlePhotoFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length||photoBusy)return;
+  var slots=MAX_PRODUCT_PHOTOS-formImages.length;
+  if(slots<=0){
+    photoStatus("err","⚠️ <b>Photo ki limit poori hai — zyada se zyada "+MAX_PRODUCT_PHOTOS+" photo lag sakti hain.</b> Nayi photo jodne ke liye pehle upar se ek photo <b>🗑 Hatao</b> karo.");
+    toast("⚠️ "+MAX_PRODUCT_PHOTOS+" photo ki limit poori hai — pehle ek photo hatao");
+    return;
+  }
+  var tooMany=Math.max(0,files.length-slots);
+  var take=files.slice(0,slots);
+  var added=0,failed=0,duplicate=0;
+  photoBusy=true;
+  var btn=$("photoUploadBtn"),input=$("fImgFile");
+  if(btn){btn.classList.add("busy");btn.textContent="⏳ Photo lag rahi hain… thoda ruko";}
+  if(input)input.disabled=true;
+  photoStatus("info","📷 <b>"+take.length+" photo</b> lag rahi hain… thoda ruko.");
+  var chain=Promise.resolve();
+  take.forEach(function(file){
+    chain=chain.then(function(){
+      return readPhotoFile(file).then(function(dataUrl){
+        var res=addFormPhoto(dataUrl,"");
+        if(res==="ok")added++;
+        else if(res==="duplicate")duplicate++;
+        else tooMany++;
+      }).catch(function(){failed++;});
+    });
+  });
+  chain.then(function(){
+    photoBusy=false;
+    if(btn){btn.classList.remove("busy");btn.textContent="📷 Gallery Se Multiple Photo Chuno";}
+    if(input)input.disabled=false;
+    renderPhotoGallery();
+    var parts=[];
+    if(added)parts.push("✅ <b>"+added+" photo lag gayi</b> — kul <b>"+formImages.length+"/"+MAX_PRODUCT_PHOTOS+" photo</b> hain.");
+    if(tooMany)parts.push("⚠️ <b>"+tooMany+" photo nahi judi</b> — ek product mein zyada se zyada <b>"+MAX_PRODUCT_PHOTOS+" photo</b> lag sakti hain. Sabse achhi photo rakho, baaki ke liye pehle koi photo hatao.");
+    if(duplicate)parts.push("ℹ️ "+duplicate+" photo pehle se lagi thi, dobara nahi jodi.");
+    if(failed)parts.push("❌ "+failed+" photo nahi khuli — ye format phone/browser mein support nahi ho raha. Uski JPG ya PNG photo try karo.");
+    if(added)parts.push("⭐ Jo photo sabse achhi lage use <b>Main Photo</b> banao, <b>⬆️⬇️</b> se order badlo. Phir neeche <b>🤖 AI</b> se detail bharo ya seedha <b>Save Karo</b> dabao.");
+    photoStatus(failed&&!added?"err":(tooMany||failed?"info":"ok"),parts.join("<br>"));
+    if(added)toast(added+" photo lag gayi 📷 Kul "+formImages.length+" photo");
+    else if(tooMany)toast("⚠️ Photo ki limit poori hai");
+  });
+}
 
 /* ---- Customer Preview: product page jaisa dikhega ----
-   Upar angle gallery (label ke saath), phir naam/price, Add to Cart +
-   Buy Now, aur Buy Now ke neeche scroll karne par Customer Reviews —
-   bilkul reference image jaisa order. Reviews sirf asli wale dikhte
-   hain (Firebase se aaye hue, is product ke); koi review na ho to
-   nakli rating nahi dikhayenge, saaf likhenge ki abhi review nahi aaya. */
+   Upar photo gallery (⭐ Main Photo sabse pehle), phir naam/price,
+   Add to Cart + Buy Now, aur Buy Now ke neeche scroll karne par
+   Customer Reviews. Reviews sirf asli wale dikhte hain (Firebase se
+   aaye hue, is product ke); koi review na ho to nakli rating nahi
+   dikhayenge, saaf likhenge ki abhi review nahi aaya. */
 function previewGalleryData(){
-  if(hdCount())return{images:orderedHdImages(),labels:orderedHdLabels()};
-  if(existingGallery.length)return{images:orderedExistingGallery(),labels:orderedExistingLabels()};
-  var img=uploadedImage||(($("fImgUrl")&&$("fImgUrl").value.trim())||"");
-  return img?{images:[img],labels:["Main Hero"]}:{images:[],labels:[]};
+  return{images:orderedFormImages(),labels:orderedFormLabels()};
+}
+function previewPhotoLabel(labels,i){
+  if(i===0)return"⭐ Main Photo";
+  return labels[i]||("Photo "+(i+1));
 }
 function starStr(r){
   var n=Math.max(0,Math.min(5,Math.round(Number(r)||0)));
@@ -1880,21 +1827,21 @@ function renderCustomerPreview(){
   if(previewIndex>=gal.images.length)previewIndex=0;
   if(previewIndex<0)previewIndex=0;
   var cur=gal.images[previewIndex]||"";
-  var curLabel=gal.labels[previewIndex]||"";
+  var curLabel=gal.images.length?previewPhotoLabel(gal.labels,previewIndex):"";
   var html="<h3>👀 Customer Preview — Product Page Aisa Dikhega</h3>"
-    +'<p class="help">Upar label wali angle gallery, phir <b>Add to Cart / Buy Now</b>, aur Buy Now ke neeche scroll karne par <b>Customer Reviews</b>. Save karne par photo ke label bhi website ko jayenge.</p>';
+    +'<p class="help">Upar photo gallery (<b>⭐ Main Photo sabse pehle</b>), phir <b>Add to Cart / Buy Now</b>, aur Buy Now ke neeche scroll karne par <b>Customer Reviews</b>. Save karne par saari photo isi order mein website par set hongi.</p>';
   if(cur){
     html+='<div class="pv-main"><img src="'+esc(cur)+'" alt="'+esc(curLabel||name||"Product")+' photo">'
-      +(curLabel?'<span class="hd-view-chip">'+esc(curLabel)+"</span>":"")
+      +(curLabel?'<span class="photo-chip">'+esc(curLabel)+"</span>":"")
       +'<span class="pv-count">'+(previewIndex+1)+"/"+gal.images.length+"</span></div>";
     if(gal.images.length>1){
       html+='<div class="pv-thumbs">'+gal.images.map(function(src,i){
-        return'<button type="button" class="pv-thumb'+(i===previewIndex?" on":"")+'" data-pv-thumb="'+i+'" aria-label="'+esc(gal.labels[i]||("Photo "+(i+1)))+' dekho">'
-          +'<img src="'+esc(src)+'" alt=""><span>'+esc(gal.labels[i]||("Photo "+(i+1)))+"</span></button>";
+        return'<button type="button" class="pv-thumb'+(i===previewIndex?" on":"")+'" data-pv-thumb="'+i+'" aria-label="'+esc(previewPhotoLabel(gal.labels,i))+' dekho">'
+          +'<img src="'+esc(src)+'" alt=""><span>'+esc(previewPhotoLabel(gal.labels,i))+"</span></button>";
       }).join("")+"</div>";
     }
   }else{
-    html+='<div class="pv-main"><div class="pv-main-empty">📷 Product ki photo upload karo —<br>yahan gallery dikhegi<br>(Main Hero, Front View, Rear View, Side View, Top View, Close-Up, Lifestyle)</div></div>';
+    html+='<div class="pv-main"><div class="pv-main-empty">📷 Product ki photo lagao —<br>yahan gallery dikhegi.<br>Gallery se multiple photo ek saath chun sakte ho.</div></div>';
   }
   html+='<div class="pv-name">'+esc(name||"Product ka naam yahan dikhega")+"</div>"
     +(tagline?'<div class="pv-tag">'+esc(tagline)+"</div>":"");
@@ -1909,9 +1856,9 @@ function renderCustomerPreview(){
     +'<button type="button" class="pv-buynow" data-pv-buy>⚡ Buy Now</button></div>'
     +'<p class="help" style="margin:6px 0 0">Ye sirf preview hai — asli button customer website par kaam karenge.</p>';
   if(gal.images.length>1){
-    html+='<div class="pv-angles">'+gal.images.map(function(src,i){
-      return'<div class="pv-angle"><img src="'+esc(src)+'" alt="'+esc(gal.labels[i]||("Photo "+(i+1)))+'">'
-        +'<span class="hd-view-chip">'+esc(gal.labels[i]||("Photo "+(i+1)))+"</span></div>";
+    html+='<div class="pv-gallery">'+gal.images.map(function(src,i){
+      return'<div class="pv-gallery-item"><img src="'+esc(src)+'" alt="'+esc(previewPhotoLabel(gal.labels,i))+'">'
+        +'<span class="photo-chip">'+esc(previewPhotoLabel(gal.labels,i))+"</span></div>";
     }).join("")+"</div>";
   }
   /* Buy Now ke neeche: Customer Reviews (sirf asli reviews) */
@@ -1981,7 +1928,7 @@ var FIRESTORE_IMAGE_BUDGET=780000;
 function fitImagesForFirestore(images){
   var arr=images.slice();
   if(imagesTotalChars(arr)<=FIRESTORE_IMAGE_BUDGET)return Promise.resolve(arr);
-  var steps=[[1050,0.76],[900,0.70],[760,0.64],[640,0.58],[540,0.52],[460,0.48]];
+  var steps=[[1050,0.76],[900,0.70],[760,0.64],[640,0.58],[540,0.52],[460,0.48],[380,0.44]];
   function step(i){
     if(imagesTotalChars(arr)<=FIRESTORE_IMAGE_BUDGET||i>=steps.length)return Promise.resolve(arr);
     return Promise.all(arr.map(function(src){
@@ -1993,668 +1940,10 @@ function fitImagesForFirestore(images){
     return arr;
   });
 }
-function fitHdShots(){
-  /* 7 photo ek hi Firestore doc mein samaani hain — zaroorat pade to
-     size kadam-dar-kadam chhota karo, label waisi hi rahegi. */
-  var steps=[[1050,0.76],[900,0.70],[760,0.64],[640,0.58],[540,0.52],[460,0.48]];
-  function total(){return imagesTotalChars(hdShots.filter(Boolean));}
-  function step(i){
-    if(total()<=FIRESTORE_IMAGE_BUDGET||i>=steps.length)return Promise.resolve();
-    return Promise.all(hdShots.map(function(src,idx){
-      if(!src)return Promise.resolve(null);
-      return compressDataUrl(hdRawShots[idx]||src,steps[i][0],steps[i][1]).then(function(r){
-        var old=hdMeta[idx]||{};
-        hdShots[idx]=r.url;
-        hdMeta[idx]={w:r.w,h:r.h,kb:r.kb,kind:old.kind||"ai",label:old.label||""};
-      });
-    })).then(function(){return step(i+1);});
-  }
-  return step(0);
-}
-function callGeminiImage(key,img,shot,model){
-  function doFetch(withImageConfig,withModalities){
-    var gen={temperature:0.35};
-    if(withModalities)gen.responseModalities=["TEXT","IMAGE"];
-    if(withImageConfig)gen.imageConfig={aspectRatio:shot.aspect};
-    return fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({
-        contents:[{parts:[{text:shot.prompt},{inline_data:{mime_type:img.mime,data:img.data}}]}],
-        generationConfig:gen
-      })
-    },90000).then(function(r){
-      return r.json().catch(function(){return {};}).then(function(j){
-        if(!r.ok)throw googleApiError(j,r.status,model);
-        return j;
-      });
-    });
-  }
-  return doFetch(true,true).catch(function(err){
-    var msg=String((err&&err.message)||"");
-    /* Kuch model aspect-ratio wala option nahi samajhte — bina uske try karo.
-       Photo ka size prompt se bhi bola gaya hai. */
-    if(err&&err.status===400&&/imageConfig|aspectRatio|unknown|invalid.*field/i.test(msg)&&!/api key/i.test(msg))
-      return doFetch(false,true);
-    throw err;
-  }).catch(function(err){
-    var msg=String((err&&err.message)||"");
-    if(err&&err.status===400&&/responseModalities|modalit/i.test(msg))
-      return doFetch(false,false);
-    throw err;
-  }).then(function(j){
-    var parts=[];
-    try{parts=j.candidates[0].content.parts||[];}catch(e){}
-    for(var i=0;i<parts.length;i++){
-      var inline=parts[i].inlineData||parts[i].inline_data;
-      if(inline&&inline.data)
-        return "data:"+(inline.mimeType||inline.mime_type||"image/png")+";base64,"+inline.data;
-    }
-    var block="";
-    try{block=j.promptFeedback&&j.promptFeedback.blockReason||"";}catch(e){}
-    var err2=new Error("hd-no-image"+(block?":"+block:""));
-    err2.model=model;
-    throw err2;
-  }).catch(function(err){
-    if(err&&err.status)throw err;
-    if(err&&/^hd-no-image/.test(String(err.message||"")))throw err;
-    var e3=new Error("gemini-network");e3.model=model;throw e3;
-  });
-}
-/* ---- Key par asal mein available image model dhoondho (ListModels) ---- */
-function imageModelKind(name){
-  return /^imagen[-_]/i.test(name)?"imagen":"gemini";
-}
-function imageModelScore(c){
-  var known=GEMINI_IMAGE_FALLBACKS.indexOf(c.model);
-  var score=known>-1?known*10:600;
-  if(c.kind==="imagen")score+=1000;
-  var vm=c.model.match(/(\d+(?:\.\d+)?)/);
-  if(vm)score-=parseFloat(vm[1])*8;
-  if(/flash/i.test(c.model))score-=25;
-  if(/fast/i.test(c.model))score-=10;
-  if(/lite/i.test(c.model))score-=8;
-  if(/pro|ultra/i.test(c.model))score+=35;
-  if(/preview/i.test(c.model))score+=12;
-  if(/exp/i.test(c.model))score+=25;
-  return score;
-}
-function classifyListedImageModels(models){
-  var out=[],seen={};
-  (models||[]).forEach(function(m){
-    if(!m)return;
-    var name=String(m.name||"").replace(/^models\//,"").trim();
-    if(!name||seen[name])return;
-    var methods=m.supportedGenerationMethods||m.supported_generation_methods||[];
-    var desc=(String(m.displayName||"")+" "+String(m.description||"")).toLowerCase();
-    var isImagen=/^imagen[-_]/i.test(name);
-    var nameImage=/image|nano-banana/i.test(name);
-    var descImage=/image generation|generate(s|d)? images|image output|native image/.test(desc);
-    if(/embedding|tts|audio|live|veo|video|transcri|robotics|understanding|ocr/i.test(name))return;
-    if(isImagen){
-      out.push({model:name,kind:"imagen",listed:true});seen[name]=1;
-    }else if((nameImage||descImage)
-        &&(!methods.length||methods.indexOf("generateContent")>-1)){
-      out.push({model:name,kind:"gemini",listed:true});seen[name]=1;
-    }else if((nameImage||descImage)&&methods.indexOf("predict")>-1){
-      out.push({model:name,kind:"imagen",listed:true});seen[name]=1;
-    }
-  });
-  out.sort(function(a,b){return imageModelScore(a)-imageModelScore(b);});
-  return out;
-}
-function listGeminiModels(key){
-  var all=[],pages=0;
-  function fetchPage(pageToken,simple){
-    var url="https://generativelanguage.googleapis.com/v1beta/models"
-      +(simple&&!pageToken?"":"?")
-      +(simple?"":"pageSize=1000")
-      +(!simple&&pageToken?"&":"")
-      +(pageToken?"pageToken="+encodeURIComponent(pageToken):"");
-    return fetchWithTimeout(url,{method:"GET",
-      headers:{"Accept":"application/json","x-goog-api-key":key}},20000)
-      .then(function(r){
-        return r.json().catch(function(){return {};}).then(function(j){
-          if(!r.ok)throw googleApiError(j,r.status,"ListModels");
-          return j;
-        });
-      }).then(function(j){
-        all=all.concat(j.models||[]);
-        pages++;
-        if(j.nextPageToken&&pages<5)return fetchPage(j.nextPageToken,simple);
-        return all;
-      }).catch(function(err){
-        /* pageSize par Google mana kare to bina uske ek baar aur try karo. */
-        if(!simple&&err&&err.status===400&&!pageToken)return fetchPage("",true);
-        if(err&&err.status)throw err;
-        var e2=new Error("gemini-network");e2.model="ListModels";throw e2;
-      });
-  }
-  return fetchPage("",false);
-}
-function discoverImageModels(key){
-  if(hdModelChain&&hdModelChainKey===key&&hdDiscovery)
-    return Promise.resolve(hdDiscovery);
-  return listGeminiModels(key).then(function(models){
-    var found=classifyListedImageModels(models);
-    var chain=found.slice();
-    GEMINI_IMAGE_FALLBACKS.forEach(function(name){
-      var already=chain.some(function(c){return c.model===name;});
-      if(!already)chain.push({model:name,kind:imageModelKind(name),listed:false});
-    });
-    hdModelChain=chain;hdModelChainKey=key;
-    hdDiscovery={chain:chain,listedTotal:models.length,found:found,error:null};
-    return hdDiscovery;
-  }).catch(function(err){
-    /* ListModels fail ho jaye tab bhi rukna nahi hai — lambi fallback
-       chain ek-ek karke try hogi. Cache nahi karte, taaki agli baar
-       dabane par list dobara check ho. */
-    var chain=GEMINI_IMAGE_FALLBACKS.map(function(name){
-      return{model:name,kind:imageModelKind(name),listed:false};
-    });
-    return{chain:chain,listedTotal:0,found:[],error:err};
-  });
-}
-/* Imagen model generateContent se nahi, alag :predict endpoint se chalta
-   hai. Asli product photo reference image ke roop mein bhejte hain —
-   bina reference ke generic photo banegi jo aapke product jaisi nahi
-   hogi, isliye prompt-only par kabhi nahi girte. */
-function callImagenImage(key,img,shot,model){
-  var aspect={"1:1":"1:1","4:5":"3:4","4:3":"4:3"}[shot.aspect]||"1:1";
-  var prompt="Transform the subject in image [1] into a professional e-commerce product photo. "
-    +shot.prompt
-    +" Keep the exact product from image [1] unchanged — same shape, colors, parts and design.";
-  return fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/"
-      +encodeURIComponent(model)+":predict",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":key},
-    body:JSON.stringify({
-      instances:[{
-        prompt:prompt,
-        referenceImages:[{
-          referenceType:"REFERENCE_TYPE_RAW",
-          referenceId:1,
-          referenceImage:{bytesBase64Encoded:img.data,mimeType:img.mime}
-        }]
-      }],
-      parameters:{sampleCount:1,aspectRatio:aspect}
-    })
-  },90000).then(function(r){
-    return r.json().catch(function(){return {};}).then(function(j){
-      if(!r.ok)throw googleApiError(j,r.status,model);
-      var p=(j.predictions&&j.predictions[0])
-        ||(j.generatedImages&&j.generatedImages[0])||{};
-      var data=p.bytesBase64Encoded
-        ||(p.image&&p.image.bytesBase64Encoded)
-        ||p.bytesBase64
-        ||(p.image&&p.image.imageBytes)||"";
-      if(!data){
-        var e2=new Error("hd-no-image"
-          +((p.raiFilteredReason||p.filteredReason)
-            ?":"+(p.raiFilteredReason||p.filteredReason):""));
-        e2.model=model;throw e2;
-      }
-      return"data:"+(p.mimeType||(p.image&&p.image.mimeType)||"image/png")
-        +";base64,"+data;
-    });
-  }).catch(function(err){
-    if(err&&err.status)throw err;
-    if(err&&/^hd-no-image/.test(String(err.message||"")))throw err;
-    var e3=new Error("gemini-network");e3.model=model;throw e3;
-  });
-}
-/* Chain ke har model ko ek-ek karke try karo. Jo chal jaye woh yaad rakho
-   (baaki photo usi se banengi). Har fail ka asal Google error attempts
-   mein rakho taaki UI mein wajah saaf dikhe. Sirf galat key par rukte
-   hain — woh har model par waisi hi fail hogi. */
-function tryImageModels(key,img,shot,chain,attempts){
-  var ordered=chain.slice();
-  if(hdWorkingModel){
-    ordered.sort(function(a,b){
-      return(a.model===hdWorkingModel?-1:0)-(b.model===hdWorkingModel?-1:0);
-    });
-  }
-  function next(i){
-    if(i>=ordered.length){
-      var last=attempts.length?attempts[attempts.length-1].err:null;
-      var err=last||new Error("AI photo model nahi mila");
-      err.attempts=attempts;
-      throw err;
-    }
-    var c=ordered[i];
-    var call=c.kind==="imagen"
-      ?callImagenImage(key,img,shot,c.model)
-      :callGeminiImage(key,img,shot,c.model);
-    return call.then(function(raw){
-      hdWorkingModel=c.model;
-      return raw;
-    }).catch(function(err){
-      attempts.push({
-        model:c.model,kind:c.kind,listed:!!c.listed,
-        status:(err&&err.status)||0,
-        googleStatus:(err&&err.googleStatus)||"",
-        message:String((err&&err.message)||err||""),
-        detail:(err&&err.googleDetail)||"",
-        err:err
-      });
-      var all=String((err&&err.message)||"")+" "+String((err&&err.googleStatus)||"");
-      if(/api key not valid|api_key_invalid|invalid api key/i.test(all)){
-        err.attempts=attempts;
-        throw err;
-      }
-      return next(i+1);
-    });
-  }
-  return next(0);
-}
-
-/* ---- Bina AI backup: asli photo se saaf size/crop ----
-   AI photo band ho (free key limit 0 / billing / region) to kaam ruke
-   nahi: asli photo hi halki saaf karke (contrast, rang, sharpness)
-   alag-alag crop/size mein gallery set ho jati hai. Ek hi photo se
-   peeche/upar ka asal angle nahi ban sakta, isliye backup photo ko
-   Rear View / Top View kehkar jhooth nahi bolte — label par (Backup)
-   saaf likha aata hai, aur AI chalu hote hi dobara button dabane se
-   sirf backup wali photo AI angle se badal jayengi. */
-var BACKUP_SHOTS=[
-{label:"Main Photo (Backup)",w:1200,h:1200,mode:"contain"},
-{label:"Front Crop (Backup)",w:1200,h:1200,mode:"close",zoom:1.12,focusY:0.45},
-{label:"Detail Crop (Backup)",w:1200,h:1200,mode:"close",zoom:1.4,focusY:0.5},
-{label:"Wide Crop (Backup)",w:1400,h:1050,mode:"banner"},
-{label:"Upper Detail Crop (Backup)",w:1200,h:1200,mode:"close",zoom:1.35,focusY:0.22},
-{label:"Close-Up (Backup)",w:1200,h:1500,mode:"close",zoom:1.3,focusY:0.42},
-{label:"Lifestyle Frame (Backup)",w:1600,h:900,mode:"banner"}
-];
-function loadCanvasImage(src){
-  return new Promise(function(resolve,reject){
-    var img=new Image();
-    img.onload=function(){resolve(img);};
-    img.onerror=function(){reject(new Error("image-decode"));};
-    img.src=src;
-  });
-}
-function sharpenCanvas(canvas){
-  try{
-    var ctx=canvas.getContext("2d");
-    var w=canvas.width,h=canvas.height;
-    var src=ctx.getImageData(0,0,w,h);
-    var out=ctx.createImageData(w,h);
-    var s=src.data,o=out.data,k=0.22;
-    for(var y=0;y<h;y++){
-      for(var x=0;x<w;x++){
-        var i=(y*w+x)*4;
-        if(x===0||y===0||x===w-1||y===h-1){
-          o[i]=s[i];o[i+1]=s[i+1];o[i+2]=s[i+2];o[i+3]=s[i+3];
-          continue;
-        }
-        for(var ch=0;ch<3;ch++){
-          var v=s[i+ch]*(1+4*k)
-            -k*(s[i-4+ch]+s[i+4+ch]+s[i-w*4+ch]+s[i+w*4+ch]);
-          o[i+ch]=v<0?0:(v>255?255:v);
-        }
-        o[i+3]=s[i+3];
-      }
-    }
-    ctx.putImageData(out,0,0);
-  }catch(e){/* sharpen na ho paye to photo waisi hi theek hai */}
-}
-function drawCoverCrop(ctx,img,dx,dy,dw,dh,zoom,focusY){
-  var scale=Math.max(dw/img.width,dh/img.height)*(zoom||1);
-  var w=img.width*scale,h=img.height*scale;
-  var x=dx+(dw-w)/2;
-  var y=dy+(dh-h)*(focusY==null?0.5:focusY);
-  ctx.drawImage(img,x,y,w,h);
-}
-function makeBackupShot(img,spec){
-  var c=document.createElement("canvas");
-  c.width=spec.w;c.height=spec.h;
-  var ctx=c.getContext("2d");
-  ctx.imageSmoothingEnabled=true;
-  try{ctx.imageSmoothingQuality="high";}catch(e){}
-  if(spec.mode==="close"){
-    try{ctx.filter="contrast(1.07) saturate(1.10) brightness(1.02)";}catch(e){}
-    drawCoverCrop(ctx,img,0,0,spec.w,spec.h,spec.zoom||1.3,spec.focusY==null?0.42:spec.focusY);
-    try{ctx.filter="none";}catch(e){}
-    var vg=ctx.createRadialGradient(spec.w/2,spec.h/2,spec.h*0.35,
-      spec.w/2,spec.h/2,spec.h*0.85);
-    vg.addColorStop(0,"rgba(36,18,67,0)");
-    vg.addColorStop(1,"rgba(36,18,67,0.14)");
-    ctx.fillStyle=vg;ctx.fillRect(0,0,spec.w,spec.h);
-  }else{
-    var bg=ctx.createLinearGradient(0,0,spec.w,spec.h);
-    bg.addColorStop(0,"#fff7fb");bg.addColorStop(1,"#f1eaff");
-    ctx.fillStyle=bg;ctx.fillRect(0,0,spec.w,spec.h);
-    /* Peeche wahi photo halki dhundli — khaali jagah sundar bharti hai,
-       aage poora product bina kate saaf dikhta hai. */
-    ctx.save();
-    try{ctx.filter="blur(26px) saturate(1.18) brightness(1.07)";}catch(e){}
-    drawCoverCrop(ctx,img,-50,-50,spec.w+100,spec.h+100,1.05,0.5);
-    ctx.restore();
-    ctx.fillStyle="rgba(255,255,255,0.34)";
-    ctx.fillRect(0,0,spec.w,spec.h);
-    var margin=spec.mode==="banner"?34:54;
-    var scale=Math.min((spec.w-margin*2)/img.width,
-      (spec.h-margin*2)/img.height);
-    var fw=Math.round(img.width*scale),fh=Math.round(img.height*scale);
-    var x=Math.round((spec.w-fw)/2),y=Math.round((spec.h-fh)/2);
-    ctx.save();
-    ctx.shadowColor="rgba(36,18,67,0.28)";
-    ctx.shadowBlur=36;ctx.shadowOffsetY=14;
-    try{ctx.filter="contrast(1.06) saturate(1.09) brightness(1.02)";}catch(e){}
-    ctx.drawImage(img,x,y,fw,fh);
-    ctx.restore();
-  }
-  sharpenCanvas(c);
-  var url=c.toDataURL("image/jpeg",0.87);
-  return{url:url,w:spec.w,h:spec.h,
-    kb:Math.max(1,Math.round(url.length*3/4/1024))};
-}
-function createBackupShots(img,slots){
-  var src="data:"+img.mime+";base64,"+img.data;
-  return loadCanvasImage(src).then(function(image){
-    slots.forEach(function(idx){
-      var spec=BACKUP_SHOTS[idx];
-      var r=makeBackupShot(image,spec);
-      hdRawShots[idx]=r.url;
-      hdShots[idx]=r.url;
-      hdMeta[idx]={w:r.w,h:r.h,kb:r.kb,kind:"backup",label:spec.label};
-    });
-    if(!hdShots[hdMainIndex])hdMainIndex=slots[0];
-    syncMainPreview();renderHdGallery();
-  });
-}
-function setHdButtonsBusy(busyText){
-  var btn=$("hdBtn"),backupBtn=$("hdBackupBtn");
-  if(btn){btn.disabled=true;if(busyText)btn.textContent=busyText;}
-  if(backupBtn)backupBtn.disabled=true;
-}
-function runBackupGeneration(reasonHtml,slots,allExplicit){
-  if(hdBusy||savingProduct)return Promise.resolve(false);
-  slots=(slots&&slots.length)?slots:HD_SHOTS.map(function(_,i){return i;});
-  hdBusy=true;hdQueue=slots.slice();hdCurrentIndex=-1;
-  setHdButtonsBusy("");
-  var backupBtn=$("hdBackupBtn");
-  if(backupBtn)backupBtn.textContent="🖼 Backup crop ban rahe hain… page band mat karo";
-  hdProgress(Math.round(hdCount()/HD_TOTAL*100),true);
-  renderHdGallery();
-  hdStatus("info",(reasonHtml?reasonHtml+"<br>":"")
-    +"🖼 Asli photo se saaf backup crop ban rahe hain — har photo par (Backup) label lagega…");
-  var sourceReady=hdSource?Promise.resolve(hdSource)
-    :imageToBase64().then(function(img){hdSource=img;return img;});
-  return sourceReady.then(function(img){
-    return createBackupShots(img,slots);
-  }).then(function(){
-    return fitHdShots();
-  }).then(function(){
-    if(allExplicit)hdMainIndex=0;
-    syncMainPreview();renderHdGallery();hdProgress(100,true);
-    hdStatus("ok",(reasonHtml?reasonHtml+"<br><br>":"")
-      +"✅ <b>Backup photo taiyaar hain!</b> AI use nahi hua — aapki asli photo hi saaf karke "
-      +"alag-alag crop mein gallery set ho gayi hai, har photo par <b>(Backup)</b> label hai. "
-      +"Product bilkul wahi hai, quality asli photo jitni hi hai. "
-      +"Ab detail aur <b>price</b> check karke neeche <b>Save Karo</b> dabao — "
-      +"saari photo label ke saath website par product gallery mein set ho jayengi. 🎉");
-    toast("🖼 Backup photo taiyaar — ab Save karo");
-    $("hdGrid").scrollIntoView({behavior:"smooth",block:"center"});
-    return true;
-  }).catch(function(err){
-    renderHdGallery();
-    hdStatus("err",hdErrorMessage(err));
-    toast("Backup photo nahi ban payi ❌ Neeche wajah dekho");
-    return false;
-  }).then(function(result){
-    hdBusy=false;hdCurrentIndex=-1;hdQueue=[];
-    if(hdCount()===HD_TOTAL)setTimeout(function(){hdProgress(0,false);},1200);
-    else hdProgress(Math.round(hdCount()/HD_TOTAL*100),hdCount()>0);
-    renderHdGallery();
-    return result;
-  });
-}
-
-function hdAttemptsHtml(err){
-  var attempts=(err&&err.attempts)||[];
-  if(!attempts.length&&err&&(err.model||err.status)){
-    attempts=[{model:err.model||"AI model",status:err.status||0,
-      googleStatus:err.googleStatus||"",
-      message:String(err.message||""),detail:err.googleDetail||""}];
-  }
-  if(!attempts.length)return"";
-  var seen={},lines=[];
-  attempts.forEach(function(a){
-    var msg=shortGoogleMessage(a.message);
-    if(msg==="gemini-network")msg="connection nahi ho paya";
-    if(/^hd-no-image/.test(msg))msg="model ne photo nahi di"+(msg.split(":")[1]?" ("+msg.split(":")[1]+")":"");
-    var line="• <b>"+esc(a.model)+"</b>"
-      +(a.status?" — HTTP "+a.status:"")
-      +(a.googleStatus?" "+esc(a.googleStatus):"")
-      +(msg?": "+esc(msg):"")
-      +(a.detail?" <i>("+esc(a.detail)+")</i>":"");
-    var key=a.model+"|"+a.status+"|"+msg;
-    if(!seen[key]){seen[key]=1;lines.push(line);}
-  });
-  var shown=lines.slice(0,4);
-  if(lines.length>shown.length)
-    shown.push("• …kul "+attempts.length+" model try kiye, sab par yahi dikkat aayi");
-  return"<br><br>🔎 <b>Google ka asal jawab (chhota karke):</b><br>"
-    +shown.join("<br>");
-}
-function hdErrorMessage(err,backupNote){
-  var st=err&&err.status,msg=String((err&&err.message)||err||"");
-  if(msg==="no-image")return"📷 Pehle product ki photo upload karo, phir <b>🎨 AI Se 7 Angle Photo Banao</b> dabao.";
-  if(msg==="fetch-fail")return"❌ Is photo link se photo nahi mil payi — Google search wali link ko browser aksar rok deta hai. Photo download karke <b>📷 Product Photo Upload Karo</b> se upload karo, phir dobara try karo.";
-  var attempts=(err&&err.attempts)||[];
-  var allText=attempts.map(function(a){
-    return a.message+" "+a.googleStatus+" "+a.detail+" HTTP "+a.status;
-  }).join(" | ")+" "+msg+" "+String((err&&err.googleStatus)||"")
-    +" "+String((err&&err.googleDetail)||"");
-  var head;
-  if(/api key not valid|api_key_invalid|invalid api key/i.test(allText)){
-    head="❌ <b>Gemini key galat lag rahi hai.</b> <b>🏪 Shop Settings</b> mein jaakar sahi key paste karo — free key yahan milegi: <a href=\"https://aistudio.google.com/apikey\" target=\"_blank\" rel=\"noopener\">aistudio.google.com/apikey</a>";
-  }else if(/limit[=:\s]*0\b|free[_ ]tier|billing|paid tier|not available on the free|enable billing/i.test(allText)){
-    head="❌ <b>Sach ye hai: is free key par AI photo banana Google ne band rakha hai</b> (limit 0 / billing wala mamla hai). Detail wala AI chal sakta hai, par photo banane ke liye Google AI Studio mein is key ke project par <b>billing / paid tier on</b> karna padega. Aapki photo aur product bilkul theek hain, galti aapki nahi hai.";
-  }else if(/permission|region|country|unsupported location|not available in your/i.test(allText)
-      ||/PERMISSION_DENIED/.test(allText)){
-    head="❌ <b>Google ne is key / project / region ke liye photo wala model nahi diya</b> (permission ya region ki rok hai). Key sahi hai, par is account par photo model ki ijazat nahi mili. AI Studio mein billing/paid tier on karke dekhna padega.";
-  }else if(attempts.length&&attempts.every(function(a){
-        return a.status===404||/not found|no longer available|not supported/i.test(a.message);
-      })){
-    head="❌ <b>Is key par photo wala AI model nahi mila.</b> Key ke available model check karke saare ek-ek karke try kiye, Google ne sab par mana kar diya — model band ho gaya hoga, ya is account/region mein photo model available hi nahi hai. Kuch der baad dobara try karna, Google model badalta rehta hai.";
-  }else if(/resource.?exhausted|quota|HTTP 429/i.test(allText)){
-    head="⏳ <b>HD photo ke liye Google ki limit khatm ho gayi hai.</b> Sach ye hai ki photo banane par free key ki limit jaldi khatm hoti hai aur kabhi Google billing maangta hai — aapki photo theek hai. Kuch der baad dobara try karo.";
-  }else if(/high demand|overloaded|HTTP 503/i.test(allText)){
-    head="⏳ <b>AI server par abhi bahut bheed hai</b> (Google ki taraf se) — photo aur key dono theek hain. <b>1-2 minute ruk kar dobara button dabao.</b>";
-  }else if(/^hd-no-image/.test(msg)||/hd-no-image/.test(allText)){
-    head="❌ AI ne is baar photo nahi di — kabhi-kabhi Google ka filter rok deta hai. <b>Dobara button dabao</b>, ya dusri saaf photo upload karke try karo.";
-  }else if(msg==="gemini-network"||/failed to fetch|network/i.test(allText)){
-    head="❌ AI server se connection nahi ho paya. Internet check karke dobara try karo — photo theek hai, dikkat connection ki hai.";
-  }else{
-    head="❌ AI photo nahi ban payi. Neeche Google ka asal jawab diya hai, usse wajah saaf hogi.";
-  }
-  var disc="";
-  if(err&&err.discovery){
-    if(err.discovery.error){
-      disc="<br><br>🔍 Key ke model ki list bhi nahi mil payi ("
-        +esc(shortGoogleMessage(err.discovery.error.message)||"connection dikkat")
-        +") — phir bhi backup model list ek-ek karke try ki gayi.";
-    }else{
-      disc="<br><br>🔍 Key par kul <b>"+err.discovery.listedTotal
-        +" model</b> mile, unmein <b>"+err.discovery.found.length
-        +" photo wale model</b> mile — woh pehle try kiye, phir baaki backup model bhi.";
-    }
-  }
-  return head+disc+hdAttemptsHtml(err)
-    +(backupNote?"<br><br>"+backupNote:"");
-}
-function runHdGeneration(){
-  if(hdBusy||savingProduct)return;
-  /* Sirf baaki photo banao: khaali slot + backup crop wale slot.
-     Bani hui AI photo dobara nahi banegi — aadhi gallery ban jaye aur
-     beech mein ruk jaye to dobara button dabane se wahi se aage badhega.
-     Saari 7 AI photo taiyaar hon tabhi poori gallery dobara banti hai. */
-  var slots=[];
-  for(var i=0;i<HD_TOTAL;i++)
-    if(!hdShots[i]||(hdMeta[i]&&hdMeta[i].kind==="backup"))slots.push(i);
-  var redoAll=!slots.length;
-  if(redoAll)slots=HD_SHOTS.map(function(_,x){return x;});
-  var emptySlots=slots.filter(function(x){return !hdShots[x];});
-  var key=geminiKey();
-  if(!key){
-    var keyReason="🔑 <b>Gemini key nahi daali hai</b>, isliye AI angle photo abhi nahi ban sakti. "
-      +"Key daalni ho to <a href=\"https://aistudio.google.com/apikey\" target=\"_blank\" rel=\"noopener\"><b>aistudio.google.com/apikey</b></a> se free key lekar "
-      +"<b>🏪 Shop Settings</b> mein paste kar do — aur ek sach ye bhi hai ki free key par Google aksar AI photo band rakhta hai (billing maangta hai).";
-    if(!emptySlots.length){
-      hdStatus("err",keyReason
-        +"<br><br>✅ Gallery ki purani "+hdCount()+" photo surakshit hain. Key daalne ke baad dobara button dabana — sirf backup wali photo AI angle se badlengi.");
-      toast("Pehle Shop Settings mein Gemini key daalo 🔑");
-      return;
-    }
-    /* Key na ho tab bhi kaam ruke nahi — khaali jagah backup crop se bhar jayegi. */
-    runBackupGeneration(keyReason,emptySlots,false);
-    return;
-  }
-  var snapshot=hdCount()?{
-    shots:hdShots.slice(),raw:hdRawShots.slice(),
-    meta:hdMeta.slice(),main:hdMainIndex
-  }:null;
-  var doneBefore=HD_TOTAL-slots.length;
-  hdBusy=true;hdQueue=slots.slice();hdCurrentIndex=-1;
-  setHdButtonsBusy("🎨 Angle photo ban rahi hain… page band mat karo");
-  hdProgress(Math.round(doneBefore/HD_TOTAL*100),true);
-  renderHdGallery();
-  var attempts=[],succeeded=0,runSource=null,discoveryInfo=null;
-  var sourceReady=hdSource?Promise.resolve(hdSource)
-    :imageToBase64().then(function(img){hdSource=img;return img;});
-  sourceReady.then(function(img){
-    runSource=img;
-    hdStatus("info","🔍 <b>Pehle aapki key par available photo wale AI model check kar raha hoon…</b> "
-      +"Jo model asal mein milega, wahi ek-ek karke try hoga. Is baar <b>"+slots.length+" photo</b> banegi: "
-      +esc(slots.map(function(x){return HD_SHOTS[x].label;}).join(", "))+".");
-    return discoverImageModels(key);
-  }).then(function(disc){
-    discoveryInfo=disc;
-    var chain=Promise.resolve();
-    slots.forEach(function(idx,pos){
-      chain=chain.then(function(){
-        hdCurrentIndex=idx;
-        hdStatus("info","🎨 <b>Image "+(idx+1)+"/"+HD_TOTAL+" ban rahi hai — "+esc(HD_SHOTS[idx].label)
-          +"</b> ("+esc(HD_SHOTS[idx].view)+") • is baar ki photo "+(pos+1)+"/"+slots.length
-          +" • kul "+(doneBefore+succeeded)+"/"+HD_TOTAL+" taiyaar."
-          +"<br>Har photo mein 20-60 second lag sakte hain, page band mat karo."
-          +(disc.error
-            ?"<br>🔍 Model list nahi mili, backup model ek-ek karke try kar raha hoon."
-            :"<br>🔍 Key par <b>"+disc.found.length+" photo wale model</b> mile — ek-ek karke try kar raha hoon."));
-        hdProgress(Math.round((doneBefore+succeeded)/HD_TOTAL*100),true);
-        renderHdGallery();
-        return tryImageModels(key,runSource,HD_SHOTS[idx],disc.chain,attempts)
-          .then(function(rawDataUrl){
-            hdRawShots[idx]=rawDataUrl;
-            return compressDataUrl(rawDataUrl,1080,0.80);
-          }).then(function(r){
-            hdShots[idx]=r.url;
-            hdMeta[idx]={w:r.w,h:r.h,kb:r.kb,kind:"ai",label:HD_SHOTS[idx].label};
-            succeeded++;
-            hdQueue=hdQueue.filter(function(x){return x!==idx;});
-            if(!hdShots[hdMainIndex])hdMainIndex=idx;
-            syncMainPreview();renderHdGallery();
-            hdProgress(Math.round((doneBefore+succeeded)/HD_TOTAL*100),true);
-            hdStatus("info","✅ <b>"+esc(HD_SHOTS[idx].label)+" taiyaar hai</b> — kul "
-              +(doneBefore+succeeded)+"/"+HD_TOTAL+" photo ho gayi."
-              +(pos+1<slots.length?" Agli photo ban rahi hai…":""));
-          });
-      });
-    });
-    return chain;
-  }).then(function(){
-    return fitHdShots();
-  }).then(function(){
-    hdCurrentIndex=-1;hdQueue=[];
-    syncMainPreview();renderHdGallery();hdProgress(100,true);
-    var backupLeft=hdBackupCount();
-    hdStatus("ok","✅ <b>"+hdCount()+" photo taiyaar hain</b> — "
-      +esc(orderedHdLabels().join(", "))+". "
-      +"Jo sabse achhi lage use <b>⭐ Main Photo</b> banao, galat lage to <b>🗑 Hatao</b> karke sirf wahi dobara banao. "
-      +(hdWorkingModel?"Nayi AI photo <b>"+esc(hdWorkingModel)+"</b> model se bani hain. ":"")
-      +(backupLeft?"Unmein "+backupLeft+" photo asli photo ke backup crop hain (label par Backup likha hai). ":"")
-      +"Photo website ke hisaab se compress bhi ho gayi hain. Ab detail aur <b>price</b> check karke neeche <b>Save Karo</b> dabao — Save hote hi saari photo label ke saath website par product gallery mein set ho jayengi. 🎉");
-    toast("🎨 "+hdCount()+" angle photo taiyaar — ab Save karo");
-    $("hdGrid").scrollIntoView({behavior:"smooth",block:"center"});
-  }).catch(function(err){
-    if(err&&discoveryInfo&&!err.discovery)err.discovery=discoveryInfo;
-    hdCurrentIndex=-1;
-    var msg=String((err&&err.message)||"");
-    if(msg==="no-image"||msg==="fetch-fail"){
-      if(snapshot&&succeeded===0){
-        hdShots=snapshot.shots;hdRawShots=snapshot.raw;
-        hdMeta=snapshot.meta;hdMainIndex=snapshot.main;
-      }
-      hdQueue=[];
-      renderHdGallery();
-      hdStatus("err",hdErrorMessage(err));
-      toast("Angle photo nahi ban payi ❌ Neeche wajah dekho");
-      return;
-    }
-    var missing=[];
-    for(var x=0;x<HD_TOTAL;x++)if(!hdShots[x])missing.push(x);
-    if(succeeded===0&&snapshot&&!missing.length){
-      /* Dobara / backup-badalne mein AI fail — purani photo mat bigado. */
-      hdShots=snapshot.shots;hdRawShots=snapshot.raw;
-      hdMeta=snapshot.meta;hdMainIndex=snapshot.main;
-      hdQueue=[];
-      syncMainPreview();renderHdGallery();
-      hdStatus("err",hdErrorMessage(err,
-        "✅ <b>Purani "+hdCount()+" photo surakshit hain</b>, woh badli nahi gayi. "
-        +"Wajah theek karke dobara button dabana — sirf baaki/backup wali photo banengi."));
-      toast("AI photo nahi bani ❌ Purani photo surakshit hai");
-      return;
-    }
-    if(missing.length&&runSource){
-      /* AI band nikla to kaam ruke nahi — khaali jagah asli photo ke
-         saaf backup crop se apne aap bhar jayegi. */
-      hdStatus("info",hdErrorMessage(err,
-        "🖼 <b>Kaam nahi rukega</b> — baaki "+missing.length
-        +" khaali jagah asli photo ke saaf backup crop se bhar raha hoon…"));
-      return createBackupShots(runSource,missing)
-        .then(function(){return fitHdShots();})
-        .then(function(){
-          hdQueue=[];
-          syncMainPreview();renderHdGallery();hdProgress(100,true);
-          hdStatus("info",hdErrorMessage(err,
-            "✅ <b>Gallery taiyaar hai:</b> "
-            +(hdAiCount()?hdAiCount()+" AI angle photo + ":"")
-            +hdBackupCount()+" backup crop (asli photo se, label par Backup likha hai) set ho gaye hain. "
-            +"Ab detail aur <b>price</b> check karke <b>Save Karo</b> dabao, product website par live ho jayega. "
-            +"AI angle photo chahiye to upar wali wajah theek karke (jaise billing on karke) dobara 🎨 wala button dabana — sirf backup wali photo AI se badlengi, bani hui AI photo dobara nahi banegi."));
-          toast("🖼 Backup photo taiyaar — ab Save karo");
-          $("hdGrid").scrollIntoView({behavior:"smooth",block:"center"});
-        });
-    }
-    hdQueue=[];
-    renderHdGallery();
-    hdStatus("err",hdErrorMessage(err,
-      succeeded?"✅ Is baar <b>"+succeeded+" nayi AI photo</b> ban gayi aur surakshit hain. Baaki ke liye dobara button dabao — sirf baaki photo banengi.":""));
-    toast("Angle photo nahi ban payi ❌ Neeche wajah dekho");
-  }).catch(function(err2){
-    hdQueue=[];hdCurrentIndex=-1;
-    renderHdGallery();
-    hdStatus("err","❌ Backup crop bhi nahi ban paye ("
-      +esc(shortGoogleMessage(err2&&err2.message)||"photo dikkat")
-      +"). Asli photo se product <b>Save</b> kar sakte ho, photo baad mein Edit karke laga lena.");
-    toast("Photo nahi ban payi ❌ Asli photo se Save kar lo");
-  }).then(function(){
-    hdBusy=false;hdCurrentIndex=-1;hdQueue=[];
-    if(hdAiCount()===HD_TOTAL)setTimeout(function(){hdProgress(0,false);},1200);
-    else hdProgress(Math.round(hdAiCount()/HD_TOTAL*100),hdCount()>0);
-    renderHdGallery();
-  });
-}
-$("hdBtn").addEventListener("click",runHdGeneration);
-$("hdBackupBtn").addEventListener("click",function(){
-  runBackupGeneration("",HD_SHOTS.map(function(_,i){return i;}),true);
-});
 ["fName","fTagline","fPrice","fMrp"].forEach(function(id){
   $(id).addEventListener("input",renderCustomerPreview);
 });
-renderCustomerPreview();
+renderPhotoGallery();
 
 /* ---- Link se Product Fetch: Flipkart / Amazon / koi bhi product link ----
    Browser seedha dusri site nahi padh sakta (CORS), isliye reader proxy se
@@ -3026,7 +2315,9 @@ function embedFetchedImage(imageUrl){
         var max=1400,w=img.width,h=img.height;
         if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
         var c=document.createElement("canvas");c.width=w;c.height=h;
-        c.getContext("2d").drawImage(img,0,0,w,h);
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
         URL.revokeObjectURL(objUrl);
         resolve(c.toDataURL("image/jpeg",0.86));
       };
@@ -3112,7 +2403,7 @@ function runLinkFetch(){
       linkStatus("err","❌ <b>"+esc(source)+" ne is baar detail fetch rok di.</b> Sach ye hai ki Amazon / Flipkart kabhi-kabhi bahar se detail laane nahi dete — aapki galti nahi hai.<br><br>"
         +"Do tareeke hain:<br>"
         +"1️⃣ Thodi der baad yahi link dobara try karo, ya product ka dusra link daalo.<br>"
-        +"2️⃣ <b>Pakka tareeka:</b> product ki photo download karke neeche <b>📷 Product Photo Upload Karo</b> se upload karo, phir <b>🤖 AI Se Detail Bharo</b> dabao — naam, description sab bhar jayega, sirf price aapko bharna hoga.");
+        +"2️⃣ <b>Pakka tareeka:</b> product ki photo download karke neeche <b>📷 Gallery Se Multiple Photo Chuno</b> se upload karo, phir <b>🤖 AI Se Detail Bharo</b> dabao — naam, description sab bhar jayega, sirf price aapko bharna hoga.");
       toast("Link se detail nahi aayi ❌ Photo + AI wala tareeka try karo");
       return null;
     }
@@ -3130,17 +2421,28 @@ function runLinkFetch(){
     if(d.mrp)$("fMrp").value=d.mrp;
     $("fPrice").classList.add("price-glow");
     var imageReady=Promise.resolve(false);
+    var fetchedReplacedMain=false;
     if(d.image){
-      uploadedImage="";
-      noteSourcePhotoChanged(d.image);
-      $("fImgUrl").value=d.image;
-      $("imgPrev").src=d.image;$("imgPrev").style.display="block";
+      /* Link wali photo gallery mein jodo aur ⭐ Main Photo banao.
+         Pehle se lagi photo dobara nahi judegi; limit poori ho to
+         link wali photo main photo ki jagah lagegi. */
+      var foundAt=-1;
+      formImages.forEach(function(ph,i){if(ph.src===d.image)foundAt=i;});
+      if(foundAt>-1){
+        formMainIndex=foundAt;
+      }else if(addFormPhoto(d.image,"")==="ok"){
+        formMainIndex=formImages.length-1;
+      }else if(formImages.length){
+        formImages[formMainIndex]={src:d.image,label:""};
+        fetchedReplacedMain=true;
+      }
+      previewIndex=0;renderPhotoGallery();
       linkStatus("info","✅ <b>"+esc(source)+" se detail mil gayi!</b> Photo save-ready ki ja rahi hai"
         +(geminiKey()?" aur AI description ko Hinglish mein saaf kar raha hai":"")+"… thoda ruko.");
       imageReady=embedFetchedImage(d.image).then(function(dataUrl){
-        uploadedImage=dataUrl;
-        if(existingGallery.length)existingGallery[existingMainIndex]=dataUrl;
-        $("imgPrev").src=dataUrl;$("imgPrev").style.display="block";
+        var at=-1;
+        formImages.forEach(function(ph,i){if(ph.src===d.image)at=i;});
+        if(at>-1){formImages[at].src=dataUrl;renderPhotoGallery();}
         return true;
       }).catch(function(){return false;});
     }else{
@@ -3158,14 +2460,17 @@ function runLinkFetch(){
         (partial?"⚠️ <b>Detail aadhi aayi hai</b> — ":"✅ <b>Saari detail aa gayi!</b> — ")
         +esc(got.join(", "))+" bhar diya hai."
         +(r[1]?" Description AI ne Hinglish mein saaf kar di hai. 🤖":"")
-        +(missing.length?"<br><b>"+esc(missing.join(", "))+"</b> nahi mila — woh haath se bhar do"+(missing.indexOf("photo")>-1?" (photo neeche upload kar sakte ho)":"")+".":"")
+        +(missing.length?"<br><b>"+esc(missing.join(", "))+"</b> nahi mila — woh haath se bhar do"+(missing.indexOf("photo")>-1?" (photo neeche gallery se upload kar sakte ho)":"")+".":"")
+        +(d.image?"<br>Gallery mein kul <b>"+formImages.length+" photo</b> hain, link wali photo <b>⭐ Main Photo</b> hai."
+          +(fetchedReplacedMain?" Photo ki limit poori thi, isliye link wali photo purani main photo ki jagah lagi hai.":"")
+          +" Aur photo jodna ho to neeche <b>📷 Gallery Se Multiple Photo Chuno</b> se chun lo.":"")
         +"<br>Ab neeche detail ek baar dekh lo — <b>price link wali aayi hai, chaaho to badal lo</b> — phir <b>Save Karo</b> dabao, product website par live ho jayega. 🎉");
       renderCustomerPreview();
       toast(partial?"Detail aadhi aayi — baaki haath se bhar do":"Link se saari detail bhar gayi 🎉");
       $("fName").scrollIntoView({behavior:"smooth",block:"center"});
     });
   }).catch(function(){
-    linkStatus("err","❌ Internet se detail nahi la paye. Internet check karke dobara try karo.<br>Phir bhi na chale to pakka tareeka: photo download karke neeche <b>📷 Upload</b> karo aur <b>🤖 AI Se Detail Bharo</b> dabao.");
+    linkStatus("err","❌ Internet se detail nahi la paye. Internet check karke dobara try karo.<br>Phir bhi na chale to pakka tareeka: photo download karke neeche <b>📷 Gallery Se Multiple Photo Chuno</b> se upload karo aur <b>🤖 AI Se Detail Bharo</b> dabao.");
   }).then(function(){
     fetchingLink=false;
     btn.disabled=false;btn.textContent="🔗 Link Se Saari Detail Fetch Karo";
