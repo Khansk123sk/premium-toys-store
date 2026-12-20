@@ -356,7 +356,7 @@ textarea.t{min-height:96px;resize:vertical}
       </div>
       <div class="card">
         <h2>Saare Products</h2>
-        <p class="help">Edit dabakar price, stock, photo, sab badal sakte ho.</p>
+        <p class="help">Edit dabakar price, stock, photo, sab badal sakte ho. <b>🗑 Delete Karo</b> dabao, phir <b>Pakka Delete?</b> dabakar confirm karo — product admin aur customer website dono se hat jayega, aur refresh karne par wapas nahi aayega.</p>
         <div id="prodList"></div>
       </div>
     </section>
@@ -479,7 +479,7 @@ textarea.t{min-height:96px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-var LS={products:"toysStore.products.v1",settings:"toysStore.settings.v1",orders:"toysStore.orders.v1",pin:"toysStore.pinHash.v1",reviews:"toysStore.reviews.v1",coupons:"toysStore.coupons.v1",analytics:"toysStore.analytics.v1",geminiKey:"toysStore.geminiKey.v1"};
+var LS={products:"toysStore.products.v1",settings:"toysStore.settings.v1",orders:"toysStore.orders.v1",pin:"toysStore.pinHash.v1",reviews:"toysStore.reviews.v1",coupons:"toysStore.coupons.v1",analytics:"toysStore.analytics.v1",geminiKey:"toysStore.geminiKey.v1",deletedProducts:"toysStore.deletedProducts.v1"};
 var DEFAULT_UPI_ID="9970400154-2@ybl";
 var DEFAULT_SETTINGS={shopName:"Premium Toys Store",tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",whatsapp:"9970400154",upiId:DEFAULT_UPI_ID,followLink:"",giveawayLink:"",deliveryText:"",returnText:"",faq:""};
 var DEFAULT_PRODUCTS=[
@@ -493,10 +493,34 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function $(id){return document.getElementById(id);}
 function inr(n){n=Number(n)||0;try{return "₹"+n.toLocaleString("en-IN");}catch(e){return "₹"+n;}}
 
+/* Owner ne jo product delete kiya, uski id yahan yaad rehti hai (is browser
+   mein bhi, Firestore settings mein bhi) — taaki default/seed product
+   refresh ya reopen par dobara add na ho jaye. */
+var deletedProductIds=lsGet(LS.deletedProducts,[]);
+if(!Array.isArray(deletedProductIds))deletedProductIds=[];
+deletedProductIds=deletedProductIds.filter(function(x){return typeof x==="string"&&x;});
+function isDeletedProductId(id){return !!id&&deletedProductIds.indexOf(String(id))>-1;}
+function rememberDeletedProduct(id){
+  id=String(id||"");if(!id)return;
+  if(deletedProductIds.indexOf(id)===-1)deletedProductIds.push(id);
+  lsSet(LS.deletedProducts,deletedProductIds);
+}
+function forgetDeletedProduct(id){
+  id=String(id||"");if(!id||deletedProductIds.indexOf(id)===-1)return false;
+  deletedProductIds=deletedProductIds.filter(function(x){return x!==id;});
+  lsSet(LS.deletedProducts,deletedProductIds);
+  return true;
+}
 var products=lsGet(LS.products,null);
-if(!Array.isArray(products)||!products.length)products=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+/* Khaali list bhi sahi hai: owner ne saare product delete kiye hon to
+   refresh par default product wapas nahi aane chahiye. Default sirf
+   tab, jab is browser mein pehle kabhi product save hi na hue hon. */
+if(!Array.isArray(products))products=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+products=products.filter(function(p){return p&&!isDeletedProductId(p.id)&&!isDeletedProductId(p._docId);});
 products.forEach(function(p){if(p.active===undefined)p.active=true;if(!Array.isArray(p.images))p.images=p.image?[p.image]:[];if(p.stock===undefined)p.stock=null;if(p.age===undefined)p.age="";});
 var settings=Object.assign({},DEFAULT_SETTINGS,lsGet(LS.settings,{}));if(!settings.whatsapp)settings.whatsapp="9970400154";if(!settings.upiId)settings.upiId=DEFAULT_UPI_ID;
+if(Array.isArray(settings.deletedProductIds))settings.deletedProductIds.forEach(rememberDeletedProduct);
+settings.deletedProductIds=deletedProductIds.slice();
 var orders=[];try{localStorage.removeItem(LS.orders);}catch(e){}/* orders sirf admin Google login ke baad Firebase se aate hain */
 var reviews=lsGet(LS.reviews,[]);if(!Array.isArray(reviews))reviews=[];
 var coupons=lsGet(LS.coupons,[]);if(!Array.isArray(coupons))coupons=[];
@@ -1023,16 +1047,40 @@ function renderProducts(){
       +'<div class="meta">'+esc(p.category||"Toys")+(p.badge?" • "+esc(p.badge):"")+'</div>'
       +'<div class="meta">'+priceHtml(p)+"</div>"+(chips?"<div>"+chips+"</div>":"")+"</div>"
       +'<div class="acts"><button type="button" style="background:#f1eaff;color:#7c3aed" data-edit="'+esc(p.id)+'">✏️ Edit</button>'
-      +'<button type="button" style="background:#ffe9f0;color:#e0245e" data-del="'+esc(p.id)+'">🗑 Delete</button></div></div>';
+      +'<button type="button" style="background:#ffe9f0;color:#e0245e" data-del="'+esc(p.id)+'" aria-label="'+esc(p.name||"Product")+' delete karo">🗑 Delete Karo</button></div></div>';
   }).join("");
   Array.prototype.forEach.call(list.querySelectorAll("[data-edit]"),function(b){b.addEventListener("click",function(){startEdit(b.getAttribute("data-edit"));});});
   Array.prototype.forEach.call(list.querySelectorAll("[data-del]"),function(b){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-del");
-      var p=products.filter(function(x){return x.id===id;})[0];if(!p)return;
-      if(b.getAttribute("data-armed")!=="1"){b.setAttribute("data-armed","1");b.textContent="Pakka delete?";setTimeout(function(){b.removeAttribute("data-armed");b.textContent="🗑 Delete";},3000);return;}
-      products=products.filter(function(x){return x.id!==id;});
-      lsSet(LS.products,products);fbDelete("products",id);renderAll();toast("Product delete ho gaya 🗑");
+      var p=products.filter(function(x){return x.id===id;})[0];if(!p||b.disabled)return;
+      /* Galti se delete na ho, isliye pehle confirm: ek baar aur dabana hai. */
+      if(b.getAttribute("data-armed")!=="1"){
+        b.setAttribute("data-armed","1");
+        b.textContent="⚠️ Pakka Delete? Dobara dabao";
+        b.style.background="#e0245e";b.style.color="#fff";
+        toast("“"+(p.name||"Product")+"” delete karna hai to wahi button ek baar aur dabao ⚠️");
+        setTimeout(function(){
+          if(!b.isConnected||b.disabled)return;
+          b.removeAttribute("data-armed");b.textContent="🗑 Delete Karo";
+          b.style.background="#ffe9f0";b.style.color="#e0245e";
+        },6000);
+        return;
+      }
+      b.disabled=true;b.textContent="Delete ho raha hai…";
+      fbDeleteProduct(p).then(function(res){
+        if(res&&res.ok){
+          products=products.filter(function(x){return x.id!==id&&x._docId!==p._docId;});
+          lsSet(LS.products,products);
+          if($("fId").value===id)resetForm();
+          renderAll();
+          toast("✅ “"+(p.name||"Product")+"” delete ho gaya — customer website se bhi hat gaya 🗑");
+        }else{
+          b.disabled=false;b.removeAttribute("data-armed");b.textContent="🗑 Delete Karo";
+          b.style.background="#ffe9f0";b.style.color="#e0245e";
+          toast("❌ Delete nahi hua: "+((res&&res.msg)||"internet check karke dobara try karo"));
+        }
+      });
     });
   });
 }
@@ -1112,6 +1160,13 @@ $("saveProdBtn").addEventListener("click",function(){
   lsSet(LS.products,products);
   var savedId=id||(products[0]&&products[0].id);
   var saved=products.filter(function(x){return x.id===savedId;})[0];
+  /* Owner khud product save kar raha hai to purana delete-record hata do,
+     warna ye product dobara gayab ho jayega. */
+  if(saved&&(forgetDeletedProduct(saved.id)||forgetDeletedProduct(saved._docId))){
+    settings.deletedProductIds=deletedProductIds.slice();
+    lsSet(LS.settings,settings);
+    fbSet("settings","main",{deletedProductIds:deletedProductIds.slice()});
+  }
   if(saved)fbPushProduct(saved);
   resetForm();renderAll();
 });
@@ -2066,6 +2121,10 @@ $("importFile").addEventListener("change",function(){
       if(Array.isArray(data.reviews))reviews=data.reviews;
       if(Array.isArray(data.coupons))coupons=data.coupons;
       if(data.analytics)lsSet(LS.analytics,data.analytics);
+      /* Owner khud import kar raha hai — import wale product delete-record
+         se hata do, taaki woh live rahen. */
+      products.forEach(function(p){if(p){forgetDeletedProduct(p.id);forgetDeletedProduct(p._docId);}});
+      settings.deletedProductIds=deletedProductIds.slice();
       lsSet(LS.products,products);lsSet(LS.settings,settings);
       lsSet(LS.reviews,reviews);lsSet(LS.coupons,coupons);
       products.forEach(fbPushProduct);coupons.forEach(fbPushCoupon);fbPushSettings();
@@ -2081,6 +2140,8 @@ $("importFile").addEventListener("change",function(){
 /* ---- Firebase Firestore (live sync with customer store) ---- */
 var firebaseConfig={apiKey:"AIzaSyAYvYzF-KhKKAs1qTFolUW8a-bJ2gAC7qU",authDomain:"premium-toys-store.firebaseapp.com",projectId:"premium-toys-store",storageBucket:"premium-toys-store.firebasestorage.app",messagingSenderId:"302550770590",appId:"1:302550770590:web:19f4d0a52b7c38c80bec8f"};
 var db=null,fbSeededProducts=false,fbSeededSettings=false;
+var fbSettingsLoaded=false,fbSettingsExisted=false,fbProductsEmpty=null,fbSeedFlagWritten=false;
+var fbTombstoneDeleteTried={};
 function fbStatus(txt,live){
   var el=$("fbStatus");if(el){el.textContent=txt;el.className="fb-status"+(live?" live":"");}
   var n=$("fbNotice");if(!n)return;
@@ -2104,12 +2165,81 @@ function fbSet(coll,id,data){
     });
 }
 function fbDelete(coll,id){
-  if(!db||!docId(id))return;
-  if(!isAdminUser(authUser)){fbStatus("🔒 Google admin login zaroori hai — delete live nahi gaya");return;}
-  db.collection(coll).doc(docId(id)).delete().catch(function(e){
-    if(e&&e.code==="permission-denied")fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
-    else fbStatus("⚠️ Firebase sync ruka — data is browser mein save hai");
+  if(!db||!docId(id))return Promise.resolve(false);
+  if(!isAdminUser(authUser)){fbStatus("🔒 Google admin login zaroori hai — delete live nahi gaya");return Promise.resolve(false);}
+  return db.collection(coll).doc(docId(id)).delete()
+    .then(function(){fbStatus("🔥 Firebase LIVE — sab sync hai",true);return true;})
+    .catch(function(e){
+      if(e&&e.code==="permission-denied")fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
+      else fbStatus("⚠️ Firebase sync ruka — internet check karo");
+      return false;
+    });
+}
+/* Product ka Firestore doc asal mein delete karo — sirf local list se
+   hatana kaafi nahi, warna snapshot use wapas le aata hai aur customer
+   website par bhi dikhta rehta hai. Doc id aur product id dono try karo,
+   kyunki kuch product ka doc id unki id se alag ho sakta hai.
+   Delete pakka hone ke baad hi deleted-id ka record settings mein likho,
+   taaki seed/default product kabhi dobara add na ho. */
+function fbDeleteProduct(p){
+  if(!p||(!p.id&&!p._docId))return Promise.resolve({ok:false,msg:"product ki id nahi mili"});
+  if(!db)return Promise.resolve({ok:false,msg:"Firebase nahi juda hai — internet check karke page dobara kholo"});
+  if(!isAdminUser(authUser)){
+    fbStatus("🔒 Google admin login zaroori hai — delete live nahi gaya");
+    return Promise.resolve({ok:false,msg:"owner ke Google account se login zaroori hai"});
+  }
+  var docIds=[];
+  [p._docId,p.id].forEach(function(v){
+    var d=docId(v);
+    if(d&&docIds.indexOf(d)===-1)docIds.push(d);
   });
+  return Promise.all(docIds.map(function(d){return db.collection("products").doc(d).delete();}))
+    .then(function(){
+      docIds.forEach(rememberDeletedProduct);
+      if(p.id)rememberDeletedProduct(p.id);
+      settings.deletedProductIds=deletedProductIds.slice();
+      settings.productsSeeded=true;
+      lsSet(LS.settings,settings);
+      fbStatus("🔥 Firebase LIVE — product delete ho gaya",true);
+      /* Record likhna best-effort hai: doc delete ho chuka hai, ye record
+         sirf seed ko dobara add karne se rokta hai. */
+      return fbSet("settings","main",{deletedProductIds:deletedProductIds.slice(),productsSeeded:true})
+        .then(function(){return{ok:true};},function(){return{ok:true};});
+    })
+    .catch(function(e){
+      if(e&&e.code==="permission-denied"){
+        fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
+        return{ok:false,msg:"permission nahi mili — owner ke Google account se login karke try karo"};
+      }
+      fbStatus("⚠️ Firebase sync ruka — internet check karo");
+      return{ok:false,msg:"internet / Firebase ki dikkat hai — dobara try karo"};
+    });
+}
+function fbMarkProductsSeeded(){
+  if(fbSeedFlagWritten)return;
+  fbSeedFlagWritten=true;
+  settings.productsSeeded=true;
+  settings.deletedProductIds=deletedProductIds.slice();
+  lsSet(LS.settings,settings);
+  fbSet("settings","main",{productsSeeded:true,deletedProductIds:deletedProductIds.slice()});
+}
+/* Default product sirf bilkul nayi shop mein ek baar seed hon. Shop pehle
+   se chal rahi ho (settings doc maujood), seed pehle ho chuka ho, ya owner
+   ne kuch delete kiya ho — to khaali product list ka matlab hai owner ne
+   sab delete kiya hai, default wapas kabhi mat daalo. */
+function maybeSeedProducts(){
+  if(fbSeededProducts||!fbSettingsLoaded||fbProductsEmpty!==true)return;
+  fbSeededProducts=true;
+  if(fbSettingsExisted||settings.productsSeeded||deletedProductIds.length){
+    fbMarkProductsSeeded();
+    return;
+  }
+  settings.productsSeeded=true;
+  lsSet(LS.settings,settings);
+  DEFAULT_PRODUCTS.forEach(function(p){
+    if(!isDeletedProductId(p.id))fbSet("products",p.id,p);
+  });
+  fbSet("settings","main",{productsSeeded:true,deletedProductIds:deletedProductIds.slice()});
 }
 function fbPushProduct(p){if(p&&p.id)fbSet("products",p.id,p);}
 function fbPushCoupon(c){if(c&&c.code)fbSet("coupons",c.code,c);}
@@ -2145,15 +2275,37 @@ function startAdminListeners(){
     if($("admin").style.display==="block"){renderStats();renderOrders();renderAnalytics();}
   },fbListenerError));
   fbUnsubs.push(db.collection("products").onSnapshot(function(snap){
-    if(snap.empty&&!fbSeededProducts){
-      fbSeededProducts=true;
-      DEFAULT_PRODUCTS.forEach(function(p){fbSet("products",p.id,p);});
+    if(snap.empty){
+      /* Saare product delete ho gaye hon to list khaali hi rahegi.
+         Default seed sirf bilkul nayi shop mein hoga (maybeSeedProducts). */
+      fbProductsEmpty=true;
+      products=[];
+      lsSet(LS.products,products);
+      if($("admin").style.display==="block")renderProducts();
+      maybeSeedProducts();
       return;
     }
-    if(snap.empty)return;
-    products=snap.docs.map(function(d){var p=d.data()||{};p.id=p.id||d.id;p._docId=d.id;
+    fbProductsEmpty=false;
+    fbSeededProducts=true;
+    if(fbSettingsLoaded&&!settings.productsSeeded)fbMarkProductsSeeded();
+    products=[];
+    snap.docs.forEach(function(d){
+      var p=d.data()||{};p.id=p.id||d.id;p._docId=d.id;
+      if(isDeletedProductId(p.id)||isDeletedProductId(p._docId)){
+        /* Owner delete kar chuka hai, phir bhi doc maujood hai (purani
+           copy ne seed kar diya hoga) — doc asal mein delete kar do,
+           taaki customer website se bhi gayab ho. Ek session mein ek
+           hi baar try karo. */
+        if(!fbTombstoneDeleteTried[d.id]){
+          fbTombstoneDeleteTried[d.id]=true;
+          fbDelete("products",d.id);
+        }
+        return;
+      }
       if(p.active===undefined)p.active=true;if(!Array.isArray(p.images))p.images=p.image?[p.image]:[];
-      if(p.stock===undefined)p.stock=null;if(p.age===undefined)p.age="";return p;});
+      if(p.stock===undefined)p.stock=null;if(p.age===undefined)p.age="";
+      products.push(p);
+    });
     var order={"cube-track-51":0,"pink-mini-fridge":1,"mini-steel-kitchen-set":2};
     products.sort(function(a,b){var oa=order[a.id]!=null?order[a.id]:99,ob=order[b.id]!=null?order[b.id]:99;return oa-ob||String(a.name||"").localeCompare(String(b.name||""));});
     lsSet(LS.products,products);
@@ -2170,20 +2322,39 @@ function startAdminListeners(){
     if($("admin").style.display==="block")renderCoupons();
   },fbListenerError));
   fbUnsubs.push(db.collection("settings").doc("main").onSnapshot(function(doc){
+    /* Pehla settings snapshot hi batata hai ki shop pehle se chal rahi
+       thi ya bilkul nayi hai — usi se default seed ka faisla hota hai. */
+    if(!fbSettingsLoaded){fbSettingsLoaded=true;fbSettingsExisted=!!doc.exists;}
     if(!doc.exists){
       if(!fbSeededSettings){fbSeededSettings=true;fbPushSettings();}
+      maybeSeedProducts();
       return;
     }
     var data=doc.data()||{};
     var editing=["sShopName","sTagline","sWhatsapp","sUpiId","sFollowLink","sGiveawayLink","sDeliveryText","sReturnText","sFaq"].indexOf(document.activeElement&&document.activeElement.id)>-1;
+    /* Deleted product ka record Firestore aur is browser dono se milao —
+       kisi ek jagah ka record khoye to dusri jagah se wapas aa jaye. */
+    var localDeleted=deletedProductIds.slice();
+    if(Array.isArray(data.deletedProductIds))data.deletedProductIds.forEach(rememberDeletedProduct);
     settings=Object.assign({},DEFAULT_SETTINGS,data);
     if(!settings.whatsapp)settings.whatsapp="9970400154";
     if(!settings.upiId)settings.upiId=DEFAULT_UPI_ID;
+    settings.deletedProductIds=deletedProductIds.slice();
     lsSet(LS.settings,settings);
+    var deletedGrew=deletedProductIds.length!==localDeleted.length;
+    if(deletedGrew){
+      products=products.filter(function(p){return !isDeletedProductId(p.id)&&!isDeletedProductId(p._docId);});
+      lsSet(LS.products,products);
+      if($("admin").style.display==="block")renderProducts();
+    }
     /* Purani settings mein UPI ID na ho to ek baar Firestore mein daal do,
        taaki customer checkout par QR turant chalne lage. */
     if(!data.upiId)fbPushSettings();
+    else if(localDeleted.length&&(!Array.isArray(data.deletedProductIds)||data.deletedProductIds.length<deletedProductIds.length)){
+      fbSet("settings","main",{deletedProductIds:deletedProductIds.slice()});
+    }
     if(!editing)renderSettings();
+    maybeSeedProducts();
   },fbListenerError));
 }
 function handleAuthUser(user){
