@@ -1028,21 +1028,38 @@ $("saveProdBtn").addEventListener("click",function(){
    ya Export JSON mein kabhi nahi jaati. Price AI kabhi nahi bharta. */
 function geminiKey(){try{return (localStorage.getItem(LS.geminiKey)||"").trim();}catch(e){return "";}}
 /* Google purane Gemini model band kar deta hai (jaise gemini-2.0-flash band
-   ho gaya). Isliye pehle sabse naya model try karo; model band mile to
-   error mein Google jo naya model bataye, wahi apne aap try kar lo —
-   taaki aage model badle to AI bina code change ke chalta rahe. */
-var GEMINI_MODELS=["gemini-3.8-flash","gemini-2.5-flash"];
-function geminiTry(callFn,models,idx,lastErr){
+   ho gaya), aur naya model aksar "high demand" (503) par busy milta hai.
+   Isliye ek model par rukna nahi hai:
+   - Pehle woh model jo aam taur par khaali milta hai (2.5-flash), phir naya
+     model, phir halka lite model, phir hamesha-chalne-wala latest alias.
+   - Model band (404) mile to error mein Google jo naya model bataye, wahi
+     apne aap list mein jod kar try kar lo.
+   - Model busy/limit (503/429/500) mile to agla model try karo; saare busy
+     milein to 4 second ruk kar poori list ek baar phir try karo — bheed
+     aksar kuch hi second mein chhat jaati hai. */
+var GEMINI_MODELS=["gemini-2.5-flash","gemini-3.8-flash","gemini-2.5-flash-lite","gemini-flash-latest"];
+function geminiBusy(err,msg){
+  return !!err&&([429,500,502,503,504].indexOf(err.status)>-1
+    ||/high demand|overloaded|unavailable|resource.?exhausted|try again later|temporarily/i.test(msg));
+}
+function geminiTry(callFn,models,idx,lastErr,round){
+  round=round||0;
   if(idx>=models.length)throw lastErr||new Error("AI model nahi mila");
   return callFn(models[idx]).catch(function(err){
     var msg=String((err&&err.message)||"");
     var m=msg.match(/use models\/([a-z0-9.\-]+)/i);
     if(m&&models.indexOf(m[1])===-1){
       var next=models.slice();next.splice(idx+1,0,m[1]);
-      return geminiTry(callFn,next,idx+1,err);
+      return geminiTry(callFn,next,idx+1,err,round);
     }
-    if(err&&(err.status===404||/no longer available|not found|not supported/i.test(msg)))
-      return geminiTry(callFn,models,idx+1,err);
+    var band=err&&(err.status===404||/no longer available|not found|not supported/i.test(msg));
+    if(band||geminiBusy(err,msg)){
+      if(idx+1<models.length)return geminiTry(callFn,models,idx+1,err,round);
+      /* Saare model busy — thoda ruk kar ek round aur */
+      if(geminiBusy(err,msg)&&round<1)
+        return new Promise(function(res){setTimeout(res,4000);})
+          .then(function(){return geminiTry(callFn,models,0,err,round+1);});
+    }
     throw err;
   });
 }
@@ -1164,7 +1181,8 @@ function aiErrorMessage(err){
   if(msg==="fetch-fail")return "❌ Is photo link se AI photo nahi padh paya. Google search se copy ki hui link ko browser aksar rok deta hai — internet ki dikkat nahi hai. Photo ko phone mein <b>download karke 📷 Product Photo Upload Karo</b> se upload karo, phir AI button dabao — pakka chalega.";
   if(msg==="gemini-network")return "❌ AI server se connection nahi ho paya. Internet check karke dobara try karo — photo theek hai, dikkat connection ki hai.";
   if(st===400||st===403||/api key/i.test(msg))return "❌ Gemini key galat lag rahi hai. <b>Shop Settings</b> mein jaakar sahi key paste karo — free key yahan milegi: <a href=\"https://aistudio.google.com/apikey\" target=\"_blank\" rel=\"noopener\">aistudio.google.com/apikey</a>";
-  if(st===429)return "⏳ Aaj ki free AI limit khatm ho gayi hai. Kuch der baad ya kal dobara try karo — tab tak detail haath se bhar sakte ho.";
+  if(st===503||/high demand|overloaded/i.test(msg))return "⏳ <b>AI server par abhi bahut bheed hai</b> (Google ki taraf se) — aapki photo aur key dono theek hain, galti aapki nahi hai. <b>1-2 minute ruk kar dobara button dabao</b>, detail bhar jayegi. Tab tak chaaho to detail haath se bhar sakte ho.";
+  if(st===429||/resource.?exhausted/i.test(msg))return "⏳ Free AI ki limit ya bheed ho gayi hai. Kuch der baad dobara try karo — tab tak detail haath se bhar sakte ho.";
   if(/no longer available|not found/i.test(msg))return "❌ AI ka model badal gaya hai aur naya model abhi nahi mila. Kuch der baad dobara try karo — tab tak detail haath se bhar do.";
   if(/failed to fetch|network/i.test(msg))return "❌ Internet connection nahi mila. Internet check karke dobara try karo.";
   return "❌ AI detail nahi bhar paya ("+esc(msg.slice(0,120))+"). Dobara try karo, ya detail haath se bhar do.";
