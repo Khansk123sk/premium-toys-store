@@ -1600,8 +1600,24 @@ var DEFAULT_PRODUCTS = [
 ];
 function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
 function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ toast("Storage full hai — photo chhoti rakho ya purane orders saaf karo."); return false; } }
-var products = lsGet(LS.products, null);
-if(!Array.isArray(products) || !products.length) products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+/* Demo/sample product kabhi website par nahi dikhega — sirf asli products.
+   Pehchan: demo/sample flag, id/naam/category mein demo/sample shabd, ya
+   reference image wale nakli naam. Admin ke asli naye products isse nahi rukte. */
+function isDemoProduct(p){
+  if(!p) return false;
+  if(p.demo === true || p.isDemo === true || p.sample === true || p.isSample === true) return true;
+  var id = String(p.id || "").toLowerCase();
+  var name = String(p.name || "").toLowerCase().trim().replace(/\s+/g, " ");
+  var cat = String(p.category || "").toLowerCase();
+  if(/(^|[-_\s])(demo|sample)([-_\s]|$)/.test(id)) return true;
+  if(/\b(demo|sample)\b/.test(name) || /\b(demo|sample)\b/.test(cat)) return true;
+  return ["remote control sports car", "soft teddy bear", "dinosaur toy"].indexOf(name) >= 0;
+}
+function withoutDemoProducts(list){
+  return (Array.isArray(list) ? list : []).filter(function(p){ return !isDemoProduct(p); });
+}
+var products = withoutDemoProducts(lsGet(LS.products, null));
+if(!products.length) products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
 products.forEach(function(p, i){
   if(p.active === undefined) p.active = true;
   if(!p.ageGroup) p.ageGroup = "3+ saal";
@@ -1754,7 +1770,7 @@ function randomCode(len){
 function newOrderId(){ return "ORD" + randomCode(12); }
 function newReviewId(){ return "rev-" + Date.now().toString(36) + "-" + randomCode(8).toLowerCase(); }
 function byId(id){ return products.filter(function(p){ return p.id===id; })[0]; }
-function activeProducts(){ return products.filter(function(p){ return p.active !== false; }); }
+function activeProducts(){ return products.filter(function(p){ return p.active !== false && !isDemoProduct(p); }); }
 function waNumber(){
   var d = String(settings.whatsapp||"").replace(/\D/g,"");
   if(!d) return "";
@@ -4993,10 +5009,24 @@ function initFirebase(){
       cloudProductIds.push(doc.id);
       list.push(normalizeProduct(Object.assign({ id:doc.id }, doc.data()), list.length));
     });
+    /* Firestore mein pada demo/sample product website par kabhi nahi aayega.
+       cloudProductIds mein uski id rehti hai, isliye admin ke agle product
+       save par woh document Firestore se bhi hamesha ke liye delete ho jayega. */
+    var hadCloudDocs = list.length > 0;
+    list = withoutDemoProducts(list);
     if(list.length){
       list.sort(function(a, b){ return (a.sortOrder || 0) - (b.sortOrder || 0); });
       if(JSON.stringify(list) !== JSON.stringify(products)){
         products = list;
+        lsSet(LS.products, products);
+        refreshStoreFromCloud();
+        refreshAdminFromCloud(["products"]);
+      }
+    } else if(hadCloudDocs){
+      /* Cloud mein sirf demo product tha — asli 3 toys hi dikhenge. */
+      var defaults = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      if(JSON.stringify(defaults) !== JSON.stringify(products)){
+        products = defaults;
         lsSet(LS.products, products);
         refreshStoreFromCloud();
         refreshAdminFromCloud(["products"]);
