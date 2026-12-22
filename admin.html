@@ -1026,7 +1026,7 @@ function renderOrders(){
     if(paymentFilter==="UPI"&&!isUpiOrder(x.o))return false;
     if(paymentFilter==="COD"&&isUpiOrder(x.o))return false;
     if(!q)return true;
-    var hay=[x.o.id,x.o.name,x.o.customerName,x.o.phone,x.o.mobile,orderUtr(x.o),orderPay(x.o).label].join(" ").toLowerCase();
+    var hay=[x.o.id,x.o.name,x.o.customerName,x.o.phone,x.o.mobile,x.o.customerEmail,orderUtr(x.o),orderPay(x.o).label].join(" ").toLowerCase();
     return hay.indexOf(q)>-1;
   });
   if(!orders.length){
@@ -1059,6 +1059,7 @@ function renderOrders(){
       +'<span class="st '+stCls+'">'+esc(STATUS_LABEL[o.status]||o.status)+"</span></div>"
       +'<div class="oline">👤 <b>'+esc(o.name||o.customerName||"Customer")+"</b>"
       +((o.phone||o.mobile)?' &nbsp;•&nbsp; 📱 <b>'+esc(o.phone||o.mobile)+"</b>":"")+"</div>"
+      +(o.customerEmail?'<div class="oline">🔐 Customer Account: <b>'+esc(o.customerEmail)+"</b></div>":"")
       +(addr?'<div class="oline">🏠 '+esc(addr)+"</div>":"")
       +(o.coupon?'<div class="oline">🎟 Coupon: <b>'+esc(o.coupon)+"</b></div>":"")
       +itemsHtml
@@ -2813,6 +2814,7 @@ function renderAnalytics(){
     add_to_cart:"Cart mein daala 🛒",wishlist_add:"Wishlist mein daala ❤️",
     wishlist_remove:"Wishlist se hataya",checkout_start:"Checkout shuru kiya 🧾",
     order_placed:"Order place kiya 🎉",review_submitted:"Review likha ⭐",
+    customer_login:"Login kiya 🔐",customer_signup:"Naya account banaya (Sign Up) 🎉",
     share_click:"Share dabaiya",coupon_applied:"Coupon lagaya 🎟️",
     pin_check:"PIN code check kiya",order_track:"Order track kiya 📦"};
   function ago(ts){

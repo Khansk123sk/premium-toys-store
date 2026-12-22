@@ -892,6 +892,27 @@ html[data-theme="midnight"]{color-scheme:dark;--bg:#130a26;--surface:#201240;--s
   font-size:14px;font-weight:700;line-height:1.6;color:var(--dim);text-align:left}
 .admin-auth-email{display:inline-flex;align-items:center;gap:8px;border-radius:14px;border:1px solid var(--border);
   background:var(--surface);padding:10px 16px;font-weight:900;color:var(--dim);overflow-wrap:anywhere}
+/* customer login / sign up (sirf buy karte time gate) */
+.auth-btn{display:flex;align-items:center;gap:7px;min-height:46px;padding:10px 14px;border-radius:14px;
+  background:var(--surface-alt);color:var(--grad-c);font-size:14px;font-weight:900;max-width:11rem}
+.auth-btn .auth-word{display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:640px){.auth-btn .auth-word{display:inline}}
+@media (max-width:480px){.auth-btn{min-height:40px;padding:8px 10px}}
+.auth-body{flex:1;overflow-y:auto;padding:20px}
+.auth-intro{font-weight:700;color:var(--dim);line-height:1.6}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0 6px;padding:5px;
+  border-radius:16px;background:var(--surface-alt)}
+.auth-tabs button{border-radius:12px;padding:11px;font-weight:900;color:var(--dim)}
+.auth-tabs button[aria-selected="true"]{background:var(--surface);color:var(--grad-c);
+  box-shadow:0 6px 16px -8px rgba(94,0,214,.5)}
+.auth-or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:var(--dim);font-weight:900;font-size:13px}
+.auth-or:before,.auth-or:after{content:"";flex:1;border-top:1px solid var(--border)}
+.auth-form{display:grid;gap:14px;margin-top:14px}
+.auth-submit{width:100%}
+.auth-link{justify-self:center;padding:8px 12px;font-weight:900;color:var(--grad-c);text-decoration:underline}
+.auth-ok{margin-top:16px;border-radius:16px;background:#e7f8ee;padding:12px 16px;font-weight:700;color:#14532d;line-height:1.6}
+@media (prefers-color-scheme:dark){.auth-ok{background:#052e16;color:#bbf7d0}}
+.auth-note{margin-top:16px;font-size:13px;font-weight:700;color:var(--dim);line-height:1.6;text-align:center}
 .wa-confirm-note{margin:20px auto 0;max-width:34rem;border-radius:18px;background:#e7f8ee;
   border:1px solid #b7e4c7;padding:16px 18px;font-weight:700;line-height:1.6;color:#14532d;text-align:left}
 @media (prefers-color-scheme:dark){.wa-confirm-note{background:#052e16;border-color:#166534;color:#bbf7d0}}
@@ -1603,6 +1624,9 @@ document.documentElement.setAttribute("data-theme",
         <button data-hnav="contact">Contact</button>
       </nav>
       <div class="header-right">
+        <button class="auth-btn" id="headerAuth" aria-label="Login ya Sign Up karo">
+          <span id="authIcon"></span><span class="auth-word" id="authWord">Login</span>
+        </button>
         <button class="icon-btn search-circle" id="headerSearch" aria-label="Toy search karo">
           <span id="searchIcon"></span>
         </button>
@@ -2501,7 +2525,9 @@ function buyNow(id, qty){
   /* Cart mein rakha saaman alag rahega — Buy Now sirf is product ka
      checkout kholega, cart saaf ya add nahi hoga. */
   buyNowLine = { id: id, qty: Math.min(20, Math.max(1, qty || 1)) };
-  closeOverlay(); view = "checkout"; renderView(); window.scrollTo(0,0);
+  /* Buy karna hai to pehle login — dekhna/cart bina login ke chalta hai. */
+  if(typeof goToCheckout === "function") goToCheckout({ type:"buyNow", id:id, qty:buyNowLine.qty });
+  else { closeOverlay(); view = "checkout"; renderView(); window.scrollTo(0,0); }
 }
 function setQty(id, qty){
   if(qty <= 0) delete cart[id]; else cart[id] = Math.min(20, qty);
@@ -3215,7 +3241,12 @@ function renderBottomNav(){
   document.getElementById("navWish").addEventListener("click", openWishlist);
 }
 function renderView(){
-  if(view === "checkout") renderCheckout();
+  if(view === "checkout" && typeof customerLoggedIn === "function" && !customerLoggedIn()){
+    /* Seedha checkout khule tab bhi login gate — Place Order bina login nahi. */
+    view = "home"; renderHome();
+    if(typeof openAuthGate === "function") openAuthGate(pendingCheckoutIntent());
+  }
+  else if(view === "checkout") renderCheckout();
   else if(view === "success" && lastOrder) renderSuccess();
   else { view = "home"; renderHome(); }
   /* Checkout par reference jaisa sirf purple top bar dikhe, site header nahi. */
@@ -3845,7 +3876,8 @@ function openCart(){
   var goBtn = document.getElementById("goCheckout");
   if(goBtn) goBtn.addEventListener("click", function(){
     buyNowLine = null;
-    closeOverlay(); view = "checkout"; renderView(); window.scrollTo(0,0);
+    if(typeof goToCheckout === "function") goToCheckout({ type:"cart" });
+    else { closeOverlay(); view = "checkout"; renderView(); window.scrollTo(0,0); }
   });
   Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-cq]"), function(b){
     b.addEventListener("click", function(){
@@ -3904,6 +3936,8 @@ function renderCheckout(){
     + '<h1 class="font-display">Checkout</h1>'
     + '<span class="secure-pill">' + icon("shield",20) + 'Secure Checkout</span></div>'
     + '<p class="sub">Bas address bhar do aur UPI QR se payment karke order pakka karo.'
+    + (typeof customerAccountEmail === "function" && customerAccountEmail()
+        ? ' <strong style="color:var(--green)">✓ Login hai: ' + esc(customerAccountEmail()) + '</strong>' : '')
     + (profile.name ? ' <strong style="color:var(--green)">✓ Aapki saved jaankari bhar di hai — check karke order karo.</strong>' : '')
     + '</p>'
     + '<div class="co-grid"><form id="checkoutForm" novalidate style="display:grid;gap:16px">'
@@ -3922,7 +3956,7 @@ function renderCheckout(){
           + '</span></span></div>'
         : '')
     + '<div class="form-grid'+(hasSavedAddr ? ' hidden' : '')+'" id="coFields">'
-    + '<div class="field"><label for="coName">Poora Naam *</label><input class="input" id="coName" value="'+esc(profile.name || "")+'" autocomplete="name" placeholder="e.g. Priya Sharma"></div>'
+    + '<div class="field"><label for="coName">Poora Naam *</label><input class="input" id="coName" value="'+esc(profile.name || (typeof customerDisplayName === "function" ? customerDisplayName() : ""))+'" autocomplete="name" placeholder="e.g. Priya Sharma"></div>'
     + '<div class="field"><label for="coPhone">Mobile Number *</label><input class="input" id="coPhone" value="'+esc(profile.mobile || "")+'" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"><p class="help" style="margin-top:6px;font-size:13px;font-weight:700;color:var(--dim)">📱 WhatsApp wala number likho — order confirmation ka message isi number par aayega.</p></div>'
     + '<div class="field full"><label for="coAddress">Poora Address *</label><textarea class="input" id="coAddress" rows="3" autocomplete="street-address" placeholder="Ghar number, gali, area, landmark…">'+esc(profile.address || "")+'</textarea></div>'
     + '<div class="field"><label for="coCity">Sheher (City) *</label><input class="input" id="coCity" value="'+esc(profile.city || "")+'" autocomplete="address-level2" placeholder="e.g. Lucknow"></div>'
@@ -4077,6 +4111,11 @@ function renderCheckout(){
   syncPaymentUi();
   document.getElementById("checkoutForm").addEventListener("submit", function(e){
     e.preventDefault();
+    /* Aakhri taala: login ke bina Place Order kisi raaste se nahi hoga. */
+    if(typeof customerLoggedIn === "function" && !customerLoggedIn()){
+      if(typeof openAuthGate === "function") openAuthGate(pendingCheckoutIntent());
+      return;
+    }
     var name = document.getElementById("coName").value.trim();
     var phone = document.getElementById("coPhone").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
     var address = document.getElementById("coAddress").value.trim();
@@ -4120,6 +4159,8 @@ function renderCheckout(){
       utr: paymentMethod === "UPI QR" ? utr : "",
       upiId: paymentMethod === "UPI QR" ? ownerUpiId() : "",
       total: t.total, porItems: t.por, status: "New",
+      customerEmail: (typeof customerAccountEmail === "function" ? customerAccountEmail() : ""),
+      customerUid: (typeof customerAccountUid === "function" ? customerAccountUid() : ""),
       history: [{ status: "New", at: nowIso }]
     };
     orders.unshift(order);
@@ -4195,6 +4236,344 @@ function renderSuccess(){
     + '</div></main>';
   document.getElementById("shopMore").addEventListener("click", function(){ scrollToId("shop"); });
   document.getElementById("trackMine").addEventListener("click", openOrders);
+}
+</script>
+<script>
+"use strict";
+/* ---------- customer login / sign up ----------
+   Website bina login ke seedha khulti hai — products, search, wishlist,
+   cart sab bina login. Login gate SIRF buy karte time hai: Buy Now ya
+   cart se checkout par jaate hi pehle Login/Sign Up aayega, login ke baad
+   customer wapas wahi checkout par pahunchega, cart/product jaisa tha
+   waisa rahega. Ye customer login admin NAHI hai — Seller Area pehle
+   jaisa PIN + sirf owner Google account se hi khulta hai. */
+var PENDING_CHECKOUT_KEY = "toysStore.pendingCheckout.v1";
+var authGateIntent = null;   /* login ke baad kahan jaana hai */
+var authGateOpen = false;
+var authTab = "login";       /* login | signup */
+var authBusy = false;
+function customerUser(){ return (typeof authUser !== "undefined") ? authUser : null; }
+function customerLoggedIn(){ return !!customerUser(); }
+function customerAuthReady(){ return (typeof authReady !== "undefined") ? !!authReady : false; }
+function customerAccountEmail(){
+  var u = customerUser(); return u && u.email ? String(u.email) : "";
+}
+function customerAccountUid(){
+  var u = customerUser(); return u && u.uid ? String(u.uid) : "";
+}
+function customerDisplayName(){
+  var u = customerUser();
+  if(u && u.displayName) return String(u.displayName);
+  var em = customerAccountEmail();
+  return em ? em.split("@")[0] : "";
+}
+function savePendingIntent(intent){
+  try{
+    if(intent){
+      intent = Object.assign({}, intent, { ts: Date.now() });
+      localStorage.setItem(PENDING_CHECKOUT_KEY, JSON.stringify(intent));
+    } else localStorage.removeItem(PENDING_CHECKOUT_KEY);
+  }catch(e){}
+}
+function loadPendingIntent(){
+  try{
+    var raw = localStorage.getItem(PENDING_CHECKOUT_KEY);
+    var it = raw ? JSON.parse(raw) : null;
+    if(!it || (it.type !== "cart" && it.type !== "buyNow")) return null;
+    /* Purana intent (30 minute se zyada) bhool jao — warna dinon baad
+       page khulte hi customer seedha checkout par kud jayega. Google
+       redirect se wapsi kuch minute mein hoti hai, woh ismein aa jati hai. */
+    if(!it.ts || Date.now() - it.ts > 30 * 60 * 1000){
+      localStorage.removeItem(PENDING_CHECKOUT_KEY);
+      return null;
+    }
+    return it;
+  }catch(e){ return null; }
+}
+function pendingCheckoutIntent(){
+  if(buyNowLine) return { type:"buyNow", id:buyNowLine.id, qty:buyNowLine.qty };
+  return { type:"cart" };
+}
+function goToCheckout(intent){
+  if(customerLoggedIn()){
+    savePendingIntent(null);
+    closeOverlay(); view = "checkout"; renderView(); window.scrollTo(0,0);
+    return;
+  }
+  openAuthGate(intent || pendingCheckoutIntent());
+}
+function continueAfterLogin(){
+  var intent = authGateIntent || loadPendingIntent();
+  authGateIntent = null;
+  savePendingIntent(null);
+  closeOverlay();
+  if(intent){
+    if(intent.type === "buyNow" && intent.id && byId(intent.id)){
+      buyNowLine = { id:intent.id, qty:Math.min(20, Math.max(1, intent.qty || 1)) };
+    } else if(intent.type === "cart"){
+      buyNowLine = null;
+    }
+    view = "checkout"; renderView(); window.scrollTo(0,0);
+  } else if(view === "checkout"){
+    renderView();
+  }
+}
+function authErrorHindi(err){
+  var code = err && err.code ? String(err.code) : "";
+  if(code === "auth/invalid-email") return "Email sahi nahi lag raha — email check karke phir likho.";
+  if(code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password")
+    return "Email ya password galat hai. Password bhool gaye ho to neeche 'Password bhool gaye?' dabao, ya naya account banane ke liye Sign Up karo.";
+  if(code === "auth/email-already-in-use")
+    return "Is email se pehle se account hai — Sign Up ki jagah Login karo, ya 'Password bhool gaye?' se naya password bana lo.";
+  if(code === "auth/weak-password")
+    return "Password kamzor hai — kam se kam 6 akshar ka password rakho, number bhi mila lo to aur pakka hoga.";
+  if(code === "auth/too-many-requests")
+    return "Bahut baar galat try ho gaya — thodi der ruk kar phir try karo, ya 'Password bhool gaye?' se naya password bana lo.";
+  if(code === "auth/network-request-failed")
+    return "Internet nahi chal raha — connection check karke phir try karo.";
+  if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request")
+    return "Google login wali window band ho gayi — phir se try karo.";
+  if(code === "auth/popup-blocked")
+    return "Browser ne Google login window rok di — ek baar phir try karo, ya email-password se login karo.";
+  if(code === "auth/unauthorized-domain")
+    return "Is website address par Google login abhi allowed nahi hai — email-password se login karo.";
+  if(code === "auth/operation-not-allowed")
+    return "Ye login tareeka abhi band hai — dusra tareeka try karo.";
+  if(code === "auth/account-exists-with-different-credential")
+    return "Is email se pehle dusre tareeke se account bana hai — email-password se login karo ya password reset karo.";
+  return "Login nahi ho paya — jaankari check karke phir try karo.";
+}
+function setAuthMsg(html, isError){
+  var el = document.getElementById("authMsg");
+  if(el) el.innerHTML = html ? '<p class="' + (isError ? "err-box" : "auth-ok") + '" role="alert">' + html + '</p>' : "";
+}
+function setAuthBusy(busy, label){
+  authBusy = busy;
+  ["authGoogleBtn","authSubmitBtn"].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.disabled = busy;
+  });
+  var sb = document.getElementById("authSubmitBtn");
+  if(sb && label) sb.textContent = label;
+}
+function openAuthGate(intent){
+  authGateIntent = intent || null;
+  if(intent) savePendingIntent(intent);
+  if(customerLoggedIn()){ continueAfterLogin(); return; }
+  authGateOpen = true;
+  var checking = !customerAuthReady();
+  var forOrder = !!intent;
+  openOverlay('<div class="drawer animate-pop" role="dialog" aria-modal="true" aria-label="Login ya Sign Up">'
+    + '<div class="drawer-head"><h2 class="font-display">' + (forOrder ? "Order Karne Ke Liye Login Karo" : "Login / Sign Up") + '</h2>'
+    + '<button class="close-soft" id="authClose" aria-label="Band karo">' + icon("x",24) + '</button></div>'
+    + '<div class="auth-body">'
+    + '<p class="auth-intro">' + (forOrder
+        ? "Toy dekhna aur cart mein dalna bina login ke hota hai. <b>Order pakka karne ke liye</b> bas ek baar login kar lo — login ke baad seedha wapas checkout par aa jaoge, cart jaisa hai waisa rahega."
+        : "Login kar lo to order karna asaan hoga — checkout par naam-email pehle se bhara milega.")
+    + '</p>'
+    + (checking
+        ? '<p class="auth-intro" style="margin-top:18px;font-weight:900">Login check ho raha hai… 🔍</p><div id="authMsg"></div>'
+        : '<button class="google-btn" id="authGoogleBtn" style="margin-top:18px">'
+          + '<span class="g-mark" aria-hidden="true">G</span>Google Se Login Karo</button>'
+          + '<div class="auth-or">YA EMAIL SE</div>'
+          + '<div class="auth-tabs" role="tablist" aria-label="Login ya Sign Up">'
+          + '<button type="button" role="tab" id="authTabLogin" aria-selected="' + (authTab === "login") + '">Login</button>'
+          + '<button type="button" role="tab" id="authTabSignup" aria-selected="' + (authTab === "signup") + '">Sign Up — Naya Account</button>'
+          + '</div>'
+          + '<form class="auth-form" id="authForm" novalidate>'
+          + (authTab === "signup"
+              ? '<div class="field"><label for="authName">Aapka Naam *</label>'
+                + '<input class="input" id="authName" autocomplete="name" placeholder="e.g. Priya Sharma" value="' + esc(profile.name || "") + '"></div>'
+              : '')
+          + '<div class="field"><label for="authEmail">Email *</label>'
+          + '<input class="input" id="authEmail" type="email" autocomplete="email" placeholder="e.g. priya@gmail.com"></div>'
+          + '<div class="field"><label for="authPass">Password *</label>'
+          + '<input class="input" id="authPass" type="password" autocomplete="' + (authTab === "signup" ? "new-password" : "current-password") + '" placeholder="'
+          + (authTab === "signup" ? "Kam se kam 6 akshar ka password banao" : "Apna password likho") + '"></div>'
+          + '<div id="authMsg"></div>'
+          + '<button class="btn-grad auth-submit" type="submit" id="authSubmitBtn">'
+          + (authTab === "signup" ? "Sign Up Karo — Account Banao" : "Login Karo") + '</button>'
+          + (authTab === "login"
+              ? '<button class="auth-link" type="button" id="authForgot">Password bhool gaye?</button>'
+              : '<p class="auth-note">Pehle se account hai? Upar <b>Login</b> dabao.</p>')
+          + '</form>'
+          + '<p class="auth-note">🔒 Login yaad rahega — baar-baar login nahi karna padega.<br>'
+          + 'Website dekhne ke liye login zaroori nahi hai, sirf order karne ke liye hai.</p>')
+    + '</div></div>');
+  document.getElementById("authClose").addEventListener("click", function(){
+    authGateOpen = false;
+    authGateIntent = null;
+    savePendingIntent(null);
+    closeOverlay();
+  });
+  if(checking) return;
+  document.getElementById("authTabLogin").addEventListener("click", function(){
+    if(authTab !== "login"){ authTab = "login"; openAuthGate(authGateIntent); }
+  });
+  document.getElementById("authTabSignup").addEventListener("click", function(){
+    if(authTab !== "signup"){ authTab = "signup"; openAuthGate(authGateIntent); }
+  });
+  document.getElementById("authGoogleBtn").addEventListener("click", customerGoogleLogin);
+  var forgot = document.getElementById("authForgot");
+  if(forgot) forgot.addEventListener("click", customerPasswordReset);
+  document.getElementById("authForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(authTab === "signup") customerEmailSignup();
+    else customerEmailLogin();
+  });
+  var em = document.getElementById("authEmail");
+  if(em) setTimeout(function(){ try{ em.focus({ preventScroll:true }); }catch(e){} }, 80);
+}
+function authUnavailable(){
+  setAuthMsg("Login abhi load nahi ho paya — internet check karke page refresh karo, phir try karo.", true);
+}
+function afterCustomerLogin(kind){
+  /* Analytics mein sirf "login hua" jayega — email/naam kabhi nahi. */
+  trackEvent(kind === "signup" ? "customer_signup" : "customer_login", {});
+  var u = customerUser();
+  if(u && u.displayName && !profile.name){
+    profile.name = String(u.displayName);
+    lsSet(LS.profile, profile);
+  }
+  toast("Login ho gaya ✓" + (customerDisplayName() ? " Namaste, " + customerDisplayName() + "!" : ""));
+  authGateOpen = false;
+  continueAfterLogin();
+}
+function customerGoogleLogin(){
+  if(authBusy) return;
+  if(typeof auth === "undefined" || !auth || typeof firebase === "undefined"){ authUnavailable(); return; }
+  setAuthMsg("");
+  setAuthBusy(true);
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt:"select_account" });
+  auth.signInWithPopup(provider).then(function(){
+    setAuthBusy(false);
+    afterCustomerLogin("login");
+  }).catch(function(err){
+    setAuthBusy(false);
+    var code = err && err.code ? String(err.code) : "";
+    /* Mobile par popup band/block ho to redirect se login — wapas aane par
+       pending checkout intent localStorage se mil jayega, cart bhi bacha hai. */
+    if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"
+        || code === "auth/web-storage-unsupported"){
+      setAuthMsg("Google login ke liye page khul raha hai — login karke wapas yahin aa jaoge, cart surakshit hai…", false);
+      auth.signInWithRedirect(provider).catch(function(e2){
+        setAuthMsg(esc(authErrorHindi(e2)), true);
+      });
+      return;
+    }
+    setAuthMsg(esc(authErrorHindi(err)), true);
+  });
+}
+function readAuthFields(needName){
+  var nameEl = document.getElementById("authName");
+  var name = nameEl ? nameEl.value.trim() : "";
+  var email = document.getElementById("authEmail").value.trim();
+  var pass = document.getElementById("authPass").value;
+  if(needName && name.length < 2){ setAuthMsg("Apna naam likho.", true); return null; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setAuthMsg("Sahi email likho — e.g. priya@gmail.com", true); return null; }
+  if(pass.length < 6){ setAuthMsg("Password kam se kam 6 akshar ka rakho.", true); return null; }
+  return { name:name, email:email, pass:pass };
+}
+function customerEmailLogin(){
+  if(authBusy) return;
+  if(typeof auth === "undefined" || !auth){ authUnavailable(); return; }
+  var f = readAuthFields(false);
+  if(!f) return;
+  setAuthMsg("");
+  setAuthBusy(true, "Login ho raha hai…");
+  auth.signInWithEmailAndPassword(f.email, f.pass).then(function(){
+    setAuthBusy(false, "Login Karo");
+    afterCustomerLogin("login");
+  }).catch(function(err){
+    setAuthBusy(false, "Login Karo");
+    setAuthMsg(esc(authErrorHindi(err)), true);
+  });
+}
+function customerEmailSignup(){
+  if(authBusy) return;
+  if(typeof auth === "undefined" || !auth){ authUnavailable(); return; }
+  var f = readAuthFields(true);
+  if(!f) return;
+  setAuthMsg("");
+  setAuthBusy(true, "Account ban raha hai…");
+  auth.createUserWithEmailAndPassword(f.email, f.pass).then(function(result){
+    var u = result && result.user;
+    var done = function(){
+      setAuthBusy(false, "Sign Up Karo — Account Banao");
+      if(!profile.name){ profile.name = f.name; lsSet(LS.profile, profile); }
+      afterCustomerLogin("signup");
+    };
+    if(u && u.updateProfile) u.updateProfile({ displayName:f.name }).then(done, done);
+    else done();
+  }).catch(function(err){
+    setAuthBusy(false, "Sign Up Karo — Account Banao");
+    setAuthMsg(esc(authErrorHindi(err)), true);
+  });
+}
+function customerPasswordReset(){
+  if(authBusy) return;
+  if(typeof auth === "undefined" || !auth){ authUnavailable(); return; }
+  var email = document.getElementById("authEmail").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setAuthMsg("Pehle upar apna email likho, phir 'Password bhool gaye?' dabao — usi email par naya password banane ka link bhejenge.", true);
+    return;
+  }
+  setAuthBusy(true);
+  auth.sendPasswordResetEmail(email).then(function(){
+    setAuthBusy(false);
+    setAuthMsg("✅ Password badalne ka link <b>" + esc(email) + "</b> par bhej diya hai. Email kholkar naya password banao, phir yahan login karo. Email na dikhe to Spam folder bhi dekho.", false);
+  }).catch(function(err){
+    setAuthBusy(false);
+    var code = err && err.code ? String(err.code) : "";
+    if(code === "auth/user-not-found")
+      setAuthMsg("Is email se koi account nahi mila — email check karo, ya upar <b>Sign Up</b> karke naya account banao.", true);
+    else setAuthMsg(esc(authErrorHindi(err)), true);
+  });
+}
+function customerLogout(){
+  function done(){
+    authGateIntent = null;
+    savePendingIntent(null);
+    closeOverlay();
+    if(view === "checkout"){ view = "home"; renderView(); }
+    updateAuthHeader();
+    toast("Logout ho gaya. Website dekh sakte ho, order ke liye phir login karna hoga.");
+  }
+  /* Logout par admin bhi band — owner login customer logout se khula na rahe. */
+  if(typeof adminUnlocked !== "undefined") adminUnlocked = false;
+  if(typeof stopAdminCloudListeners === "function") stopAdminCloudListeners();
+  if(typeof auth !== "undefined" && auth) auth.signOut().then(done, done);
+  else done();
+}
+function updateAuthHeader(){
+  var word = document.getElementById("authWord");
+  var btn = document.getElementById("headerAuth");
+  if(!word || !btn) return;
+  if(customerLoggedIn()){
+    var nm = customerDisplayName();
+    word.textContent = nm ? nm.split(/\s+/)[0] : "Account";
+    btn.setAttribute("aria-label", "Login hai: " + customerAccountEmail() + " — account dekho");
+  } else {
+    word.textContent = "Login";
+    btn.setAttribute("aria-label", "Login ya Sign Up karo");
+  }
+}
+/* Firebase auth state badle tab firebase wala code ye bulata hai. */
+function onCustomerAuthChanged(){
+  updateAuthHeader();
+  if(customerLoggedIn()){
+    /* Google redirect se wapas aaye hon to pending checkout par le jao. */
+    var pending = loadPendingIntent();
+    if(authGateOpen){ authGateOpen = false; continueAfterLogin(); }
+    else if(pending && !authGateIntent){
+      authGateIntent = pending;
+      continueAfterLogin();
+    }
+  } else if(authGateOpen){
+    /* "Login check ho raha hai" wali haalat se asal form par aao. */
+    openAuthGate(authGateIntent);
+  }
 }
 </script>
 <script>
@@ -4480,6 +4859,7 @@ function adminAnalytics(){
   var labels = { page_view:"Website khuli (page view)", product_view:"Product dekha",
     add_to_cart:"Cart mein add kiya", checkout_start:"Checkout shuru kiya",
     order_placed:"Order place kiya 🎉", review_submitted:"Review likha ⭐",
+    customer_login:"Login kiya 🔐", customer_signup:"Naya account banaya (Sign Up) 🎉",
     wishlist_add:"Wishlist mein add kiya ❤️", wishlist_remove:"Wishlist se hataya",
     heartbeat:"Website par hai", share_click:"Share dabaiya",
     coupon_applied:"Coupon lagaya 🎟️", pin_check:"PIN code check kiya",
@@ -4701,6 +5081,7 @@ function adminOrders(){
                   + '<span>' + (i.price == null ? "Price on Request" : inr(i.price * i.qty)) + '</span></li>';
               }).join("") + '</ul>'
             + '<div class="order-addr"><p class="b">👤 ' + esc(o.name) + ' • 📱 ' + esc(o.mobile) + '</p>'
+            + (o.customerEmail ? '<p>🔐 Customer Account: ' + esc(o.customerEmail) + '</p>' : '')
             + '<p class="d">📍 ' + esc(addr) + '</p>'
             + (o.note ? '<p class="d">Note: ' + esc(o.note) + '</p>' : '')
             + '<p class="sm">' + esc(paymentLabel(o))
@@ -5267,11 +5648,14 @@ function menuItemHtml(action, ico, title, sub, badge){
     + '<span class="mi-chev">'+icon("chevR",20)+'</span></button>';
 }
 function openMenu(){
-  var who = profile.name ? profile.name : "Namaste! 👋";
-  var whoSub = profile.name
+  var acctName = (typeof customerDisplayName === "function") ? customerDisplayName() : "";
+  var acctEmail = (typeof customerAccountEmail === "function") ? customerAccountEmail() : "";
+  var who = acctName || profile.name || "Namaste! 👋";
+  var whoSub = acctEmail ? acctEmail
+    : profile.name
     ? (profile.mobile ? "📱 " + profile.mobile : "Aapka account")
     : (settings.shopName || "Premium Toys Store");
-  var initial = profile.name ? esc(profile.name.trim().charAt(0).toUpperCase()) : icon("user",26);
+  var initial = who && who !== "Namaste! 👋" ? esc(who.trim().charAt(0).toUpperCase()) : icon("user",26);
   openOverlay('<div class="drawer left animate-pop" role="dialog" aria-modal="true" aria-label="Menu">'
     + '<div class="menu-head"><span class="menu-avatar font-display">'+initial+'</span>'
     + '<span class="who"><span class="n font-display">'+esc(who)+'</span>'
@@ -5279,6 +5663,9 @@ function openMenu(){
     + '<button class="menu-close" id="menuClose" aria-label="Menu band karo">'+icon("x",22)+'</button></div>'
     + '<div class="menu-list">'
     + '<p class="menu-sec">Mera Account</p>'
+    + (acctEmail
+        ? menuItemHtml("logout","user","Logout Karo", acctEmail, "")
+        : menuItemHtml("login","user","Login / Sign Up","Order karne ke liye login karo", ""))
     + menuItemHtml("orders","package","Mere Orders","Order kahan pahuncha, yahan dekho", customerOrders().length || "")
     + menuItemHtml("settings","sliders","Settings","Theme color, apna naam aur address", "")
     + menuItemHtml("wishlist","heart","Meri Wishlist","Pasand kiye hue toys", wishlist.length || "")
@@ -5302,7 +5689,9 @@ function openMenu(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-menu]"), function(b){
     b.addEventListener("click", function(){
       var a = b.getAttribute("data-menu");
-      if(a === "orders") openOrders();
+      if(a === "login"){ if(typeof openAuthGate === "function") openAuthGate(null); }
+      else if(a === "logout"){ if(typeof customerLogout === "function") customerLogout(); }
+      else if(a === "orders") openOrders();
       else if(a === "settings") openSettings();
       else if(a === "wishlist") openWishlist();
       else if(a === "cart") openCart();
@@ -5540,6 +5929,7 @@ function handleAuthState(user){
     if(!(rn && rn.value.trim()) && !(rt && rt.value.trim())) refreshReviews();
   }
   updateFirebaseStatusUi();
+  if(typeof onCustomerAuthChanged === "function") onCustomerAuthChanged();
 }
 function authErrorText(err){
   var code = err && err.code ? String(err.code) : "";
@@ -6141,6 +6531,19 @@ function initFirebase(){
     firebaseStatus = "connecting";
     if(firebase.auth){
       auth = firebase.auth();
+      /* Customer login yaad rahe — refresh par logout na ho. */
+      try{ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){}
+      /* Google redirect login se wapas aane par result yahin milega;
+         pending checkout intent onCustomerAuthChanged sambhal lega. */
+      try{
+        auth.getRedirectResult().then(function(result){
+          if(result && result.user && typeof trackEvent === "function")
+            trackEvent("customer_login", {});
+        }).catch(function(err){
+          if(typeof toast === "function") toast("Google login nahi ho paya — phir try karo ya email se login karo.");
+          if(window.console) console.warn("Google redirect login fail:", err && err.code);
+        });
+      }catch(e){}
       auth.onAuthStateChanged(handleAuthState, function(err){
         authReady = true;
         adminAuthError = authErrorText(err);
@@ -6257,6 +6660,12 @@ document.getElementById("headerSearch").addEventListener("click", function(){
   }, 350);
 });
 document.getElementById("openMenu").addEventListener("click", openMenu);
+document.getElementById("authIcon").innerHTML = icon("user",22);
+document.getElementById("headerAuth").addEventListener("click", function(){
+  if(typeof customerLoggedIn === "function" && customerLoggedIn()) openMenu();
+  else if(typeof openAuthGate === "function") openAuthGate(null);
+});
+if(typeof updateAuthHeader === "function") updateAuthHeader();
 document.getElementById("hnavOrders").addEventListener("click", openOrders);
 if(customerTheme) applyTheme(customerTheme, false);
 Array.prototype.forEach.call(document.querySelectorAll("[data-hnav]"), function(b){
