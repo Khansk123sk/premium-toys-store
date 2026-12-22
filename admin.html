@@ -2561,62 +2561,136 @@ $("addCouponBtn").addEventListener("click",function(){
   renderCoupons();toast("Coupon "+code+" ban gaya 🎟 "+off+"% discount");
 });
 
-/* ---- Analytics ---- */
+/* ---- Analytics (REAL-TIME: Firestore events, sab customers) ---- */
 function renderAnalytics(){
-  var a=lsGet(LS.analytics,null);
   var body=$("analyticsBody");
-  function num(){for(var i=0;i<arguments.length;i++){var v=a&&a[arguments[i]];if(v!=null&&!isNaN(Number(v)))return Number(v);}return null;}
-  var views=num("pageViews","views","page_views");
-  var visitors=num("uniqueVisitors","visitors","unique");
-  var prodViews=num("productViews","product_views");
-  var cartAdds=num("cartAdds","addToCart","cart");
-  var checkouts=num("checkouts","checkout");
-  var anaOrders=num("orders","orderCount");
+  var ev=cloudAnalytics||[];
+  function istDate(d){
+    try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}
+    catch(e){return new Date(d.getTime()+5.5*60*60*1000).toISOString().slice(0,10);}
+  }
+  function evDate(e){
+    if(e.date)return String(e.date);
+    var t=new Date(e.ts);return isNaN(t.getTime())?"":istDate(t);
+  }
+  function evTime(e){var t=new Date(e.ts);return isNaN(t.getTime())?0:t.getTime();}
+  var today=istDate(new Date());
+  var todayEv=ev.filter(function(e){return evDate(e)===today;});
+  function countIn(list,type){return list.filter(function(e){return e.type===type;}).length;}
+  function distinctVisitors(list){
+    var s={};list.forEach(function(e){if(e.visitorId)s[e.visitorId]=1;});return Object.keys(s).length;
+  }
+  var now=Date.now(),onlineSet={};
+  ev.forEach(function(e){
+    if(e.type==="heartbeat"&&e.visitorId&&(now-evTime(e))<120000)onlineSet[e.visitorId]=1;
+  });
+  var online=Object.keys(onlineSet).length;
+  var todayVisitors=distinctVisitors(todayEv.filter(function(e){return e.type==="page_view"||e.type==="heartbeat";}));
+  var todayOrders=orders.filter(function(o){
+    var d=orderDate(o);return d&&istDate(d)===today&&o.status!=="Cancelled";
+  }).length;
   var revenue=orders.reduce(function(s,o){return o.status==="Cancelled"?s:s+orderTotal(o);},0);
   var upiOrders=orders.filter(function(o){return o.status!=="Cancelled"&&isUpiOrder(o);});
   var upiRevenue=upiOrders.reduce(function(s,o){return s+orderTotal(o);},0);
-  var codRevenue=revenue-upiRevenue;
   var cards=[
-    ["👀 Page Views",views],["🧑 Unique Visitors",visitors],["🧸 Product Views",prodViews],
-    ["🛒 Cart Mein Daala",cartAdds],["🧾 Checkout Shuru",checkouts],
-    ["📦 Orders",anaOrders!=null?anaOrders:orders.length],["💰 Kul Kamaai",inr(revenue)],
-    ["📱 UPI QR Se Aaya ("+upiOrders.length+" order)",inr(upiRevenue)],["💵 COD Se Aayega",inr(codRevenue)]
+    ["🟢 Abhi Online",online],
+    ["🧑 Aaj Ke Visitors",todayVisitors],
+    ["👀 Aaj Page Views",countIn(todayEv,"page_view")],
+    ["🧸 Aaj Product Views",countIn(todayEv,"product_view")],
+    ["🛒 Aaj Add to Cart",countIn(todayEv,"add_to_cart")],
+    ["❤️ Aaj Wishlist",countIn(todayEv,"wishlist_add")],
+    ["🧾 Aaj Checkout Shuru",countIn(todayEv,"checkout_start")],
+    ["📦 Aaj Ke Orders",todayOrders],
+    ["💰 Kul Kamaai",inr(revenue)],
+    ["📱 UPI QR Se Aaya ("+upiOrders.length+" order)",inr(upiRevenue)]
   ];
-  var h='<div class="ana-grid">'+cards.map(function(c){
-    return'<div class="ana"><div class="n">'+(c[1]==null?"—":esc(c[1]))+'</div><div class="l">'+esc(c[0])+"</div></div>";
+  var upd=analyticsUpdatedAt
+    ? new Date(analyticsUpdatedAt).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})
+    : "—";
+  var h='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">'
+    +(analyticsLive
+      ? '<span style="background:#e53935;color:#fff;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px">🔴 LIVE — Real-Time</span>'
+      : '<span style="background:#999;color:#fff;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px">⚪ Live data ka intezaar…</span>')
+    +'<span style="color:var(--dim);font-weight:700;font-size:13px">Aakhri update: '+esc(upd)+' (IST) — naya customer aate hi numbers bina refresh badlenge</span></div>';
+  if(analyticsError)h+='<div class="empty">⚠️ '+esc(analyticsError)+'</div>';
+  h+='<div class="ana-grid">'+cards.map(function(c){
+    return '<div class="ana"><div class="n">'+esc(c[1])+'</div><div class="l">'+esc(c[0])+'</div></div>';
   }).join("")+"</div>";
-  var days=a&&(a.last7Days||a.daily||a.days);
-  if(Array.isArray(days)&&days.length){
-    var vals=days.slice(-7).map(function(d){return typeof d==="number"?d:Number(d.views||d.count||d.value)||0;});
-    var labels=days.slice(-7).map(function(d,i){return typeof d==="object"&&d.label?d.label:(typeof d==="object"&&d.date?String(d.date).slice(5):"Din "+(i+1));});
-    var max=Math.max.apply(null,vals.concat([1]));
-    h+='<h2 style="font-size:19px;margin:6px 0 0">Pichhle 7 Din — Page Views</h2><div class="chart">'
-      +vals.map(function(v,i){
-        return'<div class="bar-wrap"><div class="bar-v">'+v+'</div><div class="bar" style="height:'+Math.max(4,Math.round(v/max*78))+'px"></div><div class="bar-l">'+esc(labels[i])+"</div></div>";
-      }).join("")+"</div>";
+  if(!ev.length&&!analyticsError){
+    h+='<div class="empty">📊 Abhi tak koi customer event nahi aaya hai.<br>Jaise hi koi customer website kholega, yahan real-time mein dikhne lagega — kitne log aaye, kitno ne cart/wishlist mein daala, sab kuch.</div>';
   }
-  var top=a&&(a.topProducts||a.productViewCounts);
-  if(top&&typeof top==="object"){
-    var rows=Array.isArray(top)?top:Object.keys(top).map(function(k){return{name:k,count:top[k]};});
-    rows=rows.filter(function(r){return r&&(r.name||r.product);}).sort(function(x,y){return(Number(y.count||y.views)||0)-(Number(x.count||x.views)||0);}).slice(0,5);
-    if(rows.length){
-      h+='<h2 style="font-size:19px;margin:18px 0 6px">Sabse Zyada Dekhe Gaye Toys</h2>'
-        +rows.map(function(r){return'<div class="act-row"><span>🧸 '+esc(r.name||r.product)+'</span><span class="when">'+esc(r.count||r.views||0)+" baar</span></div>";}).join("");
-    }
+  /* Pichhle 7 din — roz ke alag visitors */
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var d=new Date(Date.now()-i*24*60*60*1000);
+    var ds=istDate(d);
+    var dayEv=ev.filter(function(e){return evDate(e)===ds&&(e.type==="page_view"||e.type==="heartbeat");});
+    days.push({ds:ds,label:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short"}),n:distinctVisitors(dayEv)});
   }
-  var acts=a&&(a.recentActivity||a.activity||a.events);
-  if(Array.isArray(acts)&&acts.length){
-    h+='<h2 style="font-size:19px;margin:18px 0 6px">Haal Ki Activity</h2>'
-      +acts.slice(0,10).map(function(ev){
-        var label=typeof ev==="string"?ev:(ev.label||ev.type||ev.event||"Activity");
-        var when=typeof ev==="object"?(ev.time||ev.at||ev.date||""):"";
-        var wt=when?new Date(when):null;
-        var whenStr=wt&&!isNaN(wt.getTime())?wt.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):String(when||"");
-        return'<div class="act-row"><span>'+esc(label)+'</span>'+(whenStr?'<span class="when">'+esc(whenStr)+"</span>":"")+"</div>";
-      }).join("");
+  var maxDay=Math.max.apply(null,days.map(function(x){return x.n;}).concat([1]));
+  h+='<h2 style="font-size:19px;margin:6px 0 0">Pichhle 7 Din — Roz Ke Visitors</h2><div class="chart">'
+    +days.map(function(x){
+      return '<div class="bar-wrap"><div class="bar-v">'+x.n+'</div><div class="bar" style="height:'+Math.max(4,Math.round(x.n/maxDay*78))+'px"></div><div class="bar-l">'+esc(x.label)+'</div></div>';
+    }).join("")+"</div>";
+  /* Top products (pichhle 7 din) */
+  var weekAgo=istDate(new Date(Date.now()-6*24*60*60*1000));
+  var byProduct={};
+  ev.forEach(function(e){
+    if(!e.productName||evDate(e)<weekAgo)return;
+    if(e.type!=="product_view"&&e.type!=="add_to_cart"&&e.type!=="wishlist_add")return;
+    var p=byProduct[e.productName]=byProduct[e.productName]||{name:e.productName,views:0,cart:0,wish:0};
+    if(e.type==="product_view")p.views++;else if(e.type==="add_to_cart")p.cart++;else p.wish++;
+  });
+  var top=Object.keys(byProduct).map(function(k){return byProduct[k];})
+    .sort(function(a,b){return (b.views+b.cart+b.wish)-(a.views+a.cart+a.wish);}).slice(0,5);
+  h+='<h2 style="font-size:19px;margin:18px 0 6px">Sabse Zyada Pasand Kiye Gaye Toys (7 din)</h2>'
+    +(top.length?top.map(function(p){
+        return '<div class="act-row"><span>🧸 '+esc(p.name)+'</span><span class="when">'+p.views+' views • '+p.cart+' cart • '+p.wish+' ❤️</span></div>';
+      }).join("")
+      :'<div class="empty">Abhi koi product activity nahi hui.</div>');
+  /* Aaj ka traffic source */
+  var srcVisitors={};
+  todayEv.forEach(function(e){
+    if(!e.visitorId)return;
+    var s=e.source||"Direct";
+    srcVisitors[s]=srcVisitors[s]||{};srcVisitors[s][e.visitorId]=1;
+  });
+  var srcRows=Object.keys(srcVisitors).map(function(s){
+    return {name:s,n:Object.keys(srcVisitors[s]).length};
+  }).sort(function(a,b){return b.n-a.n;});
+  h+='<h2 style="font-size:19px;margin:18px 0 6px">Aaj Customers Kahan Se Aaye</h2>'
+    +(srcRows.length?srcRows.map(function(r){
+        var ico=r.name==="Instagram"?"📸":r.name==="WhatsApp"?"💬":r.name==="YouTube"?"▶️":r.name==="Google"?"🔍":"🌐";
+        return '<div class="act-row"><span>'+ico+' '+esc(r.name)+'</span><span class="when">'+r.n+' visitor</span></div>';
+      }).join("")
+      :'<div class="empty">Aaj abhi koi visitor nahi aaya.</div>');
+  /* Recent activity feed */
+  var labels={page_view:"Website kholi 👀",product_view:"Toy dekha 🧸",
+    add_to_cart:"Cart mein daala 🛒",wishlist_add:"Wishlist mein daala ❤️",
+    wishlist_remove:"Wishlist se hataya",checkout_start:"Checkout shuru kiya 🧾",
+    order_placed:"Order place kiya 🎉",review_submitted:"Review likha ⭐",
+    share_click:"Share dabaiya",coupon_applied:"Coupon lagaya 🎟️",
+    pin_check:"PIN code check kiya",order_track:"Order track kiya 📦"};
+  function ago(ts){
+    var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+    if(s<60)return "abhi-abhi";
+    var m=Math.round(s/60);if(m<60)return m+" min pehle";
+    var hh=Math.round(m/60);if(hh<24)return hh+" ghante pehle";
+    return Math.round(hh/24)+" din pehle";
   }
-  if(!a){
-    h+='<div class="empty">Page views ki ginti abhi is browser mein nahi hai 📊<br>Orders aur kamaai upar Firebase se live dikh rahi hai.</div>';
+  var recent=ev.filter(function(e){return e.type!=="heartbeat";}).slice(0,15);
+  h+='<h2 style="font-size:19px;margin:18px 0 6px">🔴 Live Activity — Abhi Kya Ho Raha Hai</h2>'
+    +(recent.length?recent.map(function(e){
+        var txt="Kisi customer ne "+(labels[e.type]||e.type).toLowerCase();
+        if(e.productName)txt+=" — "+e.productName;
+        if(e.type==="order_placed"&&e.value!=null)txt+=" ("+inr(e.value)+")";
+        if(e.newVisitor)txt+=" (naya visitor)";
+        return '<div class="act-row"><span>'+esc(txt)+'</span><span class="when">'+esc(ago(evTime(e)))+'</span></div>';
+      }).join("")
+      :'<div class="empty">Abhi koi activity nahi hui. Customer website kholega to yahan turant dikhega.</div>');
+  var localA=lsGet(LS.analytics,null);
+  if(localA&&Array.isArray(localA.events)&&localA.events.length){
+    h+='<p style="margin-top:14px;color:var(--dim);font-weight:700;font-size:13px">ℹ️ Is browser mein purana local data bhi hai ('+localA.events.length+' events) — woh upar wale real-time numbers mein <b>nahi</b> juda hai. Upar ke saare numbers sab asli customers ke hain, Firebase se live.</p>';
   }
   body.innerHTML=h;
 }
@@ -2860,6 +2934,7 @@ function sortByDateDesc(arr){
   });
 }
 var fbUnsubs=[],fbListenersOn=false;
+var cloudAnalytics=[],analyticsLive=false,analyticsError="",analyticsUpdatedAt=null,analyticsTick=null;
 function fbListenerError(e){
   if(e&&e.code==="permission-denied")fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
   else fbStatus("⚠️ Firebase sync ruka — internet check karo");
@@ -2867,6 +2942,8 @@ function fbListenerError(e){
 function stopAdminListeners(){
   fbUnsubs.forEach(function(u){try{u();}catch(e){}});
   fbUnsubs=[];fbListenersOn=false;
+  cloudAnalytics=[];analyticsLive=false;analyticsUpdatedAt=null;
+  if(analyticsTick){clearInterval(analyticsTick);analyticsTick=null;}
 }
 function startAdminListeners(){
   if(fbListenersOn||!db||!pinUnlocked||!isAdminUser(authUser))return;
@@ -2878,6 +2955,22 @@ function startAdminListeners(){
     fbStatus("🔥 Firebase LIVE — orders live aa rahe hain",true);
     if($("admin").style.display==="block"){renderStats();renderOrders();renderAnalytics();}
   },fbListenerError));
+  /* Real-time analytics: customer site ke events seedha yahan live aate hain.
+     Sirf PIN + owner Google login ke baad chalta hai (startAdminListeners gate). */
+  fbUnsubs.push(db.collection("analytics").orderBy("ts","desc").limit(2000).onSnapshot(function(snap){
+    cloudAnalytics=snap.docs.map(function(d){return d.data()||{};});
+    analyticsLive=true;analyticsError="";analyticsUpdatedAt=Date.now();
+    if($("admin").style.display==="block")renderAnalytics();
+  },function(e){
+    analyticsLive=false;
+    analyticsError=(e&&e.code==="permission-denied")
+      ? "Analytics data padhne ki permission nahi mili — owner Google account se login check karo."
+      : "Analytics live data abhi nahi aa raha — internet check karke page dobara kholo.";
+    if($("admin").style.display==="block")renderAnalytics();
+  }));
+  if(!analyticsTick)analyticsTick=setInterval(function(){
+    if($("admin").style.display==="block"&&analyticsLive)renderAnalytics();
+  },30000);
   fbUnsubs.push(db.collection("products").onSnapshot(function(snap){
     fbProductsLoaded=true;
     if(snap.empty){

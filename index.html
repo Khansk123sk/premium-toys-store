@@ -1991,8 +1991,74 @@ try{
     isNewVisitor = true;
   }
 }catch(e){}
+
+/* Real-time analytics ke liye: session id, traffic source, device, IST date.
+   Koi naam/phone/address kabhi analytics mein nahi jata. */
+var analyticsSessionId = "";
+try{
+  analyticsSessionId = sessionStorage.getItem("toysStore.session.v1") || "";
+  if(!analyticsSessionId){
+    analyticsSessionId = "s-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    sessionStorage.setItem("toysStore.session.v1", analyticsSessionId);
+  }
+}catch(e){ analyticsSessionId = "s-" + Date.now().toString(36); }
+function istDateStr(d){
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata",
+      year:"numeric", month:"2-digit", day:"2-digit" }).format(d || new Date());
+    return parts; /* YYYY-MM-DD */
+  }catch(e){
+    var t = new Date((d || new Date()).getTime() + 5.5*60*60*1000);
+    return t.toISOString().slice(0,10);
+  }
+}
+function analyticsSource(){
+  try{
+    var utm = new URLSearchParams(location.search).get("utm_source") || "";
+    var u = utm.toLowerCase();
+    if(u.indexOf("instagram") >= 0 || u === "ig") return "Instagram";
+    if(u.indexOf("whatsapp") >= 0 || u === "wa") return "WhatsApp";
+    if(u.indexOf("youtube") >= 0 || u === "yt") return "YouTube";
+    if(u.indexOf("google") >= 0) return "Google";
+    if(u) return utm.slice(0,30);
+    var ref = (document.referrer || "").toLowerCase();
+    if(ref.indexOf("instagram") >= 0) return "Instagram";
+    if(ref.indexOf("whatsapp") >= 0 || ref.indexOf("wa.me") >= 0) return "WhatsApp";
+    if(ref.indexOf("youtube") >= 0 || ref.indexOf("youtu.be") >= 0) return "YouTube";
+    if(ref.indexOf("google") >= 0) return "Google";
+    if(ref.indexOf("facebook") >= 0) return "Facebook";
+  }catch(e){}
+  return "Direct";
+}
+function analyticsDevice(){
+  try{ return (window.innerWidth <= 768 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) ? "mobile" : "desktop"; }
+  catch(e){ return "desktop"; }
+}
+var heartbeatTimer = null;
+function sendHeartbeat(){
+  try{
+    if(document.visibilityState !== "visible") return;
+    var sv = document.getElementById("storeView");
+    if(!sv || sv.classList.contains("hidden")) return; /* Seller Area/admin mein owner ginna nahi */
+    if(typeof adminViewVisible === "function" && adminViewVisible()) return;
+    trackEvent("heartbeat", {});
+  }catch(e){}
+}
+function startAnalyticsHeartbeat(){
+  sendHeartbeat();
+  if(heartbeatTimer) return;
+  heartbeatTimer = setInterval(sendHeartbeat, 45000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") sendHeartbeat();
+  });
+}
 function trackEvent(type, data){
   data = data || {};
+  if(type === "heartbeat"){
+    /* Heartbeat sirf real-time "Abhi Online" ke liye hai — local list/GA mein nahi. */
+    if(typeof cloudTrackEvent === "function"){ try{ cloudTrackEvent(type, data); }catch(e){} }
+    return;
+  }
   analytics.events.push({ type: type, ts: new Date().toISOString(),
     productId: data.productId || "", productName: data.productName || "",
     value: (data.value == null ? null : data.value), newVisitor: !!data.newVisitor });
@@ -2191,10 +2257,11 @@ function toggleWishlist(id){
   var p = byId(id); if(!p) return;
   if(inWishlist(id)){
     wishlist = wishlist.filter(function(x){ return x !== id; });
+    trackEvent("wishlist_remove", { productId: p.id, productName: p.name, price: (p.price != null ? p.price : null) });
     toast(p.name + " wishlist se hat gaya");
   } else {
     wishlist.unshift(id);
-    trackEvent("wishlist_add", { productId: p.id, productName: p.name });
+    trackEvent("wishlist_add", { productId: p.id, productName: p.name, price: (p.price != null ? p.price : null) });
     toast("❤️ " + p.name + " wishlist mein add ho gaya");
   }
   saveWishlist();
@@ -2307,7 +2374,7 @@ function addToCart(id, qty){
   cart[id] = Math.min(20, (cart[id]||0) + qty);
   if(cart[id] <= 0) delete cart[id];
   lsSet(LS.cart, cart); renderCartBadge();
-  if(qty > 0) trackEvent("add_to_cart", { productId: p.id, productName: p.name, value: qty });
+  if(qty > 0) trackEvent("add_to_cart", { productId: p.id, productName: p.name, value: qty, price: (p.price != null ? p.price : null) });
   toast(p.name + " cart mein add ho gaya");
   if(view === "home") renderGrid();
 }
@@ -3057,7 +3124,7 @@ function qtyStepperHtml(qty, label){
 }
 function openProduct(id){
   var p = byId(id); if(!p) return;
-  trackEvent("product_view", { productId: p.id, productName: p.name });
+  trackEvent("product_view", { productId: p.id, productName: p.name, price: (p.price != null ? p.price : null) });
   recentIds = [p.id].concat(recentIds.filter(function(x){ return x !== p.id; })).slice(0,6);
   lsSet(LS.recent, recentIds);
   var imgs = productImages(p); /* images[] ki saari photos; purana single image bhi */
@@ -4232,9 +4299,14 @@ function adminAnalytics(){
   var firstSeen = analytics.firstSeen
     ? new Date(analytics.firstSeen).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "—";
   var gaOn = /^G-[A-Z0-9]+$/i.test(String(settings.gaId || "").trim());
+  var onlineSet = {};
+  ev.forEach(function(e){
+    if(e.type === "heartbeat" && (Date.now() - new Date(e.ts).getTime()) < 120000 && e.visitorId) onlineSet[e.visitorId] = 1;
+  });
   var stats = [
-    ["eye", pageViews, "Page Views (ye browser)"],
-    ["users", visitorId ? 1 : 0, "Unique Visitor (ye browser)"],
+    ["users", Object.keys(onlineSet).length, "🟢 Abhi Online (LIVE)"],
+    ["eye", pageViews, "Page Views"],
+    ["heart", count("wishlist_add"), "Wishlist Mein Daala ❤️"],
     ["blocks", productViews, "Product Views"],
     ["cart", adds, "Add to Cart"],
     ["bag", checkouts, "Checkout Start"],
@@ -4269,10 +4341,11 @@ function adminAnalytics(){
   var labels = { page_view:"Website khuli (page view)", product_view:"Product dekha",
     add_to_cart:"Cart mein add kiya", checkout_start:"Checkout shuru kiya",
     order_placed:"Order place kiya 🎉", review_submitted:"Review likha ⭐",
-    wishlist_add:"Wishlist mein add kiya ❤️", share_click:"Share dabaiya",
+    wishlist_add:"Wishlist mein add kiya ❤️", wishlist_remove:"Wishlist se hataya",
+    heartbeat:"Website par hai", share_click:"Share dabaiya",
     coupon_applied:"Coupon lagaya 🎟️", pin_check:"PIN code check kiya",
     order_track:"Order track kiya 📦" };
-  var recent = ev.slice(-10).reverse();
+  var recent = ev.filter(function(e){ return e.type !== "heartbeat"; }).slice(-10).reverse();
   body.innerHTML = '<section class="seller-sec" aria-label="Analytics">'
     + '<p class="hint">📊 🔥 Firebase se <b>sab customers</b> ke events yahan aate hain — website kitni baar khuli, kaun sa toy dekha gaya, kitne order hue. Firebase na chale to isi browser ke counts dikhte hain (tracking ' + esc(firstSeen) + ' se). '
     + (gaOn
@@ -5863,7 +5936,10 @@ function cloudTrackEvent(type, data){
   if(!db || analyticsCloudDenied) return;
   db.collection("analytics").add({
     type:type, ts:new Date().toISOString(), visitorId:visitorId || "",
+    sessionId:analyticsSessionId || "", date:istDateStr(),
+    source:analyticsSource(), device:analyticsDevice(),
     productId:(data && data.productId) || "", productName:(data && data.productName) || "",
+    price:(data && data.price != null) ? data.price : null,
     value:(data && data.value != null) ? data.value : null,
     newVisitor:!!(data && data.newVisitor)
   }).then(function(){}, function(err){
@@ -6039,6 +6115,7 @@ route();
 renderWishBadge();
 if(!document.getElementById("storeView").classList.contains("hidden")){
   trackEvent("page_view", { newVisitor: isNewVisitor });
+  startAnalyticsHeartbeat();
 }
 </script>
 </body>
