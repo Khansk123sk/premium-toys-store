@@ -2042,6 +2042,59 @@ function analyticsSource(){
   }catch(e){}
   return "Direct";
 }
+
+/* Visitor ka country asal IP-geolocation se: ipwho.is pehle, fail ho to
+   ipapi.co. Sirf country/state/city rakha jata hai — visitor ka IP address
+   kabhi save/Firestore mein nahi jata. Session mein cache, taaki har event
+   par API call na ho. Geo fail/slow ho to event bina country ke jata hai,
+   website kabhi rukti nahi. */
+var visitorGeo = null, visitorGeoPromise = null;
+try{
+  var _geoCache = JSON.parse(sessionStorage.getItem("toysStore.geo.v1") || "null");
+  if(_geoCache && _geoCache.country) visitorGeo = _geoCache;
+}catch(e){}
+function geoFetchJson(url, ms){
+  return new Promise(function(resolve){
+    var done = false;
+    function finish(v){ if(!done){ done = true; resolve(v); } }
+    var ctrl = null;
+    try{ ctrl = ("AbortController" in window) ? new AbortController() : null; }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} finish(null); }, ms);
+    try{
+      fetch(url, ctrl ? { signal: ctrl.signal } : {})
+        .then(function(r){ return r && r.ok ? r.json() : null; })
+        .then(function(j){ clearTimeout(timer); finish(j); })
+        .catch(function(){ clearTimeout(timer); finish(null); });
+    }catch(e){ clearTimeout(timer); finish(null); }
+  });
+}
+function cleanGeo(country, code, region, city){
+  country = String(country || "").trim().slice(0, 60);
+  if(!country) return null;
+  return { country: country,
+    countryCode: String(code || "").trim().toUpperCase().slice(0, 3),
+    region: String(region || "").trim().slice(0, 60),
+    city: String(city || "").trim().slice(0, 60) };
+}
+function loadVisitorGeo(){
+  if(visitorGeo) return Promise.resolve(visitorGeo);
+  if(visitorGeoPromise) return visitorGeoPromise;
+  visitorGeoPromise = geoFetchJson("https://ipwho.is/", 3500).then(function(j){
+    var g = (j && j.success !== false) ? cleanGeo(j.country, j.country_code, j.region, j.city) : null;
+    if(g) return g;
+    return geoFetchJson("https://ipapi.co/json/", 3500).then(function(j2){
+      return j2 ? cleanGeo(j2.country_name, j2.country_code, j2.region, j2.city) : null;
+    });
+  }).then(function(g){
+    if(g){
+      visitorGeo = g;
+      try{ sessionStorage.setItem("toysStore.geo.v1", JSON.stringify(g)); }catch(e){}
+    }
+    return visitorGeo;
+  }).catch(function(){ return null; });
+  return visitorGeoPromise;
+}
+loadVisitorGeo();
 function analyticsDevice(){
   try{ return (window.innerWidth <= 768 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) ? "mobile" : "desktop"; }
   catch(e){ return "desktop"; }
@@ -6034,18 +6087,33 @@ function cloudReplaceReviews(){
 }
 function cloudTrackEvent(type, data){
   if(!db || analyticsCloudDenied) return;
-  db.collection("analytics").add({
-    type:type, ts:new Date().toISOString(), visitorId:visitorId || "",
-    sessionId:analyticsSessionId || "", date:istDateStr(),
-    source:analyticsSource(), device:analyticsDevice(),
-    productId:(data && data.productId) || "", productName:(data && data.productName) || "",
-    price:(data && data.price != null) ? data.price : null,
-    value:(data && data.value != null) ? data.value : null,
-    newVisitor:!!(data && data.newVisitor)
-  }).then(function(){}, function(err){
-    /* Niyam analytics create rokein to baar-baar try mat karo, chup raho. */
-    if(isPermissionError(err)) analyticsCloudDenied = true;
-  });
+  function send(){
+    if(!db || analyticsCloudDenied) return;
+    var g = visitorGeo || {};
+    db.collection("analytics").add({
+      type:type, ts:new Date().toISOString(), visitorId:visitorId || "",
+      sessionId:analyticsSessionId || "", date:istDateStr(),
+      source:analyticsSource(), device:analyticsDevice(),
+      /* Asli country (IP-geo se) — IP address kabhi store nahi hota.
+         Geo na mile to khaali jata hai, andaza kabhi nahi lagta. */
+      country:g.country || "", countryCode:g.countryCode || "",
+      region:g.region || "", city:g.city || "",
+      productId:(data && data.productId) || "", productName:(data && data.productName) || "",
+      price:(data && data.price != null) ? data.price : null,
+      value:(data && data.value != null) ? data.value : null,
+      newVisitor:!!(data && data.newVisitor)
+    }).then(function(){}, function(err){
+      /* Niyam analytics create rokein to baar-baar try mat karo, chup raho. */
+      if(isPermissionError(err)) analyticsCloudDenied = true;
+    });
+  }
+  if(visitorGeo){ send(); return; }
+  /* Country aane ka thoda intezaar karo (zyada se zyada ~4 sec), phir
+     bina country ke bhej do — event kabhi khoye nahi, site ruke nahi. */
+  var sent = false;
+  function sendOnce(){ if(!sent){ sent = true; send(); } }
+  loadVisitorGeo().then(sendOnce, sendOnce);
+  setTimeout(sendOnce, 4000);
 }
 function cloudLookupOrder(orderId){
   /* Sirf exact Order ID ka single document — mobile se query kabhi nahi. */

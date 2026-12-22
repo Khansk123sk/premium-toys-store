@@ -423,7 +423,9 @@ textarea.t{min-height:96px;resize:vertical}
       </div>
       <div class="card">
         <h2>Saare Products</h2>
-        <p class="help">Edit dabakar price, stock, photo, sab badal sakte ho. <b>🗑 Delete Karo</b> dabao, phir <b>Pakka Delete?</b> dabakar confirm karo — product admin aur customer website dono se hat jayega, aur refresh karne par wapas nahi aayega.</p>
+        <p class="help">Edit dabakar price, stock, photo, sab badal sakte ho. <b>🗑 Delete Karo</b> dabao, phir <b>Pakka Delete?</b> dabakar confirm karo — product admin aur customer website dono se hat jayega, aur refresh karne par wapas nahi aayega. Neeche <b>poori list</b> hai — kuch chhupa nahi hai. Jo product customer website par hidden hai (duplicate listing), us par peela badge lagega taaki aap use pehchankar delete kar sako.</p>
+        <div id="prodCount" style="font-weight:900;font-size:16px;margin:10px 0"></div>
+        <input class="search" id="prodSearch" type="search" placeholder="🔍 Product ka naam ya category se dhundho... (khaali = poori list)">
         <div id="prodList"></div>
       </div>
     </section>
@@ -457,7 +459,9 @@ textarea.t{min-height:96px;resize:vertical}
     <section class="panel" id="panel-analytics">
       <div class="card">
         <h2>Analytics</h2>
-        <p class="help">Website par kitne log aaye, kya dekha, kitne order hue. Orders aur kamaai Firebase se live aati hai. Page views wali ginti abhi isi browser ki hai.</p>
+        <p class="help">Sab numbers <b>asli customers</b> ke hain, Firebase se <b>real-time live</b> aate hain — naya customer aate hi bina refresh badal jate hain. Koi fake number nahi hai. Country visitor ke asal internet (IP) location se pata chalta hai; IP address save nahi hota.</p>
+        <button class="btn btn-main" id="analyticsRefreshBtn" type="button" style="margin:6px 0 4px">🔄 Analytics Refresh Karo</button>
+        <div id="analyticsRefreshStatus" role="status" aria-live="polite" style="font-weight:700;font-size:13px;margin:4px 0 10px"></div>
         <div id="analyticsBody"></div>
       </div>
     </section>
@@ -1114,20 +1118,63 @@ function priceHtml(p){
   if(p.mrp)h+='<span class="mrp">'+inr(p.mrp)+"</span>";
   return h;
 }
+/* Customer website par kaun sa product hidden hai — wahi niyam jo
+   customer site par chalta hai: ek hi photo + ek hi price wali duplicate
+   listing mein se ek dikhti hai, baaki hidden. Admin mein sab dikhenge,
+   hidden wale par badge lagega. */
+function customerHiddenIds(){
+  var groups={},hidden={};
+  products.forEach(function(p){
+    var img=(p.images&&p.images[0])||p.image||"";
+    if(typeof img!=="string")img=(img&&(img.url||img.src))||"";
+    var key=img?img+"|"+(p.price==null?"":p.price):"";
+    if(!key)return;
+    (groups[key]=groups[key]||[]).push(p);
+  });
+  Object.keys(groups).forEach(function(key){
+    var g=groups[key];if(g.length<2)return;
+    function score(x){
+      var n=String(x.name||"").toLowerCase();
+      return(/stainless\s*steel/.test(n)?2:0)+(/rack/.test(n)?1:0)+n.length/100;
+    }
+    var winner=g.slice().sort(function(x,y){return score(y)-score(x);})[0];
+    g.forEach(function(p){if(p!==winner)hidden[p.id]=1;});
+  });
+  return hidden;
+}
 function renderProducts(){
   var list=$("prodList");
+  var countEl=$("prodCount");
+  var qEl=$("prodSearch");
+  var q=qEl?qEl.value.trim().toLowerCase():"";
+  var hiddenIds=customerHiddenIds();
+  var visibleCount=products.filter(function(p){return !hiddenIds[p.id]&&p.active!==false;}).length;
+  if(countEl)countEl.textContent="Kul "+products.length+" products hain — customer website par "+visibleCount+" dikh rahe hain"
+    +(products.length-visibleCount>0?", "+(products.length-visibleCount)+" hidden hain (neeche badge ke saath)":"");
   if(!products.length){list.innerHTML='<div class="empty">Abhi koi product nahi hai.<br>Upar wale form se pehla product add karo 🧸</div>';return;}
-  list.innerHTML=products.map(function(p){
+  var shown=products.filter(function(p){
+    if(!q)return true;
+    return String(p.name||"").toLowerCase().indexOf(q)>-1
+      ||String(p.category||"").toLowerCase().indexOf(q)>-1;
+  });
+  if(!shown.length){list.innerHTML='<div class="empty">🔍 "'+esc(q)+'" se koi product nahi mila.<br>Search khaali karo, poori list ('+products.length+' products) dikh jayegi.</div>';return;}
+  list.innerHTML=(q?'<p class="help">Search mein '+shown.length+' product mile (kul '+products.length+' mein se).</p>':"")
+  +shown.map(function(p,idx){
     var img=(p.images&&p.images[0])||"";
+    if(typeof img!=="string")img=(img&&(img.url||img.src))||"";
     var chips="";
+    if(hiddenIds[p.id])chips+='<span class="chip" style="background:#fff3cd;color:#8a6d00">⚠️ Customer site par HIDDEN — duplicate listing (ek hi photo + price), delete kar sakte ho</span>';
+    else if(p.active===false)chips+='<span class="chip" style="background:#fff3cd;color:#8a6d00">⚠️ Customer site par HIDDEN — band (inactive) hai</span>';
+    else chips+='<span class="chip" style="background:#e6f7ec;color:#137333">✅ Customer site par dikh raha hai</span>';
     if(p.stock!=null&&p.stock!=="")chips+=Number(p.stock)>0?'<span class="chip">📦 Stock: '+esc(p.stock)+'</span>':'<span class="chip out">📦 Stock Khatm</span>';
+    else chips+='<span class="chip">📦 Stock: nahi bhara</span>';
     if(p.age)chips+='<span class="chip">👶 '+esc(p.age)+"</span>";
     if(p.images&&p.images.length>1){
       var lbls=(p.imageLabels||[]).filter(Boolean);
       chips+='<span class="chip">📷 '+p.images.length+' photos'+(lbls.length?" • "+esc(lbls.join(", ")):"")+"</span>";
     }
     return'<div class="prod">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'">':'<img alt="">')
-      +'<div class="info"><div class="name">'+esc(p.name)+'</div>'
+      +'<div class="info"><div class="name">'+(idx+1)+'. '+esc(p.name)+'</div>'
       +'<div class="meta">'+esc(p.category||"Toys")+(p.badge?" • "+esc(p.badge):"")+'</div>'
       +'<div class="meta">'+priceHtml(p)+"</div>"+(chips?"<div>"+chips+"</div>":"")+"</div>"
       +'<div class="acts"><button type="button" style="background:#f1eaff;color:#7c3aed" data-edit="'+esc(p.id)+'">✏️ Edit</button>'
@@ -1168,6 +1215,8 @@ function renderProducts(){
     });
   });
 }
+var _prodSearchEl=$("prodSearch");
+if(_prodSearchEl)_prodSearchEl.addEventListener("input",renderProducts);
 function resetForm(){
   ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
   $("fImgFile").value="";
@@ -2567,6 +2616,48 @@ $("addCouponBtn").addEventListener("click",function(){
   renderCoupons();toast("Coupon "+code+" ban gaya 🎟 "+off+"% discount");
 });
 
+
+/* Refresh button: Firestore se taaza analytics dobara padho (server se).
+   Listener waise hi live chalta rehta hai — ye uske upar pakki taaza padhai hai. */
+function refreshAnalytics(){
+  var btn=$("analyticsRefreshBtn"),status=$("analyticsRefreshStatus");
+  function setStatus(txt,color){if(status){status.textContent=txt;status.style.color=color||"";}}
+  if(analyticsRefreshing)return;
+  if(!db||!pinUnlocked||!isAdminUser(authUser)){
+    analyticsRefreshError="Refresh nahi ho paya — pehle PIN + owner Google account se login karo.";
+    setStatus("⚠️ "+analyticsRefreshError,"#c62828");renderAnalytics();return;
+  }
+  analyticsRefreshing=true;
+  if(btn){btn.disabled=true;btn.textContent="⏳ Refresh ho raha hai…";}
+  setStatus("Firebase se taaza data aa raha hai…","");
+  var query=db.collection("analytics").orderBy("ts","desc").limit(2000);
+  var getPromise;
+  try{getPromise=query.get({source:"server"});}
+  catch(e){getPromise=query.get();}
+  getPromise.then(function(snap){
+    cloudAnalytics=snap.docs.map(function(d){return d.data()||{};});
+    analyticsLive=true;analyticsError="";analyticsRefreshError="";
+    analyticsUpdatedAt=Date.now();analyticsLastRefresh=Date.now();
+    analyticsRefreshing=false;
+    if(btn){btn.disabled=false;btn.textContent="🔄 Analytics Refresh Karo";}
+    setStatus("✅ Refresh ho gaya — Aakhri refresh: "
+      +new Date(analyticsLastRefresh).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})
+      +" (IST). Numbers bilkul taaza hain.","#137333");
+    renderAnalytics();
+    toast("🔄 Analytics refresh ho gaya — taaza numbers dikh rahe hain");
+  }).catch(function(e){
+    analyticsRefreshing=false;
+    analyticsRefreshError=(e&&e.code==="permission-denied")
+      ?"Refresh nahi ho paya — analytics padhne ki permission nahi mili, owner Google account se login check karo. Neeche wale numbers purane hain."
+      :"Refresh nahi ho paya — internet check karke dobara dabao. Neeche wale numbers purane hain, naye nahi.";
+    if(btn){btn.disabled=false;btn.textContent="🔄 Analytics Refresh Karo";}
+    setStatus("⚠️ "+analyticsRefreshError,"#c62828");
+    renderAnalytics();
+  });
+}
+var _analyticsRefreshBtn=$("analyticsRefreshBtn");
+if(_analyticsRefreshBtn)_analyticsRefreshBtn.addEventListener("click",refreshAnalytics);
+
 /* ---- Analytics (REAL-TIME: Firestore events, sab customers) ---- */
 function renderAnalytics(){
   var body=$("analyticsBody");
@@ -2586,9 +2677,12 @@ function renderAnalytics(){
   function distinctVisitors(list){
     var s={};list.forEach(function(e){if(e.visitorId)s[e.visitorId]=1;});return Object.keys(s).length;
   }
-  var now=Date.now(),onlineSet={};
+  var now=Date.now(),onlineSet={},onlineCountry={};
   ev.forEach(function(e){
-    if(e.type==="heartbeat"&&e.visitorId&&(now-evTime(e))<120000)onlineSet[e.visitorId]=1;
+    if(e.type==="heartbeat"&&e.visitorId&&(now-evTime(e))<120000){
+      onlineSet[e.visitorId]=1;
+      if(e.country&&!onlineCountry[e.visitorId])onlineCountry[e.visitorId]=e.country;
+    }
   });
   var online=Object.keys(onlineSet).length;
   var todayVisitors=distinctVisitors(todayEv.filter(function(e){return e.type==="page_view"||e.type==="heartbeat";}));
@@ -2617,7 +2711,10 @@ function renderAnalytics(){
     +(analyticsLive
       ? '<span style="background:#e53935;color:#fff;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px">🔴 LIVE — Real-Time</span>'
       : '<span style="background:#999;color:#fff;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px">⚪ Live data ka intezaar…</span>')
-    +'<span style="color:var(--dim);font-weight:700;font-size:13px">Aakhri update: '+esc(upd)+' (IST) — naya customer aate hi numbers bina refresh badlenge</span></div>';
+    +'<span style="color:var(--dim);font-weight:700;font-size:13px">Aakhri update: '+esc(upd)+' (IST)'
+    +(analyticsLastRefresh?' • Aakhri refresh: '+esc(new Date(analyticsLastRefresh).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"}))+' (IST)':'')
+    +' — naya customer aate hi numbers bina refresh badlenge</span></div>';
+  if(analyticsRefreshError)h+='<div class="empty">⚠️ '+esc(analyticsRefreshError)+'</div>';
   if(analyticsError)h+='<div class="empty">⚠️ '+esc(analyticsError)+'</div>';
   h+='<div class="ana-grid">'+cards.map(function(c){
     return '<div class="ana"><div class="n">'+esc(c[1])+'</div><div class="l">'+esc(c[0])+'</div></div>';
@@ -2670,6 +2767,47 @@ function renderAnalytics(){
         return '<div class="act-row"><span>'+ico+' '+esc(r.name)+'</span><span class="when">'+r.n+' visitor</span></div>';
       }).join("")
       :'<div class="empty">Aaj abhi koi visitor nahi aaya.</div>');
+
+  /* Kis country se aa rahe hain — aaj ke asal visitors, IP-geo country se.
+     Purane events jinmein country nahi hai woh "Pata nahi" mein jayenge,
+     kisi country mein zabardasti nahi daale jayenge. */
+  function flagOf(code){
+    code=String(code||"").toUpperCase();
+    if(!/^[A-Z]{2}$/.test(code))return "🌍";
+    return String.fromCodePoint(0x1F1E6+code.charCodeAt(0)-65,0x1F1E6+code.charCodeAt(1)-65);
+  }
+  var countryVisitors={},countryCodeOf={};
+  todayEv.forEach(function(e){
+    if(!e.visitorId)return;
+    var c=e.country?String(e.country):"";
+    var key=c||"__unknown__";
+    countryVisitors[key]=countryVisitors[key]||{};
+    countryVisitors[key][e.visitorId]=1;
+    if(c&&e.countryCode)countryCodeOf[c]=e.countryCode;
+  });
+  var countryRows=Object.keys(countryVisitors).map(function(k){
+    return {key:k,n:Object.keys(countryVisitors[k]).length};
+  }).sort(function(x,y){
+    if(x.key==="__unknown__")return 1;
+    if(y.key==="__unknown__")return -1;
+    return y.n-x.n;
+  });
+  var onlineByCountry={};
+  Object.keys(onlineSet).forEach(function(vid){
+    var c=onlineCountry[vid]||"__unknown__";
+    onlineByCountry[c]=(onlineByCountry[c]||0)+1;
+  });
+  var onlineCountryTxt=Object.keys(onlineByCountry).map(function(c){
+    return (c==="__unknown__"?"Pata nahi":c)+" "+onlineByCountry[c];
+  }).join(" • ");
+  h+='<h2 style="font-size:19px;margin:18px 0 6px">🌍 Kis Country Se Aa Rahe Hain (Aaj)</h2>'
+    +(online>0?'<p class="help">🟢 Abhi online '+online+' visitor: '+esc(onlineCountryTxt)+'</p>':"")
+    +(countryRows.length?countryRows.map(function(r){
+        if(r.key==="__unknown__")
+          return '<div class="act-row"><span>❓ Pata nahi (purane visit — country wala system lagne se pehle ke)</span><span class="when">'+r.n+' visitor</span></div>';
+        return '<div class="act-row"><span>'+flagOf(countryCodeOf[r.key])+' '+esc(r.key)+'</span><span class="when">'+r.n+' visitor</span></div>';
+      }).join("")
+      :'<div class="empty">Aaj abhi koi visitor nahi aaya. Jaise hi koi website kholega, uska asli country yahan dikhega.</div>');
   /* Recent activity feed */
   var labels={page_view:"Website kholi 👀",product_view:"Toy dekha 🧸",
     add_to_cart:"Cart mein daala 🛒",wishlist_add:"Wishlist mein daala ❤️",
@@ -2687,7 +2825,8 @@ function renderAnalytics(){
   var recent=ev.filter(function(e){return e.type!=="heartbeat";}).slice(0,15);
   h+='<h2 style="font-size:19px;margin:18px 0 6px">🔴 Live Activity — Abhi Kya Ho Raha Hai</h2>'
     +(recent.length?recent.map(function(e){
-        var txt="Kisi customer ne "+(labels[e.type]||e.type).toLowerCase();
+        var where=e.country?(e.country+(e.region?" ("+e.region+")":"")+" se kisi ne "):"Kisi customer ne ";
+        var txt=where+(labels[e.type]||e.type).toLowerCase();
         if(e.productName)txt+=" — "+e.productName;
         if(e.type==="order_placed"&&e.value!=null)txt+=" ("+inr(e.value)+")";
         if(e.newVisitor)txt+=" (naya visitor)";
@@ -2948,6 +3087,7 @@ function sortByDateDesc(arr){
 }
 var fbUnsubs=[],fbListenersOn=false;
 var cloudAnalytics=[],analyticsLive=false,analyticsError="",analyticsUpdatedAt=null,analyticsTick=null;
+var analyticsLastRefresh=null,analyticsRefreshing=false,analyticsRefreshError="";
 function fbListenerError(e){
   if(e&&e.code==="permission-denied")fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
   else fbStatus("⚠️ Firebase sync ruka — internet check karo");
