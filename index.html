@@ -572,6 +572,17 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .pin-form input:focus{border-color:var(--accent)}
 .pin-result{flex-basis:100%;font-weight:800;color:var(--green)}
 .pin-result.err{color:#dc2626}
+.card-delivery{margin-top:6px;font-size:12.5px;font-weight:800;color:var(--green)}
+.pd-delivery{margin-top:14px;border:1px solid var(--border);background:var(--surface-alt);border-radius:18px;padding:14px 16px}
+.pd-delivery .t{font-weight:900;font-size:15.5px}
+.pd-delivery .t b{color:var(--green)}
+.pd-delivery .s{margin-top:4px;font-size:13.5px;font-weight:700;color:var(--dim)}
+.pd-pin-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pd-pin-form input{width:150px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:10px 16px;font-weight:800;outline:none}
+.pd-pin-form input:focus{border-color:var(--accent)}
+.pd-pin-result{margin-top:10px;font-weight:800;color:var(--green);font-size:14px}
+.pd-pin-result.err{color:#dc2626}
+.delivery-line{margin-top:10px;font-weight:800;color:var(--green);font-size:14px}
 .card-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
 @media (min-width:640px){.card-actions{grid-template-columns:1fr 1fr}}
 .card-actions .add-btn{margin-top:0;padding:11px 8px;font-size:14px}
@@ -1680,7 +1691,7 @@ function icon(name, size){
 var LS = { products:"toysStore.products.v1", productsCloudKnown:"toysStore.productsCloudKnown.v1", settings:"toysStore.settings.v1", cart:"toysStore.cart.v1", orders:"toysStore.orders.v1", pin:"toysStore.pinHash.v1", reviews:"toysStore.reviews.v1", analytics:"toysStore.analytics.v1", visitor:"toysStore.visitor.v1", wishlist:"toysStore.wishlist.v1", recent:"toysStore.recent.v1", coupon:"toysStore.coupon.v1", pinCheck:"toysStore.pinCheck.v1", profile:"toysStore.profile.v1", theme:"toysStore.theme.v1", myOrderIds:"toysStore.myOrderIds.v1" };
 var DEFAULT_FAQS = [
   { q:"Payment kaise karna hai?", a:"Payment sirf UPI QR se hota hai — checkout par QR scan karke (PhonePe/GPay/Paytm) payment karo aur 12-digit UTR number daal do, hum payment check karke order confirm karenge. Price on Request wale toy ka price pehle call par confirm hoga, uske baad UPI se payment karna hoga — order karte time koi payment nahi." },
-  { q:"Delivery ka charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein. Koi extra charge nahi." },
+  { q:"Delivery kitne din mein hogi aur charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein — koi extra charge nahi. Aaj order karne par toy aam taur par 3-5 din mein aapke ghar pahunch jayega. Product page par apna PIN code daalkar exact delivery date bhi dekh sakte hain." },
   { q:"Order ke baad kya hoga?", a:"Order karne ke baad hum aapko call karke address aur order confirm karenge, phir toy bhej denge." },
   { q:"Price on Request ka matlab kya hai?", a:"Kuch toys ka price abhi website par set nahi hai. Order karne par hum call karke price confirm karenge — price pasand aaye tabhi toy bheja jayega, pehle koi paisa nahi dena." },
   { q:"Giveaway mein free toy kaise milega?", a:"Page ko follow karo aur video par comment mein LINK likho. Pehle 300 followers ko toy bilkul free milega, free delivery ke saath." }
@@ -1688,7 +1699,8 @@ var DEFAULT_FAQS = [
 var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",
   whatsapp:"9970400154", callNumber:"9970400154", upiId:"9970400154-2@ybl", email:"", address:"", followUrl:"https://www.instagram.com/gadgethubindia99/", giveawayVideoUrl:"",
   giveawayClaimed:0, giveawayTotal:300,
-  deliveryText:"Delivery ka samay order confirmation call par bataya jayega. Delivery poore India mein bilkul FREE hai.",
+  deliveryMinDays:3, deliveryMaxDays:5,
+  deliveryText:"Aaj order karo — toy 3-5 din mein ghar pahunch jayega. Delivery poore India mein bilkul FREE hai.",
   returnText:"Return ya replacement ke baare mein jaankari order confirmation call par di jayegi.",
   faqs: DEFAULT_FAQS, coupons: [], gaId:"", productsInitialized:false, couponsInitialized:false, reviewsInitialized:false };
 var DEFAULT_PRODUCTS = [
@@ -2240,6 +2252,58 @@ function callNumber(){
   return d.length === 10 ? "91" + d : d;
 }
 function isOut(p){ return p.stockStatus === "out"; }
+/* Delivery estimate (Amazon/Flipkart style): owner ne 3-5 din bataya hai,
+   admin Shop Settings se badla ja sakta hai. Galat value par 3-5 safe default. */
+function deliveryDays(){
+  var mn = Math.floor(Number(settings.deliveryMinDays)), mx = Math.floor(Number(settings.deliveryMaxDays));
+  if(!(mn >= 1 && mn <= 30) || !(mx >= mn && mx <= 60)) return { min:3, max:5 };
+  return { min:mn, max:mx };
+}
+function istToday(){
+  var now = new Date();
+  var ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
+  return new Date(ist.getFullYear(), ist.getMonth(), ist.getDate());
+}
+var HINDI_DAYS = ["Ravivar","Somvar","Mangalvar","Budhvar","Guruvar","Shukravar","Shanivar"];
+var MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDeliveryDate(offset){
+  var d = istToday(); d.setDate(d.getDate() + offset);
+  return HINDI_DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS_SHORT[d.getMonth()];
+}
+function deliveryRangeText(){
+  var r = deliveryDays();
+  if(r.min === r.max) return fmtDeliveryDate(r.min) + " tak";
+  return fmtDeliveryDate(r.min) + " se " + fmtDeliveryDate(r.max) + " tak";
+}
+function deliveryDaysText(){
+  var r = deliveryDays();
+  return r.min === r.max ? (r.min + " din") : (r.min + "-" + r.max + " din");
+}
+function deliveryInfoText(){
+  return "Aaj order karo — toy " + deliveryDaysText() + " mein, " + deliveryRangeText()
+    + " ghar pahunch jayega. Delivery poore India mein bilkul FREE hai.";
+}
+function savedPin(){
+  var pin = (typeof profile !== "undefined" && profile && /^\d{6}$/.test(profile.pin || "")) ? profile.pin : "";
+  if(!pin){ var saved = lsGet(LS.pinCheck, ""); if(/^\d{6}$/.test(saved || "")) pin = saved; }
+  return pin;
+}
+function deliveryBoxHtml(p){
+  if(isOut(p)){
+    return '<div class="pd-delivery"><p class="t">❌ Out of Stock</p>'
+      + '<p class="s">Ye toy abhi stock mein nahi hai, isliye delivery ka vaada nahi kar sakte. '
+      + 'Stock aate hi yahin delivery date dikhegi — tab tak Wishlist mein daal lo.</p></div>';
+  }
+  var pin = savedPin();
+  return '<div class="pd-delivery"><p class="t">🚚 FREE Delivery — <b>' + esc(deliveryRangeText()) + '</b> mil jayega</p>'
+    + '<p class="s">Aaj order karo, toy ' + esc(deliveryDaysText()) + ' mein ghar pahunch jayega.</p>'
+    + '<form class="pd-pin-form" id="pdPinForm"><input id="pdPinInput" inputmode="numeric" maxlength="6" '
+    + 'placeholder="PIN code" aria-label="Delivery check ke liye PIN code" value="' + esc(pin) + '">'
+    + '<button class="coupon-apply" type="submit">Check Karo</button></form>'
+    + '<p class="pd-pin-result' + (pin ? '' : ' hidden') + '" id="pdPinResult" role="status">'
+    + (pin ? esc("✅ " + pin + " par FREE delivery uplabdh hai — " + deliveryRangeText() + " mil jayega") : '')
+    + '</p></div>';
+}
 function stockHtml(p){
   if(p.stockStatus === "out") return '<span class="meta-chip out">Out of Stock</span>';
   if(p.stockStatus === "low") return '<span class="meta-chip low">Sirf kuch bache hain'
@@ -2928,8 +2992,8 @@ function renderHome(){
     lsSet(LS.pinCheck, pin);
     trackEvent("pin_check", {});
     out.className = "pin-result";
-    out.textContent = "✅ " + pin + " par delivery uplabdh hai — bilkul FREE delivery, UPI QR payment ke saath. "
-      + (settings.deliveryText || DEFAULT_SETTINGS.deliveryText);
+    out.textContent = "✅ " + pin + " par FREE delivery uplabdh hai — aaj order karne par " + deliveryRangeText()
+      + " mil jayega (" + deliveryDaysText() + "). Payment UPI QR se hoga.";
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-recent]"), function(b){
     b.addEventListener("click", function(){ openProduct(b.getAttribute("data-recent")); });
@@ -3057,6 +3121,8 @@ function renderGrid(){
           return '<p class="card-rating">' + starsHtml(Math.round(avg), 14) + avg.toFixed(1)
             + ' (' + pr.length + (pr.length === 1 ? " review" : " reviews") + ')</p>';
         })()
+      + (out ? '<p class="card-delivery" style="color:#dc2626">❌ Out of Stock</p>'
+             : '<p class="card-delivery">🚚 FREE Delivery ' + esc(deliveryDaysText()) + ' mein</p>')
       + '<div class="card-foot">' + priceHtml(p,false)
       + '<button class="add-btn" data-add="'+esc(p.id)+'" '+(out?"disabled":"")+' aria-label="'+esc(p.name)+' cart mein add karo">'
       + icon("cart",18) + (out ? "Out of Stock" : (inCart>0 ? "Add to Cart ("+inCart+")" : "Add to Cart")) + '</button>'
@@ -3297,6 +3363,7 @@ function openProduct(id){
       + metaChipsHtml(p)
       + '<div class="detail-price">' + priceHtml(p,true)
       + '<p class="detail-free">'+icon("truck",18)+'Free Delivery<span class="sep">•</span>'+icon("rupee",18)+'UPI QR Payment</p></div>'
+      + deliveryBoxHtml(p)
       + (feats ? '<ul class="feats">'+feats+'</ul>' : '')
       + '<div class="pd-qtyrow">' + qtyStepperHtml(qty, p.name)
       + '<button class="pd-wish" id="pdWish" aria-pressed="'+inWishlist(p.id)+'">'+icon("heart",20)
@@ -3487,6 +3554,22 @@ function openProduct(id){
         });
       });
     }
+    var pdPinForm = document.getElementById("pdPinForm");
+    if(pdPinForm) pdPinForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var pin = document.getElementById("pdPinInput").value.trim();
+      var out = document.getElementById("pdPinResult");
+      out.classList.remove("hidden");
+      if(!/^\d{6}$/.test(pin)){
+        out.className = "pd-pin-result err";
+        out.textContent = "Sahi 6-digit PIN code likho (e.g. 110001).";
+        return;
+      }
+      lsSet(LS.pinCheck, pin);
+      trackEvent("pin_check", { productId: p.id, productName: p.name });
+      out.className = "pd-pin-result";
+      out.textContent = "✅ " + pin + " par FREE delivery uplabdh hai — " + deliveryRangeText() + " mil jayega";
+    });
     document.getElementById("pdShare").addEventListener("click", function(){ shareProduct(p.id); });
     Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-thumb]"), function(b){
       b.addEventListener("click", function(){ showPhoto(Number(b.getAttribute("data-thumb"))); });
@@ -3669,6 +3752,7 @@ function openCart(){
       + '<div class="r"><dt class="k">Subtotal</dt><dd>'+(t.subtotal>0 ? inr(t.subtotal) : "—")+'</dd></div>'
       + (t.discount>0 ? '<div class="r discount-row"><dt>Coupon discount ('+esc(t.coupon.code)+')</dt><dd>−'+inr(t.discount)+'</dd></div>' : '')
       + '<div class="r"><dt class="k">Delivery</dt><dd class="free">FREE 🚚</dd></div>'
+      + '<p class="delivery-line">🚚 Delivery: ' + esc(deliveryRangeText()) + ' (' + esc(deliveryDaysText()) + '), FREE</p>'
       + '<div class="r grand"><dt class="k">Total (delivery par dena hai)</dt><dd class="v font-display">'+(t.subtotal>0 ? inr(t.total) : "Call par confirm")+'</dd></div>'
       + '</dl>'
       + (t.por ? '<p class="por-note">Kuch items ka price order ke baad call par confirm hoga. Paise toy milne par hi dene hain.</p>' : '')
@@ -3756,6 +3840,7 @@ function renderCheckout(){
     + '<div style="display:flex;justify-content:space-between"><dt style="color:var(--dim)">Subtotal</dt><dd style="font-weight:800">'+(t.subtotal>0 ? inr(t.subtotal) : "—")+'</dd></div>'
     + (t.discount>0 ? '<div style="display:flex;justify-content:space-between" class="discount-row"><dt>Coupon '+esc(t.coupon.code)+'</dt><dd>−'+inr(t.discount)+'</dd></div>' : '')
     + '<div style="display:flex;justify-content:space-between"><dt style="color:var(--dim)">Shipping</dt><dd style="font-weight:900;color:var(--green)">FREE</dd></div>'
+    + '<p class="delivery-line">🚚 Delivery: ' + esc(deliveryRangeText()) + ' (' + esc(deliveryDaysText()) + '), FREE</p>'
     + '<div class="summary-total"><dt>Total Amount</dt><dd class="font-display">'+(t.subtotal>0 ? inr(t.total) : "—")+'</dd></div></dl>'
     + (t.por ? '<p class="por-note">Price-on-request item ka price hum call karke confirm karenge, uske baad UPI se payment karna hoga. Abhi koi payment nahi — bas order place kar do, phir hi toy bheja jayega.</p>' : '')
     + '</section>';
@@ -3795,7 +3880,7 @@ function renderCheckout(){
     + '<section class="panel-card"><h2 class="font-display">' + icon("truck",24) + 'Delivery Option</h2>'
     + '<div class="del-opt"><span class="del-radio" aria-hidden="true"></span>'
     + '<span><span class="t">Standard Delivery</span>'
-    + '<span class="s">' + esc(settings.deliveryText || DEFAULT_SETTINGS.deliveryText) + '</span></span>'
+    + '<span class="s">' + esc(deliveryInfoText()) + '</span></span>'
     + '<span class="del-free">FREE</span></div></section>'
     + summaryHtml
     + '<section class="panel-card"><h2 class="font-display">' + icon("rupee",24) + 'Payment Method</h2>'
@@ -4031,6 +4116,7 @@ function renderSuccess(){
     + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID — sambhal kar rakho</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + '<p class="delivery-line" style="text-align:center;font-size:16px">🚚 Estimated Delivery: ' + esc(deliveryRangeText()) + ' (' + esc(deliveryDaysText()) + '), FREE</p>'
     + (isUpiQrOrder(o)
         ? '<div class="success-utr">✅ <b>UPI QR payment mil gaya hai (check baaki hai)</b><br>'
           + '🧾 UTR / Transaction No: <span class="mono">' + esc(o.utr || "") + '</span><br>'
@@ -4952,8 +5038,11 @@ function adminSettings(){
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'
     + '<div class="field"><label>Giveaway spots bhare (abhi tak)</label><input class="input" id="setClaimed" inputmode="numeric" value="'+esc(settings.giveawayClaimed||0)+'"></div>'
     + '<div class="field"><label>Giveaway kul spots</label><input class="input" id="setTotalSpots" inputmode="numeric" value="'+esc(settings.giveawayTotal||300)+'"></div></div>'
-    + '<div class="field"><label>Delivery ki jaankari (customer ko dikhti hai)</label><textarea class="input" id="setDelivery" rows="3">'+esc(settings.deliveryText||"")+'</textarea>'
-    + '<p class="help">Delivery kitne din mein hogi, ye pakka ho tabhi yahan likho.</p></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'
+    + '<div class="field"><label>Delivery kitne din mein — kam se kam</label><input class="input" id="setDelMin" inputmode="numeric" value="'+esc(deliveryDays().min)+'"></div>'
+    + '<div class="field"><label>Delivery kitne din mein — zyada se zyada</label><input class="input" id="setDelMax" inputmode="numeric" value="'+esc(deliveryDays().max)+'"></div></div>'
+    + '<p class="help">Product page, cart aur checkout par customer ko isi hisaab se delivery date dikhegi (abhi: '+esc(deliveryRangeText())+'). Galat number dala to 3-5 din wala safe default chalega.</p>'
+    + '<div class="field"><label>Delivery ki jaankari (customer ko dikhti hai)</label><textarea class="input" id="setDelivery" rows="3">'+esc(settings.deliveryText||"")+'</textarea></div>'
     + '<div class="field"><label>Return / Replacement policy (customer ko dikhti hai)</label><textarea class="input" id="setReturn" rows="3">'+esc(settings.returnText||"")+'</textarea></div>'
     + '<div class="field"><label>FAQ — Sawaal-Jawaab</label><textarea class="input" id="setFaqs" rows="10">'
     + esc((settings.faqs||[]).map(function(f){ return f.q + "\n" + f.a; }).join("\n\n"))
@@ -4989,7 +5078,11 @@ function adminSettings(){
     settings.giveawayVideoUrl = document.getElementById("setGiveVideo").value.trim();
     settings.giveawayClaimed = Math.max(0, Number(document.getElementById("setClaimed").value) || 0);
     settings.giveawayTotal = Math.max(1, Number(document.getElementById("setTotalSpots").value) || 300);
-    settings.deliveryText = document.getElementById("setDelivery").value.trim() || DEFAULT_SETTINGS.deliveryText;
+    settings.deliveryMinDays = Number(document.getElementById("setDelMin").value);
+    settings.deliveryMaxDays = Number(document.getElementById("setDelMax").value);
+    var _sd = deliveryDays();
+    settings.deliveryMinDays = _sd.min; settings.deliveryMaxDays = _sd.max;
+    settings.deliveryText = document.getElementById("setDelivery").value.trim() || deliveryInfoText();
     settings.returnText = document.getElementById("setReturn").value.trim() || DEFAULT_SETTINGS.returnText;
     var faqRaw = document.getElementById("setFaqs").value.trim();
     if(faqRaw){
@@ -5473,6 +5566,11 @@ function normalizeSettings(){
   if(!settings.giveawayVideoUrl && settings.giveawayLink) settings.giveawayVideoUrl = settings.giveawayLink;
   if(!settings.deliveryText) settings.deliveryText = DEFAULT_SETTINGS.deliveryText;
   if(!settings.returnText) settings.returnText = DEFAULT_SETTINGS.returnText;
+  var _dd = deliveryDays();
+  settings.deliveryMinDays = _dd.min; settings.deliveryMaxDays = _dd.max;
+  /* Purana delivery text (bina din/date wala) customer ko na dikhe —
+     hamesha owner ke bataye din ke hisaab se naya text dikhao. */
+  if(!/\d+\s*-\s*\d+\s*din|\d+\s*din/.test(settings.deliveryText)) settings.deliveryText = deliveryInfoText();
   /* COD / UPI on Delivery filhal band hai — admin/Firestore settings mein
      purana vaada pada ho to customer ko woh nahi dikhna chahiye. */
   var codPromise = /Cash on Delivery|UPI on Delivery/i;
@@ -5481,6 +5579,8 @@ function normalizeSettings(){
   settings.faqs = settings.faqs.map(function(f){
     if(f && codPromise.test(String(f.a || "")) && /payment/i.test(String(f.q || "")))
       return { q:f.q, a:DEFAULT_FAQS[0].a };
+    if(f && /delivery/i.test(String(f.q || "")) && !/\d+\s*-\s*\d+\s*din|\d+\s*din/.test(String(f.a || "")))
+      return { q:"Delivery kitne din mein hogi aur charge kitna hai?", a:DEFAULT_FAQS[1].a };
     return f;
   });
 }
