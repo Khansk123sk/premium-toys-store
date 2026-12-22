@@ -745,6 +745,14 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .success-utr{margin:18px auto 0;max-width:34rem;border-radius:18px;border:2px solid var(--green);
   background:var(--surface);padding:16px 20px;text-align:left;font-weight:700;line-height:1.65}
 .success-utr .mono{font-family:ui-monospace,monospace;letter-spacing:.08em;font-weight:900}
+.live-status{margin:18px auto 0;max-width:34rem;border-radius:18px;border:2px solid var(--green);
+  background:var(--surface);padding:16px 20px;text-align:left;font-weight:800;line-height:1.65}
+.live-status.wait{border-color:#f59e0b}
+.live-status.bad{border-color:#dc2626}
+.live-status .live-line{margin-top:8px;font-weight:700;color:var(--dim);font-size:14px}
+.success-items{margin:14px auto 0;max-width:34rem;text-align:left;font-weight:700;line-height:1.7}
+.success-items .row{display:flex;justify-content:space-between;gap:14px}
+.success-items .total-row{border-top:2px dashed var(--border,#e5e7eb);margin-top:8px;padding-top:8px;font-weight:900}
 .coupon-admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
 /* ===== Button shape fix: clean e-commerce buttons, modest radius (no pills/circles) ===== */
@@ -4399,8 +4407,48 @@ function renderCheckout(){
     if(waLink){ try{ window.open(waLink, "_blank"); }catch(e){} }
   });
 }
+/* Order success page ka LIVE status — admin status badle to Firestore
+   listener (mergeCloudOrders) is page ko bina refresh ke dobara banata hai. */
+function successStatusHtml(o){
+  var st = o.status || "New", cls = "", line = "";
+  if(st === "New" && isUpiQrOrder(o)){
+    cls = " wait";
+    line = "⏳ <b>Payment check ho raha hai</b> — dukaan wala aapka UTR dekhkar order confirm karega. "
+      + "Confirm hote hi yahin dikh jayega.";
+  } else if(st === "New"){
+    cls = " wait";
+    line = "⏳ <b>Order mil gaya hai</b> — hum call karke price confirm karenge, phir order pakka hoga.";
+  } else if(st === "Confirmed"){
+    line = "✅ <b>Order Confirm ho gaya!</b> Payment pakka ho gaya hai, toy ki packing shuru ho gayi hai.";
+  } else if(st === "Shipped"){
+    line = "🚚 <b>Toy bhej diya gaya hai</b> — courier ko de diya gaya hai, jald aapke paas pahunchega.";
+  } else if(st === "Out for Delivery"){
+    line = "🚚 <b>Delivery ke liye nikal gaya hai</b> — delivery wala aapke area mein hai, phone paas rakho.";
+  } else if(st === "Delivered"){
+    line = "🎉 <b>Toy mil gaya!</b> Dhanyavaad — toy pasand aaya to review zaroor likho ⭐";
+  } else if(st === "Cancelled"){
+    cls = " bad";
+    line = "❌ <b>Ye order cancel ho gaya hai.</b>"
+      + (o.cancelReason ? " Wajah: " + esc(o.cancelReason) : "");
+  } else {
+    line = "📦 Order status: <b>" + esc(st) + "</b>";
+  }
+  var finalState = (st === "Delivered")
+    || (st === "Cancelled" && o.refundStatus !== "Refund Baaki");
+  return '<div class="live-status' + cls + '" role="status">' + line
+    + (typeof refundNoteHtml === "function" ? refundNoteHtml(o) : "")
+    + '<div class="live-line">'
+    + (finalState
+        ? "Ye is order ka aakhri status hai."
+        : "🔴 LIVE — status apne aap update hoga, page refresh karne ki zaroorat nahi. "
+          + "Internet band ho to aakhri dikha status hi rahega, naya status internet aate hi dikh jayega.")
+    + '</div></div>';
+}
 function renderSuccess(){
   var o = lastOrder, wa = waNumber();
+  var heading = o.status === "Cancelled" ? "Order cancel ho gaya"
+    : o.status === "Delivered" ? "Toy mil gaya! 🎉"
+    : "Order ho gaya! 🎉";
   var msg = "Dhanyavaad! Aapka order mil gaya hai. Hum jald hi call karke confirm karenge.";
   if(isUpiQrOrder(o)){
     msg += " Aapne UPI QR se <strong style=\"color:var(--text)\">" + inr(o.total)
@@ -4414,12 +4462,24 @@ function renderSuccess(){
   else msg += " Price hum call karke confirm karenge, phir toy bhejenge.";
   document.getElementById("viewRoot").innerHTML =
     '<main class="page-narrow"><span class="success-ico">'+icon("check",48)+'</span>'
-    + '<h1 class="font-display">Order ho gaya! 🎉</h1>'
+    + '<h1 class="font-display">' + heading + '</h1>'
     + '<p class="msg">'+msg+'</p>'
+    + successStatusHtml(o)
     + '<p class="order-id"><span class="k">Order ID — sambhal kar rakho</span><span class="v font-display">'+esc(o.id)+'</span></p>'
+    + '<div class="success-items">'
+    + (o.items || []).map(function(i){
+        return '<div class="row"><span>' + esc(i.name) + ' × ' + esc(i.qty) + '</span><span>'
+          + (i.price == null ? "Price call par" : inr(i.price * i.qty)) + '</span></div>';
+      }).join("")
+    + (o.discount > 0 ? '<div class="row"><span>Coupon discount</span><span>−' + inr(o.discount) + '</span></div>' : '')
+    + '<div class="row"><span>Delivery</span><span>FREE</span></div>'
+    + '<div class="row total-row"><span>Kul Total</span><span>'
+    + (o.total > 0 ? inr(o.total) : "Price call par confirm hoga") + '</span></div>'
+    + '</div>'
     + '<p class="delivery-line" style="text-align:center;font-size:16px">🚚 Estimated Delivery: ' + esc(deliveryRangeText()) + ' (' + esc(deliveryDaysText()) + '), FREE</p>'
-    + '<p class="wa-note" style="margin:10px auto 0;max-width:34rem">❌ Galti ho gayi? <b>Mere Orders</b> se '
-    + 'toy bhejne se pehle order cancel kar sakte ho — UPI payment kiya hai to paise refund note ho jayenge.</p>'
+    + '<div style="margin:10px auto 0;max-width:34rem;text-align:left">'
+    + (typeof orderCancelHtml === "function" ? orderCancelHtml(o) : "")
+    + '</div>'
     + (isUpiQrOrder(o)
         ? '<div class="success-utr">✅ <b>UPI QR payment mil gaya hai (check baaki hai)</b><br>'
           + '🧾 UTR / Transaction No: <span class="mono">' + esc(o.utr || "") + '</span><br>'
@@ -4445,6 +4505,8 @@ function renderSuccess(){
     + '</div></main>';
   document.getElementById("shopMore").addEventListener("click", function(){ scrollToId("shop"); });
   document.getElementById("trackMine").addEventListener("click", openOrders);
+  if(typeof wireOrderCancelButtons === "function")
+    wireOrderCancelButtons(document.getElementById("viewRoot"));
 }
 </script>
 <script>
@@ -6109,6 +6171,7 @@ var settingsKnown = false, productsSnapshotEmpty = null, couponsSnapshotEmpty = 
     reviewsSnapshotEmpty = null, seedAttempted = false;
 var adminCloudStarted = false, adminCloudUnsubscribers = [], cloudAnalyticsEvents = [];
 var myOrderDocListeners = {};
+var myOrderCloudSeen = {}; /* is session mein pehla cloud data aa chuka order — uspar toast nahi */
 var analyticsCloudDenied = false;
 function isAdminAuthed(){
   return !!(authUser && authUser.email
@@ -6484,8 +6547,30 @@ function maybeSeedCloud(){
     cloudError("seed")(err);
   });
 }
+/* Customer ke apne order ka status asal mein badle to toast — page khulne
+   ke pehle cloud data par nahi, sirf uske baad ke badlav par. */
+function notifyMyOrderChange(prev, next){
+  if(!prev || !next || prev.id !== next.id) return;
+  if(myOrderIds.indexOf(next.id) < 0) return;
+  if(!myOrderCloudSeen[next.id]) return; /* pehla cloud data — toast nahi */
+  if(prev.status !== next.status){
+    var msgs = {
+      "Confirmed": "🎉 Aapka order confirm ho gaya!",
+      "Shipped": "🚚 Aapka toy bhej diya gaya hai!",
+      "Out for Delivery": "🚚 Toy delivery ke liye nikal gaya hai — phone paas rakho!",
+      "Delivered": "🎉 Toy mil gaya! Dhanyavaad!",
+      "Cancelled": "❌ Aapka order cancel ho gaya hai."
+    };
+    if(msgs[next.status]) toast(msgs[next.status]);
+  } else if(prev.refundStatus !== next.refundStatus){
+    if(next.refundStatus === "Refund Ho Gaya") toast("✅ Refund bhej diya gaya hai!");
+    else if(next.refundStatus === "Refund Baaki") toast("💸 Refund note ho gaya hai — dukaan wala jald UPI par bhejega.");
+  }
+}
 function mergeCloudOrders(incoming, isAdminAll){
   if(isAdminAll && !isAdminAuthed()) return; /* poori list sirf owner login par */
+  var prevById = {};
+  orders.forEach(function(o){ if(o && o.id) prevById[o.id] = o; });
   var before = JSON.stringify(orders);
   var byIdMap = {};
   incoming.forEach(function(o){ if(o && o.id) byIdMap[o.id] = o; });
@@ -6503,9 +6588,20 @@ function mergeCloudOrders(incoming, isAdminAll){
     }).concat(incoming.filter(function(o){ return o && o.id && !seen[o.id]; }));
   }
   orders.sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); });
+  /* Pehla cloud data jaisa tha waisa aaye to order "dekha hua" mark karo —
+     uske baad ka status badlav hi toast layega. */
+  incoming.forEach(function(o){
+    var p = o && prevById[o.id];
+    if(p && p.status === o.status && (p.refundStatus || "") === (o.refundStatus || ""))
+      myOrderCloudSeen[o.id] = true;
+  });
   if(JSON.stringify(orders) === before) return;
   saveMyOrders();
   if(lastOrder && byIdMap[lastOrder.id]) lastOrder = byIdMap[lastOrder.id];
+  if(!isAdminAll) incoming.forEach(function(o){ notifyMyOrderChange(prevById[o.id], o); });
+  /* Order success page khula ho to bina refresh ke live status badal do */
+  if(view === "success" && lastOrder && byIdMap[lastOrder.id]
+      && typeof renderSuccess === "function") renderSuccess();
   renderBottomNav();
   var drawer = document.querySelector('[aria-label="Mere Orders"]');
   if(drawer) openOrders();
