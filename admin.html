@@ -148,6 +148,8 @@ textarea.t{min-height:96px;resize:vertical}
 .tl-step .tl-l{font-size:11px;font-weight:900;color:var(--dim);line-height:1.3;padding:0 2px}
 .tl-step.done .tl-l,.tl-step.now .tl-l{color:var(--ink)}
 .cancel-banner{background:#ffe9f0;color:var(--bad);font-weight:900;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14.5px}
+.refund-banner{background:#fffbeb;border:2px solid #f59e0b;color:#92400e;font-weight:900;border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.55}
+.refund-done-note{background:#ecfdf5;border:2px solid #a7f3d0;color:#065f46;font-weight:900;border-radius:14px;padding:12px 16px;margin-top:12px;font-size:14.5px}
 .o-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .o-acts .btn{flex:1;min-width:140px;padding:12px 10px}
 .o-acts .btn.small{flex:none;min-width:0;padding:12px 16px}
@@ -334,7 +336,7 @@ textarea.t{min-height:96px;resize:vertical}
       <span class="ai-quick-arrow">›</span>
     </button>
 
-    <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Deny</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
+    <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="orders" type="button">📦 Orders<span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -349,7 +351,7 @@ textarea.t{min-height:96px;resize:vertical}
     <section class="panel on" id="panel-orders">
       <div class="card">
         <h2>Orders</h2>
-        <p class="help">Naya order aaye to <b>✅ Approve</b> ya <b>❌ Deny</b> karo. Phir jaise-jaise product aage badhe, status badlo: Confirm → Bhej Diya → Delivery ke liye Nikla → Mil Gaya. Customer ko apne Orders page par yahi safar dikhta hai. <b>📱 UPI QR</b> wale order par neeche bada neela badge dikhega — usmein customer ka <b>UTR number</b> hoga. Pehle apne PhonePe / bank mein woh paisa check karo, tabhi Approve karo.</p>
+        <p class="help">Naya order aaye to <b>✅ Approve</b> ya <b>❌ Cancel</b> karo. Customer khud bhi toy bhejne se pehle order cancel kar sakta hai — aise order par wajah ke saath Cancel dikhega, aur UPI payment hua ho to bada <b>💸 REFUND BAAKI</b> badge aayega; paisa wapas karke <b>Refund Bhej Diya ✓</b> dabana. Phir jaise-jaise product aage badhe, status badlo: Confirm → Bhej Diya → Delivery ke liye Nikla → Mil Gaya. Customer ko apne Orders page par yahi safar dikhta hai. <b>📱 UPI QR</b> wale order par neeche bada neela badge dikhega — usmein customer ka <b>UTR number</b> hoga. Pehle apne PhonePe / bank mein woh paisa check karo, tabhi Approve karo.</p>
         <input class="search" id="orderSearch" type="search" placeholder="🔍 Naam, mobile, Order ID ya UTR number se dhundho...">
         <div class="filters" id="orderFilters"></div>
         <div class="pay-filters" id="paymentFilters"></div>
@@ -604,7 +606,7 @@ var coupons=lsGet(LS.coupons,[]);if(!Array.isArray(coupons))coupons=[];
 
 /* ---- Order status: customer timeline se match ---- */
 var FLOW=["New","Confirmed","Shipped","Out for Delivery","Delivered"];
-var STATUS_LABEL={"New":"⏳ Naya Order — Approval Baaki","Confirmed":"✅ Confirm Ho Gaya","Shipped":"🚚 Bhej Diya","Out for Delivery":"🛵 Delivery ke Liye Nikla","Delivered":"🎉 Mil Gaya","Cancelled":"❌ Cancel / Deny"};
+var STATUS_LABEL={"New":"⏳ Naya Order — Approval Baaki","Confirmed":"✅ Confirm Ho Gaya","Shipped":"🚚 Bhej Diya","Out for Delivery":"🛵 Delivery ke Liye Nikla","Delivered":"🎉 Mil Gaya","Cancelled":"❌ Cancel Ho Gaya"};
 var TL_LABELS=["Order<br>Mil Gaya","Confirm","Bhej<br>Diya","Delivery ke<br>Liye Nikla","Mil<br>Gaya"];
 function normStatus(s){
   s=String(s||"New").toLowerCase();
@@ -661,12 +663,28 @@ function orderPay(o){
   if(p.indexOf("upi")>-1)return{label:"📱 UPI on Delivery",cls:"pay upi",upi:true,qr:false};
   return{label:"💵 Cash on Delivery (COD)",cls:"pay",upi:false,qr:false};
 }
+function orderPaidUpi(o){return isUpiQrOrder(o)&&!!orderUtr(o);}
+function refundHtml(o){
+  if(o.status!=="Cancelled")return"";
+  if(o.refundStatus==="Refund Baaki"){
+    var who=(o.cancelReason&&String(o.cancelReason).indexOf("Dukaan")!==0)
+      ?"Customer ne cancel kiya ("+esc(o.cancelReason)+")."
+      :"Order cancel hua hai, customer ka UPI paisa wapas karna hai.";
+    return'<div class="refund-banner">💸 REFUND BAAKI — '+inr(orderTotal(o))+'<br>'+who
+      +' Customer ke UPI par '+inr(orderTotal(o))+' wapas bhej do, phir ye button dabao.'
+      +'<div style="margin-top:10px"><button type="button" class="btn btn-good" data-refund-done="1">Refund Bhej Diya ✓</button></div></div>';
+  }
+  if(o.refundStatus==="Refund Ho Gaya")
+    return'<div class="refund-done-note">✅ Refund ho gaya — '+inr(orderTotal(o))+' customer ko wapas bhej diye gaye.</div>';
+  return"";
+}
 function upiAlertHtml(o){
+  if(o.status==="Cancelled")return"";
   if(!isUpiOrder(o))return"";
   var utr=orderUtr(o);
   if(utr){
     return'<div class="upi-alert">📱 UPI Paid? UTR: <span class="utr-num">'+esc(utr)+'</span> — Bank / PhonePe mein check karke Approve karo'
-      +'<span class="upi-sub">Customer ne QR scan karke '+inr(orderTotal(o))+' bhejne ka daava kiya hai. Apne UPI app / bank statement mein ye UTR number milakar paisa pakka karo — paisa dikhe tabhi ✅ Approve dabana, na dikhe to Deny karke customer ko WhatsApp karo.</span>'
+      +'<span class="upi-sub">Customer ne QR scan karke '+inr(orderTotal(o))+' bhejne ka daava kiya hai. Apne UPI app / bank statement mein ye UTR number milakar paisa pakka karo — paisa dikhe tabhi ✅ Approve dabana, na dikhe to Cancel karke customer ko WhatsApp karo.</span>'
       +'<button type="button" data-copy-utr="'+esc(utr)+'">📋 UTR Number Copy Karo</button></div>';
   }
   if(isUpiQrOrder(o)){
@@ -959,8 +977,12 @@ function renderFilters(){
     b.addEventListener("click",function(){paymentFilter=b.getAttribute("data-pay-filter");renderOrders();});
   });
 }
-function timelineHtml(status){
-  if(status==="Cancelled")return'<div class="cancel-banner">❌ Ye order cancel / deny kar diya gaya hai.</div>';
+function timelineHtml(status,o){
+  if(status==="Cancelled"){
+    var cw=o&&o.cancelledAt?new Date(o.cancelledAt).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+    return'<div class="cancel-banner">❌ Ye order cancel ho gaya hai'+(cw?" ("+esc(cw)+")":"")
+      +(o&&o.cancelReason?'<br>Wajah: '+esc(o.cancelReason):"")+'</div>';
+  }
   var idx=FLOW.indexOf(status);if(idx<0)idx=0;
   var h='<div class="timeline">';
   for(var i=0;i<FLOW.length;i++){
@@ -984,7 +1006,10 @@ function customerWaLink(o){
     "Shipped":"Aapka order BHEJ DIYA gaya hai! 🚚",
     "Out for Delivery":"Aapka order delivery ke liye NIKAL gaya hai! 🛵 Aaj mil jayega.",
     "Delivered":"Aapka order MIL GAYA hai! 🎉 Dhanyavaad!",
-    "Cancelled":"Maaf kijiye, aapka order cancel ho gaya hai. ❌ Koi sawaal ho to yahin message karein."
+    "Cancelled":"Maaf kijiye, aapka order cancel ho gaya hai. ❌"
+      +(o.refundStatus==="Refund Baaki"?" Aapke "+inr(orderTotal(o))+" refund jald UPI par wapas bhej diye jayenge.":"")
+      +(o.refundStatus==="Refund Ho Gaya"?" Aapke "+inr(orderTotal(o))+" refund UPI par wapas bhej diye gaye hain. ✅":"")
+      +" Koi sawaal ho to yahin message karein."
   }[o.status]||"";
   var msg="Namaste "+(o.name||o.customerName||"")+" ji! 🙏\n"
     +(settings.shopName||"Premium Toys Store")+" se aapke order ki jaankari:\n\n"
@@ -1003,7 +1028,7 @@ function orderActionsHtml(o,i){
   if(wa)h+='<a class="btn btn-wa" href="'+esc(wa)+'" target="_blank" rel="noopener">📲 Customer ko WhatsApp Karo</a>';
   if(o.status==="New"){
     h+='<button type="button" class="btn btn-good" data-act="Confirmed" data-i="'+i+'">✅ Approve — Confirm Karo</button>';
-    h+='<button type="button" class="btn btn-bad" data-act="Cancelled" data-i="'+i+'">❌ Deny — Cancel Karo</button>';
+    h+='<button type="button" class="btn btn-bad" data-act="Cancelled" data-i="'+i+'">❌ Order Cancel Karo — Mat Lo</button>';
   }else if(o.status==="Confirmed"){
     h+='<button type="button" class="btn btn-main" data-act="Shipped" data-i="'+i+'">🚚 Bhej Diya (Shipped)</button>';
     h+='<button type="button" class="btn btn-bad small" data-act="Cancelled" data-i="'+i+'">Cancel</button>';
@@ -1026,7 +1051,7 @@ function renderOrders(){
     if(paymentFilter==="UPI"&&!isUpiOrder(x.o))return false;
     if(paymentFilter==="COD"&&isUpiOrder(x.o))return false;
     if(!q)return true;
-    var hay=[x.o.id,x.o.name,x.o.customerName,x.o.phone,x.o.mobile,x.o.customerEmail,orderUtr(x.o),orderPay(x.o).label].join(" ").toLowerCase();
+    var hay=[x.o.id,x.o.name,x.o.customerName,x.o.phone,x.o.mobile,x.o.customerEmail,orderUtr(x.o),orderPay(x.o).label,x.o.cancelReason,x.o.refundStatus].join(" ").toLowerCase();
     return hay.indexOf(q)>-1;
   });
   if(!orders.length){
@@ -1065,7 +1090,7 @@ function renderOrders(){
       +itemsHtml
       +'<div class="o-total"><span class="'+pay.cls+'">'+pay.label+'</span><span>Kul: <span class="big">'+inr(orderTotal(o))+"</span></span></div>"
       +upiAlertHtml(o)
-      +timelineHtml(o.status)
+      +timelineHtml(o.status,o)+refundHtml(o)
       +orderActionsHtml(o,i)
       +"</div>";
   }).join("");
@@ -1075,15 +1100,43 @@ function renderOrders(){
       var o=orders[i];if(!o)return;
       if(next==="Cancelled"&&b.getAttribute("data-armed")!=="1"){
         b.setAttribute("data-armed","1");
-        b.textContent="Pakka cancel / deny karein?";
+        b.textContent=orderPaidUpi(o)?"Pakka cancel karein? Refund baaki hoga":"Pakka cancel karein?";
         setTimeout(function(){if(document.body.contains(b)){b.removeAttribute("data-armed");renderOrders();}},3500);
         return;
       }
       o.status=next;
       o.statusUpdatedAt=new Date().toISOString();
+      if(next==="Cancelled"){
+        o.cancelReason="Dukaan ki taraf se cancel kiya gaya";
+        o.cancelledAt=new Date().toISOString();
+        o.refundStatus=orderPaidUpi(o)?"Refund Baaki":"";
+      }else if(o.cancelledAt||o.refundStatus){
+        o.cancelReason="";o.cancelledAt="";o.refundStatus="";
+      }
       fbPushOrder(o);
       renderOrders();renderStats();
-      toast(next==="Cancelled"?"Order deny / cancel ho gaya ❌":"Order status: "+(STATUS_LABEL[next]||next));
+      toast(next==="Cancelled"
+        ?("Order cancel ho gaya ❌"+(orderPaidUpi(o)?" — refund baaki hai, customer ko paisa wapas karo":""))
+        :"Order status: "+(STATUS_LABEL[next]||next));
+    });
+  });
+  Array.prototype.forEach.call(list.querySelectorAll("[data-refund-done]"),function(b){
+    b.addEventListener("click",function(){
+      var card=b.closest(".order");
+      var oid=card?String((card.querySelector(".oid")||{}).textContent||"").replace(/^Order\s+/,"").trim():"";
+      var o=orders.filter(function(x){return String(x.id)===oid;})[0];
+      if(!o){toast("Order nahi mila — page refresh karo");return;}
+      if(b.getAttribute("data-armed")!=="1"){
+        b.setAttribute("data-armed","1");
+        b.textContent="Pakka? "+inr(orderTotal(o))+" refund bhej diya hai?";
+        setTimeout(function(){if(document.body.contains(b)){b.removeAttribute("data-armed");renderOrders();}},4000);
+        return;
+      }
+      o.refundStatus="Refund Ho Gaya";
+      o.statusUpdatedAt=new Date().toISOString();
+      fbPushOrder(o);
+      renderOrders();renderStats();
+      toast("✅ Refund ho gaya mark kar diya — customer ko bhi dikhega");
     });
   });
   Array.prototype.forEach.call(list.querySelectorAll("[data-copy-utr]"),function(b){
@@ -2813,7 +2866,7 @@ function renderAnalytics(){
   var labels={page_view:"Website kholi 👀",product_view:"Toy dekha 🧸",
     add_to_cart:"Cart mein daala 🛒",wishlist_add:"Wishlist mein daala ❤️",
     wishlist_remove:"Wishlist se hataya",checkout_start:"Checkout shuru kiya 🧾",
-    order_placed:"Order place kiya 🎉",review_submitted:"Review likha ⭐",
+    order_placed:"Order place kiya 🎉",order_cancel:"Order cancel kiya ❌",review_submitted:"Review likha ⭐",
     customer_login:"Login kiya 🔐",customer_signup:"Naya account banaya (Sign Up) 🎉",
     share_click:"Share dabaiya",coupon_applied:"Coupon lagaya 🎟️",
     pin_check:"PIN code check kiya",order_track:"Order track kiya 📦"};
@@ -3079,7 +3132,8 @@ function fbPushSettings(){fbSet("settings","main",settings);}
 function fbPushOrder(o){
   if(!o)return;
   var id=o._docId||o.id;if(!id)return;
-  fbSet("orders",id,{status:o.status,statusUpdatedAt:o.statusUpdatedAt||new Date().toISOString()});
+  fbSet("orders",id,{status:o.status,statusUpdatedAt:o.statusUpdatedAt||new Date().toISOString(),
+    cancelReason:o.cancelReason||"",cancelledAt:o.cancelledAt||"",refundStatus:o.refundStatus||""});
 }
 function sortByDateDesc(arr){
   return arr.sort(function(a,b){

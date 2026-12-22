@@ -448,6 +448,29 @@ main.home{padding-bottom:112px}
   font-size:12px;font-weight:900;color:#fff;white-space:nowrap}
 .err-box{margin-top:16px;border-radius:16px;background:#fef2f2;padding:12px 16px;font-weight:700;color:#dc2626}
 @media (prefers-color-scheme:dark){.err-box{background:rgba(69,10,10,.5);color:#fca5a5}}
+/* customer order cancel + refund */
+.cancel-box{margin-top:16px;border-top:1px dashed var(--border);padding-top:14px}
+.cancel-note{font-weight:700;color:var(--dim);line-height:1.55}
+.btn-cancel-order{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fef2f2;
+  color:#b91c1c;border:2px solid #fecaca;padding:12px 22px;font-weight:900}
+.btn-cancel-order:active{transform:scale(.97)}
+.btn-cancel-order:disabled{opacity:.55}
+.refund-note{margin-top:12px;border-radius:16px;background:#fffbeb;border:2px solid #fde68a;
+  padding:12px 16px;font-weight:800;color:#92400e;line-height:1.55}
+.refund-note.done{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.refund-banner{margin-top:14px;border-radius:16px;background:#fffbeb;border:2px solid #f59e0b;
+  padding:14px 16px;font-weight:900;color:#92400e;line-height:1.55}
+.refund-banner .btn-refund-done{margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+  border-radius:999px;background:#059669;color:#fff;border:none;padding:12px 22px;font-weight:900}
+.cancel-reasons{display:grid;gap:10px;margin-top:16px}
+.cancel-reasons label{display:flex;align-items:center;gap:10px;border:1px solid var(--border);
+  border-radius:16px;background:var(--surface);padding:13px 16px;font-weight:800;cursor:pointer}
+.cancel-reasons input[type=radio]{height:20px;width:20px;accent-color:#dc2626;flex-shrink:0}
+@media (prefers-color-scheme:dark){
+  .btn-cancel-order{background:rgba(69,10,10,.5);color:#fca5a5;border-color:#7f1d1d}
+  .refund-note{background:rgba(69,26,3,.55);border-color:#92400e;color:#fcd34d}
+  .refund-note.done{background:rgba(6,78,59,.4);border-color:#065f46;color:#6ee7b7}
+  .refund-banner{background:rgba(69,26,3,.55);color:#fcd34d}}
 .confirm-btn{margin-top:24px;width:100%;border-radius:999px;background:linear-gradient(to right,var(--grad-a),var(--grad-b));
   padding:16px;font-size:18px;font-weight:900;color:#fff;box-shadow:0 20px 25px -5px rgba(236,72,153,.3);transition:transform .15s}
 .confirm-btn:active{transform:scale(.98)}
@@ -1718,6 +1741,7 @@ var DEFAULT_FAQS = [
   { q:"Delivery kitne din mein hogi aur charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein — koi extra charge nahi. Aaj order karne par toy aam taur par 3-5 din mein aapke ghar pahunch jayega. Product page par apna PIN code daalkar exact delivery date bhi dekh sakte hain." },
   { q:"Order ke baad kya hoga?", a:"Order karne ke baad hum aapko call karke address aur order confirm karenge, phir toy bhej denge." },
   { q:"Price on Request ka matlab kya hai?", a:"Kuch toys ka price abhi website par set nahi hai. Order karne par hum call karke price confirm karenge — price pasand aaye tabhi toy bheja jayega, pehle koi paisa nahi dena." },
+  { q:"Order cancel kaise karun? Refund kaise milega?", a:"Toy bhejne se pehle aap khud order cancel kar sakte hain — website par Mere Orders kholo, apne order par laal 'Order Cancel Karo' button dabao, wajah chuno aur 'Pakka Cancel Karo' dabao. Order bhej diya gaya ho to website se cancel nahi hoga, tab WhatsApp par batao. UPI se payment kiya tha to cancel hote hi aapke paise refund ke liye note ho jayenge aur dukaan wala jald UPI par wapas bhej dega — refund ho jane par Mere Orders mein dikh bhi jayega." },
   { q:"Giveaway mein free toy kaise milega?", a:"Page ko follow karo aur video par comment mein LINK likho. Pehle 300 followers ko toy bilkul free milega, free delivery ke saath." }
 ];
 var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",
@@ -2854,6 +2878,164 @@ function trackHtml(){
     + '<div class="track-result" id="trackResult" role="status"></div></div></section>';
 }
 function statusClass(st){ return "st-" + String(st || "").replace(/[^A-Za-z]/g, ""); }
+/* ---------- customer order cancel ----------
+   Cancel sirf toy bhejne se pehle (New/Confirmed) hota hai, aur sirf usi
+   account se jisne order kiya tha — database ke niyam bhi yahi rokte hain.
+   Bhej diya gaya order website se cancel nahi hota, WhatsApp raasta hai. */
+var CANCEL_REASONS = ["Galti se order ho gaya", "Ab nahi chahiye",
+  "Dusra toy lena hai", "Price zyada laga", "Koi aur wajah"];
+function orderPaidUpi(o){ return isUpiQrOrder(o) && !!String(o.utr || "").trim(); }
+function cancelWaLink(o, shipped){
+  var wa = waNumber() || "919970400154";
+  var msg = shipped
+    ? "Namaste! Mera order " + o.id + " bhej diya gaya hai, iske baare mein baat karni hai."
+    : "Namaste! Mujhe apna order " + o.id + " cancel karna hai. Kripya cancel karke bata dijiye.";
+  return "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg);
+}
+function refundNoteHtml(o){
+  if(o.refundStatus === "Refund Baaki")
+    return '<p class="refund-note">💸 Aapke ' + inr(o.total || 0)
+      + ' refund ke liye note kar liye gaye hain — dukaan wala jald UPI par wapas bhejega. '
+      + 'Refund ho jate hi yahin dikh jayega.</p>';
+  if(o.refundStatus === "Refund Ho Gaya")
+    return '<p class="refund-note done">✅ Refund bhej diya gaya hai — '
+      + inr(o.total || 0) + ' aapke UPI par wapas bhej diye gaye hain.</p>';
+  return "";
+}
+function orderCancelHtml(o){
+  var waBtn = function(shipped, label){
+    return '<a class="chip-btn wa" target="_blank" rel="noreferrer" style="margin-top:12px" href="'
+      + esc(cancelWaLink(o, shipped)) + '">' + icon("msg",18) + label + '</a>';
+  };
+  if(o.status === "Cancelled"){
+    var whenC = o.cancelledAt
+      ? new Date(o.cancelledAt).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
+    return '<p class="err-box">❌ Ye order cancel ho gaya hai'
+      + (whenC ? ' (' + esc(whenC) + ')' : '')
+      + (o.cancelReason ? '<br>Wajah: ' + esc(o.cancelReason) : '')
+      + '<br>Koi sawaal ho to humse baat karo.</p>' + refundNoteHtml(o);
+  }
+  if(o.status === "New" || o.status === "Confirmed"){
+    var uid = (typeof customerAccountUid === "function") ? customerAccountUid() : "";
+    if(o.customerUid && uid && uid === o.customerUid){
+      return '<div class="cancel-box"><p class="cancel-note">Galti ho gayi ya mann badal gaya? '
+        + 'Toy bhejne se pehle aap khud order cancel kar sakte ho.</p>'
+        + '<button type="button" class="btn-cancel-order" style="margin-top:12px" data-cancel-order="'
+        + esc(o.id) + '">❌ Order Cancel Karo</button></div>';
+    }
+    if(o.customerUid && !uid){
+      return '<div class="cancel-box"><p class="cancel-note">Order cancel karna hai to '
+        + 'usi account se login karo jisne order kiya tha — suraksha ke liye cancel sirf '
+        + 'order wale account se hota hai.</p>'
+        + '<button type="button" class="chip-btn" style="margin-top:12px" data-cancel-login="1">'
+        + icon("user",18) + 'Login Karo</button></div>';
+    }
+    /* Purana order (login system se pehle ka) ya dusra account — WhatsApp raasta */
+    return '<div class="cancel-box"><p class="cancel-note">Order cancel karna hai? '
+      + 'Toy bhejne se pehle WhatsApp par bata do, hum cancel kar denge.</p>'
+      + waBtn(false, "WhatsApp Par Cancel Batao") + '</div>';
+  }
+  if(o.status === "Shipped" || o.status === "Out for Delivery"){
+    return '<div class="cancel-box"><p class="cancel-note">🚚 Order bhej diya gaya hai, '
+      + 'ab website se cancel nahi ho sakta. Koi dikkat ho to WhatsApp karo.</p>'
+      + waBtn(true, "WhatsApp Karo") + '</div>';
+  }
+  if(o.status === "Delivered"){
+    return '<div class="cancel-box"><p class="cancel-note">🎉 Toy mil gaya hai. '
+      + 'Koi dikkat ho to WhatsApp karo, hum madad karenge.</p>'
+      + waBtn(true, "WhatsApp Karo") + '</div>';
+  }
+  return "";
+}
+function wireOrderCancelButtons(root){
+  if(!root) return;
+  Array.prototype.forEach.call(root.querySelectorAll("[data-cancel-order]"), function(b){
+    b.addEventListener("click", function(){ openCancelConfirm(b.getAttribute("data-cancel-order")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-cancel-login]"), function(b){
+    b.addEventListener("click", function(){
+      if(typeof openAuthGate === "function") openAuthGate({ type:"orders" });
+    });
+  });
+}
+function openCancelConfirm(orderId){
+  var o = orders.filter(function(x){ return x.id === orderId; })[0];
+  if(!o){ toast("Order nahi mila — page refresh karke phir dekho."); return; }
+  if(o.status !== "New" && o.status !== "Confirmed"){
+    toast("Ye order ab cancel nahi ho sakta — status badal gaya hai. Mere Orders mein dekho.");
+    openOrders(); return;
+  }
+  var paid = orderPaidUpi(o);
+  openOverlay('<div class="drawer animate-pop" role="dialog" aria-modal="true" aria-label="Order cancel karo">'
+    + '<div class="drawer-head"><h2 class="font-display">Order Cancel Karo</h2>'
+    + '<button class="close-soft" id="cancelClose" aria-label="Band karo">' + icon("x",24) + '</button></div>'
+    + '<div class="drawer-body">'
+    + '<p class="cancel-note">Order <b>' + esc(o.id) + '</b> — '
+    + esc((o.items || []).map(function(i){ return i.name + " × " + i.qty; }).join(", "))
+    + (o.total > 0 ? ' • <b>' + inr(o.total) + '</b>' : '') + '</p>'
+    + (paid
+        ? '<p class="refund-note">💸 Aapne UPI se ' + inr(o.total || 0) + ' payment kiya hai. '
+          + 'Cancel karne par ye paise refund ke liye note ho jayenge aur dukaan wala jald '
+          + 'UPI par wapas bhejega.</p>'
+        : '<p class="cancel-note" style="margin-top:10px">Aapne abhi koi payment nahi kiya hai, '
+          + 'isliye refund ki koi baat nahi hai.</p>')
+    + '<p style="margin-top:18px;font-weight:900">Cancel karne ki wajah chuno:</p>'
+    + '<div class="cancel-reasons" role="radiogroup" aria-label="Cancel ki wajah">'
+    + CANCEL_REASONS.map(function(r, i){
+        return '<label><input type="radio" name="cancelReason" value="' + esc(r) + '"'
+          + (i === 0 ? " checked" : "") + '><span>' + esc(r) + '</span></label>';
+      }).join("")
+    + '</div>'
+    + '<div class="field" style="margin-top:14px"><label for="cancelReasonText">'
+    + 'Kuch aur likhna hai to yahan likho (zaroori nahi)</label>'
+    + '<input class="input" id="cancelReasonText" maxlength="120" placeholder="e.g. Bacche ke liye dusra rang chahiye tha"></div>'
+    + '<div id="cancelMsg"></div>'
+    + '<button type="button" class="btn-cancel-order" id="cancelConfirmBtn" '
+    + 'style="margin-top:20px;width:100%;justify-content:center;padding:16px">❌ Pakka Cancel Karo</button>'
+    + '<button type="button" class="chip-btn" id="cancelBackBtn" '
+    + 'style="margin-top:12px;width:100%;justify-content:center">Nahi, Order Rehne Do</button>'
+    + '</div></div>');
+  document.getElementById("cancelClose").addEventListener("click", openOrders);
+  document.getElementById("cancelBackBtn").addEventListener("click", openOrders);
+  document.getElementById("cancelConfirmBtn").addEventListener("click", function(){
+    var btn = this;
+    var sel = document.querySelector('input[name="cancelReason"]:checked');
+    var reason = sel ? sel.value : CANCEL_REASONS[0];
+    var extra = document.getElementById("cancelReasonText").value.trim();
+    if(extra) reason = (reason === "Koi aur wajah") ? extra : reason + " — " + extra;
+    btn.disabled = true;
+    btn.textContent = "Cancel ho raha hai…";
+    document.getElementById("cancelMsg").innerHTML = "";
+    cloudCustomerCancelOrder(o, reason).then(function(fields){
+      o.status = fields.status; o.cancelReason = fields.cancelReason;
+      o.cancelledAt = fields.cancelledAt; o.refundStatus = fields.refundStatus;
+      saveMyOrders();
+      trackEvent("order_cancel", { value: o.total });
+      toast(paid
+        ? "❌ Order cancel ho gaya — " + inr(o.total || 0) + " refund note kar liya gaya hai."
+        : "❌ Order cancel ho gaya hai.");
+      openOrders();
+    }, function(err){
+      btn.disabled = false;
+      btn.textContent = "❌ Pakka Cancel Karo";
+      var code = err && err.code ? String(err.code) : "";
+      var msg;
+      if(code === "permission-denied")
+        msg = "Cancel nahi ho paya — ho sakta hai order bhej diya gaya ho, ya login dusre account se ho. "
+          + "Mere Orders mein status dekho; phir bhi cancel karna ho to WhatsApp par bata do, hum kar denge.";
+      else if(code === "not-found")
+        msg = "Ye order website par nahi mila, isliye cancel nahi ho paya. WhatsApp par Order ID "
+          + o.id + " bhej do, hum cancel kar denge.";
+      else
+        msg = "Cancel nahi ho paya — internet check karke phir try karo. "
+          + "Order abhi cancel NAHI hua hai; dikkat rahe to WhatsApp par bata do.";
+      document.getElementById("cancelMsg").innerHTML =
+        '<p class="err-box" role="alert">' + esc(msg) + '</p>'
+        + '<a class="chip-btn wa" target="_blank" rel="noreferrer" style="margin-top:12px" href="'
+        + esc(cancelWaLink(o, false)) + '">' + icon("msg",18) + 'WhatsApp Par Cancel Batao</a>';
+    });
+  });
+}
 function orderStatusHtml(o){
   var steps = ["New","Confirmed","Shipped","Out for Delivery","Delivered"];
   var labels = { New:"Order mil gaya", Confirmed:"Call par confirm ho gaya",
@@ -2881,8 +3063,11 @@ function orderStatusHtml(o){
     + (o.coupon ? ' • Coupon ' + esc(o.coupon) + ' (−' + inr(o.discount || 0) + ')' : '') + '</p>'
     + (isUpiQrOrder(o)
         ? '<p class="utr-line">🧾 UTR: <span class="mono">' + esc(o.utr || "") + '</span>'
-          + ' <span class="pay-badge utr">⏳ ' + esc(o.paymentStatus || "UTR Check Karo") + '</span></p>'
-          + '<p style="margin-top:4px;font-weight:600;color:var(--dim)">Shop owner UTR check karke payment confirm karega — delivery par dobara paisa nahi dena hai.</p>'
+          + ' <span class="pay-badge utr">' + (o.status === "Cancelled"
+              ? esc(o.refundStatus || "Cancel")
+              : '⏳ ' + esc(o.paymentStatus || "UTR Check Karo")) + '</span></p>'
+          + (o.status === "Cancelled" ? ''
+              : '<p style="margin-top:4px;font-weight:600;color:var(--dim)">Shop owner UTR check karke payment confirm karega — delivery par dobara paisa nahi dena hai.</p>')
         : '')
     + '<div class="order-addr"><span class="b">📍 Delivery Address</span>'
     + '<div class="d">'+esc(o.name || "")+(o.mobile ? ' • 📱 '+esc(o.mobile) : '')+'</div>'
@@ -2890,7 +3075,24 @@ function orderStatusHtml(o){
     + (o.city ? ', '+esc(o.city) : '') + (o.state ? ', '+esc(o.state) : '')
     + (o.pin ? ' — '+esc(o.pin) : '') + '</div></div>';
   if(o.status === "Cancelled"){
-    return head + '<p class="err-box">Ye order cancel ho gaya hai. Koi sawaal ho to humse baat karo.</p>';
+    var histIdx = -1;
+    (o.history || []).forEach(function(h){
+      var hi = steps.indexOf(h && h.status);
+      if(hi > histIdx) histIdx = hi;
+    });
+    if(histIdx < 0) histIdx = 0;
+    var cancelWhen = o.cancelledAt
+      ? ' • ' + new Date(o.cancelledAt).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" })
+      : '';
+    return head + '<ol class="timeline">'
+      + steps.slice(0, histIdx + 1).map(function(st){
+          return '<li class="done"><span class="dot">' + icon("check",14) + '</span><span><span>'
+            + labels[st] + '</span></span></li>';
+        }).join("")
+      + '<li class="current"><span class="dot" style="background:#dc2626;color:#fff">'
+      + icon("x",14) + '</span><span><span style="color:#dc2626">Order cancel ho gaya ❌</span>'
+      + '<span class="tl-sub">' + esc(o.cancelReason || "") + esc(cancelWhen) + '</span></span></li></ol>'
+      + orderCancelHtml(o);
   }
   var reachedAt = {};
   (o.history || []).forEach(function(h){ if(h && h.status && h.at) reachedAt[h.status] = h.at; });
@@ -2905,7 +3107,7 @@ function orderStatusHtml(o){
         + (done ? icon("check",14) : (i+1)) + '</span><span><span>'+labels[st]+'</span>'
         + (cur ? '<span class="cur-tag">Abhi yahan hai</span>' : '')
         + '<span class="tl-sub">'+subs[st]+esc(at)+'</span></span></li>';
-    }).join("") + '</ol>';
+    }).join("") + '</ol>' + orderCancelHtml(o);
 }
 function wireTrack(){
   var form = document.getElementById("trackForm");
@@ -2933,6 +3135,7 @@ function wireTrack(){
       root.innerHTML = found.map(function(o){
         return '<div class="seller-card" style="margin-top:14px">' + orderStatusHtml(o) + '</div>';
       }).join("");
+      wireOrderCancelButtons(root);
     }
     var localFound = customerOrders().filter(function(o){
       return String(o.id).toUpperCase() === q;
@@ -2949,6 +3152,10 @@ function wireTrack(){
 }
 function faqHtml(){
   var items = (settings.faqs || []).filter(function(f){ return f && f.q && f.a; });
+  if(!items.some(function(f){ return /cancel/i.test(String(f.q || "")); })){
+    var cf = DEFAULT_FAQS.filter(function(f){ return /cancel/i.test(f.q); })[0];
+    if(cf) items = items.concat([cf]);
+  }
   return '<section class="wrap section" id="faq"><p class="eyebrow">Sawaal-Jawaab</p>'
     + '<h2 class="sec-h2 font-display">Aksar puche jaane wale sawaal</h2>'
     + '<div class="faq-list">' + items.map(function(f){
@@ -4211,6 +4418,8 @@ function renderSuccess(){
     + '<p class="msg">'+msg+'</p>'
     + '<p class="order-id"><span class="k">Order ID — sambhal kar rakho</span><span class="v font-display">'+esc(o.id)+'</span></p>'
     + '<p class="delivery-line" style="text-align:center;font-size:16px">🚚 Estimated Delivery: ' + esc(deliveryRangeText()) + ' (' + esc(deliveryDaysText()) + '), FREE</p>'
+    + '<p class="wa-note" style="margin:10px auto 0;max-width:34rem">❌ Galti ho gayi? <b>Mere Orders</b> se '
+    + 'toy bhejne se pehle order cancel kar sakte ho — UPI payment kiya hai to paise refund note ho jayenge.</p>'
     + (isUpiQrOrder(o)
         ? '<div class="success-utr">✅ <b>UPI QR payment mil gaya hai (check baaki hai)</b><br>'
           + '🧾 UTR / Transaction No: <span class="mono">' + esc(o.utr || "") + '</span><br>'
@@ -4279,7 +4488,7 @@ function loadPendingIntent(){
   try{
     var raw = localStorage.getItem(PENDING_CHECKOUT_KEY);
     var it = raw ? JSON.parse(raw) : null;
-    if(!it || (it.type !== "cart" && it.type !== "buyNow")) return null;
+    if(!it || (it.type !== "cart" && it.type !== "buyNow" && it.type !== "orders")) return null;
     /* Purana intent (30 minute se zyada) bhool jao — warna dinon baad
        page khulte hi customer seedha checkout par kud jayega. Google
        redirect se wapsi kuch minute mein hoti hai, woh ismein aa jati hai. */
@@ -4308,6 +4517,7 @@ function continueAfterLogin(){
   savePendingIntent(null);
   closeOverlay();
   if(intent){
+    if(intent.type === "orders"){ openOrders(); return; }
     if(intent.type === "buyNow" && intent.id && byId(intent.id)){
       buyNowLine = { id:intent.id, qty:Math.min(20, Math.max(1, intent.qty || 1)) };
     } else if(intent.type === "cart"){
@@ -4362,14 +4572,17 @@ function openAuthGate(intent){
   if(customerLoggedIn()){ continueAfterLogin(); return; }
   authGateOpen = true;
   var checking = !customerAuthReady();
-  var forOrder = !!intent;
+  var forOrder = !!intent && intent.type !== "orders";
+  var forCancel = !!intent && intent.type === "orders";
   openOverlay('<div class="drawer animate-pop" role="dialog" aria-modal="true" aria-label="Login ya Sign Up">'
-    + '<div class="drawer-head"><h2 class="font-display">' + (forOrder ? "Order Karne Ke Liye Login Karo" : "Login / Sign Up") + '</h2>'
+    + '<div class="drawer-head"><h2 class="font-display">' + (forOrder ? "Order Karne Ke Liye Login Karo" : (forCancel ? "Cancel Karne Ke Liye Login Karo" : "Login / Sign Up")) + '</h2>'
     + '<button class="close-soft" id="authClose" aria-label="Band karo">' + icon("x",24) + '</button></div>'
     + '<div class="auth-body">'
     + '<p class="auth-intro">' + (forOrder
         ? "Toy dekhna aur cart mein dalna bina login ke hota hai. <b>Order pakka karne ke liye</b> bas ek baar login kar lo — login ke baad seedha wapas checkout par aa jaoge, cart jaisa hai waisa rahega."
-        : "Login kar lo to order karna asaan hoga — checkout par naam-email pehle se bhara milega.")
+        : (forCancel
+            ? "Suraksha ke liye order cancel sirf <b>usi account</b> se hota hai jisne order kiya tha. Login kar lo, phir seedha <b>Mere Orders</b> par aa jaoge jahan Cancel button milega."
+            : "Login kar lo to order karna asaan hoga — checkout par naam-email pehle se bhara milega."))
     + '</p>'
     + (checking
         ? '<p class="auth-intro" style="margin-top:18px;font-weight:900">Login check ho raha hai… 🔍</p><div id="authMsg"></div>'
@@ -4858,7 +5071,8 @@ function adminAnalytics(){
   }).sort(function(a,b){ return (b.views + b.adds) - (a.views + a.adds); });
   var labels = { page_view:"Website khuli (page view)", product_view:"Product dekha",
     add_to_cart:"Cart mein add kiya", checkout_start:"Checkout shuru kiya",
-    order_placed:"Order place kiya 🎉", review_submitted:"Review likha ⭐",
+    order_placed:"Order place kiya 🎉", order_cancel:"Order cancel kiya ❌",
+    review_submitted:"Review likha ⭐",
     customer_login:"Login kiya 🔐", customer_signup:"Naya account banaya (Sign Up) 🎉",
     wishlist_add:"Wishlist mein add kiya ❤️", wishlist_remove:"Wishlist se hataya",
     heartbeat:"Website par hai", share_click:"Share dabaiya",
@@ -4947,6 +5161,14 @@ function setOrderStatus(idx, status, msg){
   var o = orders[idx];
   if(!o) return;
   o.status = status;
+  if(status === "Cancelled"){
+    o.cancelReason = "Dukaan ki taraf se cancel kiya gaya";
+    o.cancelledAt = new Date().toISOString();
+    o.refundStatus = orderPaidUpi(o) ? "Refund Baaki" : "";
+  } else if(o.cancelledAt || o.refundStatus){
+    /* Order wapas chalu — purani cancel/refund jaankari saaf karo. */
+    o.cancelReason = ""; o.cancelledAt = ""; o.refundStatus = "";
+  }
   if(!o.history) o.history = o.date ? [{ status:"New", at:o.date }] : [];
   o.history.push({ status:status, at:new Date().toISOString() });
   saveMyOrders();
@@ -4964,7 +5186,11 @@ function setOrderStatus(idx, status, msg){
 }
 function orderProgressHtml(o){
   if(o.status === "Cancelled"){
-    return '<p class="err-box">❌ Ye order cancel / deny ho gaya hai.</p>';
+    var cw = o.cancelledAt
+      ? new Date(o.cancelledAt).toLocaleString("en-IN", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
+    return '<p class="err-box">❌ Ye order cancel ho gaya hai'
+      + (cw ? ' (' + esc(cw) + ')' : '')
+      + (o.cancelReason ? '<br>Wajah: ' + esc(o.cancelReason) : '') + '</p>';
   }
   var idx = ORDER_FLOW.indexOf(o.status);
   return '<div class="ord-progress" aria-label="Order kahan tak pahuncha">' + ORDER_FLOW.map(function(st, i){
@@ -5022,7 +5248,8 @@ function adminOrders(){
       if(adminOrderFilter !== "All" && x.o.status !== adminOrderFilter) return false;
       if(!q) return true;
       var hay = [x.o.id, x.o.name, x.o.mobile, x.o.city, x.o.state, x.o.pin, x.o.status,
-                 x.o.paymentMethod, x.o.paymentStatus, x.o.utr]
+                 x.o.paymentMethod, x.o.paymentStatus, x.o.utr,
+                 x.o.customerEmail, x.o.cancelReason, x.o.refundStatus]
         .concat((x.o.items || []).map(function(i){ return i.name; }))
         .join(" ").toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -5052,7 +5279,7 @@ function adminOrders(){
             mainBtns += '<button class="' + next.cls + '" data-advance="' + idx + '">' + next.label + '</button>';
           }
           if(o.status === "New"){
-            mainBtns += '<button class="btn-deny" data-deny="' + idx + '">❌ Deny Karo — Order Mat Lo</button>';
+            mainBtns += '<button class="btn-deny" data-deny="' + idx + '">❌ Order Cancel Karo — Mat Lo</button>';
           } else if(o.status !== "Delivered" && o.status !== "Cancelled"){
             mainBtns += '<button class="btn-deny" data-deny="' + idx + '">Order Cancel Karo</button>';
           } else if(o.status === "Cancelled"){
@@ -5100,18 +5327,30 @@ function adminOrders(){
                 : '')
             + '</div>'
             + orderProgressHtml(o)
+            + (o.status === "Cancelled" && o.refundStatus === "Refund Baaki"
+                ? '<div class="refund-banner">💸 REFUND BAAKI — ' + inr(o.total || 0)
+                  + '<br>' + (o.cancelReason && o.cancelReason.indexOf("Dukaan") !== 0
+                      ? 'Customer ne cancel kiya (' + esc(o.cancelReason) + ').'
+                      : 'Order cancel hua hai, customer ka UPI paisa wapas karna hai.')
+                  + ' Customer ke UPI par ' + inr(o.total || 0) + ' wapas bhej do, phir ye button dabao.'
+                  + '<br><button type="button" class="btn-refund-done" data-refund-done="' + idx + '">Refund Bhej Diya ✓</button></div>'
+                : (o.status === "Cancelled" && o.refundStatus === "Refund Ho Gaya"
+                    ? '<p class="refund-note done">✅ Refund ho gaya — ' + inr(o.total || 0)
+                      + ' customer ko wapas bhej diye gaye.</p>'
+                    : ''))
             + '<div class="ord-main-actions">' + mainBtns + '</div>'
             + '<div class="order-actions">'
             + '<a class="btn-ink" href="tel:+91' + esc(o.mobile) + '">' + icon("phone",18) + 'Call Karo</a>'
             + '<a class="btn-wa-sm customer-wa-btn" target="_blank" rel="noreferrer" href="' + esc(customerWaLink(o)) + '">'
             + icon("msg",18) + '📲 Customer ko WhatsApp Karo</a>'
             + '<button class="btn-del" data-delorder="' + idx + '" style="padding:10px 18px">Delete</button>'
-            + '<label class="status-wrap">Status badlo <select class="status-sel" data-status="' + idx
+            + (o.status === "Cancelled" ? ''
+                : '<label class="status-wrap">Status badlo <select class="status-sel" data-status="' + idx
             + '" aria-label="Order ' + esc(o.id) + ' ka status">'
             + statuses.map(function(s){
                 return '<option' + (o.status === s ? " selected" : "") + '>' + s + '</option>';
               }).join("")
-            + '</select></label></div></li>';
+            + '</select></label>') + '</div></li>';
         }).join("") + '</ul>';
 
     Array.prototype.forEach.call(list.querySelectorAll("[data-advance]"), function(b){
@@ -5127,13 +5366,39 @@ function adminOrders(){
         var o = orders[idx];
         var isNew = o.status === "New";
         confirmAction(
-          (isNew ? "Order " + o.id + " DENY kar dein? " : "Order " + o.id + " cancel kar dein? ")
-            + "Customer ke liye ye order cancelled ho jayega.",
-          isNew ? "Haan, Deny Karo" : "Haan, Cancel Karo",
+          "Order " + o.id + " cancel kar dein? Customer ke liye ye order cancelled ho jayega."
+            + (orderPaidUpi(o) ? " Customer ne UPI se " + inr(o.total || 0)
+                + " diya hai — cancel par REFUND BAAKI badge aayega, paisa wapas karna hoga." : ""),
+          "Haan, Cancel Karo",
           function(){
             setOrderStatus(idx, "Cancelled",
-              "❌ Order " + o.id + (isNew ? " deny" : " cancel")
-              + " ho gaya hai.");
+              "❌ Order " + o.id + " cancel ho gaya hai."
+              + (orderPaidUpi(o) ? " Refund baaki hai — customer ko paisa wapas karo." : ""));
+          });
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-refund-done]"), function(b){
+      b.addEventListener("click", function(){
+        var idx = Number(b.getAttribute("data-refund-done"));
+        var o = orders[idx];
+        if(!o) return;
+        confirmAction("Customer ko " + inr(o.total || 0) + " refund bhej diya hai? "
+            + "Pakka karne par customer ko bhi 'Refund bhej diya gaya' dikhega.",
+          "Haan, Refund Bhej Diya", function(){
+            if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
+              toast("🔒 Refund update ke liye owner ka Google admin login zaroori hai.");
+              renderAdmin(); return;
+            }
+            o.refundStatus = "Refund Ho Gaya";
+            saveMyOrders();
+            if(typeof cloudUpdateOrder === "function"){
+              cloudUpdateOrder(o).then(function(){
+                toast("✅ Refund ho gaya mark kar diya — customer ko bhi dikhega.");
+              }, function(){
+                toast("⚠️ Refund status website par save nahi ho paya — admin login/internet check karo.");
+              });
+            }
+            renderAdmin();
           });
       });
     });
@@ -5788,7 +6053,8 @@ function openOrders(){
       + 'order milne se lekar toy ghar pahunchne tak. Shop jaise hi order confirm karegi ya toy bhejegi, '
       + 'status yahan apne aap update ho jayega, aur aapke WhatsApp number par confirmation message bhi aayega. '
       + '🔒 Dusre phone par status dekhna ho to apna <b>Order ID</b> lagega — mobile number se tracking '
-      + 'suraksha ke liye band hai, taaki koi dusra aapka order na dekh sake.</p>'
+      + 'suraksha ke liye band hai, taaki koi dusra aapka order na dekh sake. '
+      + '❌ Order cancel karna ho to toy bhejne se pehle order par <b>Order Cancel Karo</b> button dabao.</p>'
       + mine.map(function(o){
           return '<div class="order-card">' + orderStatusHtml(o) + '</div>';
         }).join("")
@@ -5809,9 +6075,10 @@ function openOrders(){
     + (mine.length ? ' <span class="c">('+mine.length+')</span>' : '') + '</h2>'
     + '<button class="close-soft" id="ordersClose" aria-label="Orders band karo">'+icon("x",22)+'</button></div>'
     + '<div class="drawer-body">'+body+'</div>'
-    + '<div class="menu-foot">🚚 Free Delivery &nbsp;•&nbsp; 💵 Paise toy milne par hi dene hain</div>'
+    + '<div class="menu-foot">🚚 Free Delivery 3-5 din &nbsp;•&nbsp; ❌ Bhejne se pehle cancel ho sakta hai</div>'
     + '</div>');
   document.getElementById("ordersClose").addEventListener("click", closeOverlay);
+  wireOrderCancelButtons(document.querySelector('[aria-label="Mere Orders"]'));
   var shopBtn = document.getElementById("ordersShop");
   if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
   document.getElementById("ordersTrack").addEventListener("click", function(){
@@ -6431,6 +6698,25 @@ function cloudUpdateOrder(o){
   }, function(err){
     cloudError("order update")(err);
     throw err;
+  });
+}
+function cloudCustomerCancelOrder(o, reason){
+  /* Customer apna order khud cancel karta hai — SIRF ye 4 fields badalte
+     hain. Database niyam: login wala customer (uid == order.customerUid)
+     sirf status/cancelReason/cancelledAt/refundStatus badal sakta hai, woh
+     bhi tab jab order New/Confirmed ho (bheja na gaya ho). Isse zyada kuch
+     bheja to niyam rok denge — isliye yahan updatedAt/history nahi jata.
+     Fail ho to promise reject hota hai, jhootha "cancel ho gaya" nahi dikhta. */
+  if(!db || !o || !o.id) return Promise.reject(new Error("offline"));
+  var fields = {
+    status: "Cancelled",
+    cancelReason: String(reason || "").slice(0, 200),
+    cancelledAt: new Date().toISOString(),
+    refundStatus: orderPaidUpi(o) ? "Refund Baaki" : ""
+  };
+  return db.collection("orders").doc(o.id).update(fields).then(function(){
+    firebaseStatus = "live"; updateFirebaseStatusUi();
+    return fields;
   });
 }
 function cloudDeleteOrder(id){
