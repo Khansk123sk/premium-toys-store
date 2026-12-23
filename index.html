@@ -4943,7 +4943,7 @@ function pinHashStored(){
   try{ return localStorage.getItem(PIN_HASH_KEY) || ""; }catch(e){ return ""; }
 }
 function pinUnlocked(){
-  try{ return localStorage.getItem(PIN_UNLOCKED_KEY) === "1" && !!pinHashStored(); }
+  try{ return localStorage.getItem(PIN_UNLOCKED_KEY) === "1"; }
   catch(e){ return false; }
 }
 function hashPin(pin, salt){
@@ -4976,10 +4976,12 @@ function renderAdminAuthGate(){
     + (setup ? '<input class="pin-input" id="adminPinInput2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN dobara" aria-label="PIN dobara daalo" style="width:100%;padding:14px 12px;border:2px solid var(--border);border-radius:16px;margin-bottom:12px">' : '')
     + '<button class="btn-grad" id="adminPinOpen" style="width:100%;padding:14px 16px;border-radius:999px;font-size:18px;font-weight:800">'
     + (setup ? 'PIN Banao aur Panel Kholo' : 'Admin Panel Kholo') + '</button>'
+    + '<div style="text-align:center;font-weight:800;color:var(--dim);margin:14px 0 10px">— ya —</div>'
+    + '<button class="google-btn" id="adminGoogleBtn" type="button" style="width:100%"><span style="font-weight:900;font-size:20px;color:#4285F4">G</span> Google se Login Karo</button>'
     + '<p class="pin-err" id="adminPinErr" role="alert"></p>'
     + (setup ? '' : '<button class="back-btn" id="adminPinForgot" style="margin:6px auto 0;text-decoration:underline">PIN bhool gaye?</button>')
-    + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner login maangte hain — is browser mein woh session bacha ho to data apne aap aayega, na ho to panel khulega par data live nahi aayega.</div>'
-    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin login v6</small></div>'
+    + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner login maangte hain — Google se login karne par data bhi live aayega aur login yaad rahega.</div>'
+    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin + google login v7</small></div>'
     + '<button class="back-btn" id="adminAuthBack" style="margin:14px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
     + '</div></div>';
   document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
@@ -5013,6 +5015,8 @@ function renderAdminAuthGate(){
     });
   }
   document.getElementById("adminPinOpen").addEventListener("click", submit);
+  var gBtn = document.getElementById("adminGoogleBtn");
+  if(gBtn) gBtn.addEventListener("click", function(){ adminGoogleLogin(function(m, isErr){ pinError(isErr ? m : ""); if(!isErr) toast(m); }, gBtn); });
   document.getElementById("adminPinInput").addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
   var forgot = document.getElementById("adminPinForgot");
   if(forgot) forgot.addEventListener("click", function(){
@@ -5046,6 +5050,35 @@ function confirmAction(msg, btnLabel, cb){
     + '</div></div></div></div>');
   document.getElementById("confirmNo").addEventListener("click", closeOverlay);
   document.getElementById("confirmYes").addEventListener("click", function(){ closeOverlay(); cb(); });
+}
+
+function adminGoogleLogin(say, btn){
+  if(typeof auth === "undefined" || !auth || typeof firebase === "undefined"){
+    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo.", true); return;
+  }
+  if(btn) btn.disabled = true;
+  say("Google ki window khul rahi hai — owner wala Google account chuno…");
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt:"select_account", login_hint:ADMIN_EMAIL });
+  /* Popup se login — redirect phone par fail hua tha, woh nahi. */
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){
+    return auth.signInWithPopup(provider);
+  }).then(function(cred){
+    if(btn) btn.disabled = false;
+    var email = cred && cred.user && cred.user.email ? String(cred.user.email).toLowerCase() : "";
+    if(email !== ADMIN_EMAIL){
+      auth.signOut().catch(function(){});
+      say("⛔ Ye owner account nahi hai — owner wala Google account chuno.", true);
+      return;
+    }
+    try{ localStorage.setItem(PIN_UNLOCKED_KEY, "1"); }catch(e){}
+    say("✅ Google login ho gaya — data live aa raha hai…");
+    toast("✅ Google login ho gaya — orders live aa rahe hain");
+    renderAdmin();
+  }).catch(function(err){
+    if(btn) btn.disabled = false;
+    say(typeof authErrorText === "function" ? authErrorText(err) : "❌ Google login nahi ho paya — dobara try karo.", true);
+  });
 }
 function dataLoginErrorText(err){
   var code = err && err.code ? String(err.code) : "";
@@ -5113,7 +5146,8 @@ function renderAdmin(){
     + ((typeof authReady !== "undefined" && authReady && !isAdminAuthed())
         ? '<div class="data-login-box" style="background:#fff;border:2px solid #ffd88a;border-radius:16px;padding:16px;margin:12px 0">'
           + '<h3 style="margin:0 0 6px">📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>'
-          + '<p style="margin:0 0 12px;font-weight:700;line-height:1.55">Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche apna password daalo — sirf <b>ek baar</b>, phir login yaad rahega. Ye Google wala chakkar nahi hai, seedha password hai.</p>'
+          + '<p style="margin:0 0 12px;font-weight:700;line-height:1.55">Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega.</p>'
+          + '<button class="google-btn" id="dataGoogleBtn" type="button" style="width:100%;margin-bottom:12px"><span style="font-weight:900;font-size:20px;color:#4285F4">G</span> Google se Login Karo</button>'
           + '<input id="dataLoginEmail" type="email" autocomplete="username" readonly value="' + ADMIN_EMAIL + '" aria-label="Owner email" style="width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:14px;font-size:16px;font-weight:700;margin-bottom:10px;box-sizing:border-box">'
           + '<input id="dataLoginPass" type="password" autocomplete="current-password" placeholder="Apna password daalo" aria-label="Owner password" style="width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:14px;font-size:16px;font-weight:700;margin-bottom:10px;box-sizing:border-box">'
           + '<button class="btn-grad" id="dataLoginBtn" type="button" style="width:100%;padding:13px 16px;border-radius:999px;font-size:18px;font-weight:800">Login Karo</button>'
@@ -5133,6 +5167,8 @@ function renderAdmin(){
   document.getElementById("admBack").addEventListener("click", closeAdminGate);
   var dlBtn = document.getElementById("dataLoginBtn");
   if(dlBtn) dlBtn.addEventListener("click", dataLoginSubmit);
+  var dgBtn = document.getElementById("dataGoogleBtn");
+  if(dgBtn) dgBtn.addEventListener("click", function(){ var st = document.getElementById("dataLoginStatus"); adminGoogleLogin(function(m, isErr){ if(st){ st.textContent = m; st.style.color = isErr ? "#c62828" : ""; } }, dgBtn); });
   var dlPass = document.getElementById("dataLoginPass");
   if(dlPass) dlPass.addEventListener("keydown", function(e){ if(e.key === "Enter") dataLoginSubmit(); });
   document.getElementById("admGoogleLogout").addEventListener("click", function(){
@@ -6247,7 +6283,7 @@ function getAdminAuthState(){
 function firebaseStatusText(){
   if(adminViewVisible() && typeof pinUnlocked === "function" && pinUnlocked() && !isAdminAuthed()){
     return authReady
-      ? "⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche password daalkar Login Karo, phir yaad rahega."
+      ? "⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega."
       : "🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…";
   }
   if(firebaseStatus === "live"){

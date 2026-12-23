@@ -309,9 +309,11 @@ textarea.t{min-height:96px;resize:vertical}
     <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN" aria-label="Admin PIN">
     <input class="pin-input" id="pinInput2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN dobara" aria-label="PIN dobara daalo" style="display:none">
     <button class="pin-open-btn" id="pinOpenBtn" type="button">Admin Panel Kholo</button>
+    <div style="text-align:center;font-weight:800;color:var(--dim);margin:14px 0 10px">— ya —</div>
+    <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v6</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v7</small></div>
   </div>
 </div>
 
@@ -355,7 +357,8 @@ textarea.t{min-height:96px;resize:vertical}
 
     <div class="data-login" id="dataLoginBox" style="display:none">
       <h3>📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>
-      <p>Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche apna password daalo — sirf <b>ek baar</b>, phir login yaad rahega aur data apne aap live aayega. Ye Google wala chakkar nahi hai, seedha password hai.</p>
+      <p>Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega aur data apne aap live aayega.</p>
+      <button class="google-btn" id="dataGoogleBtn" type="button" style="margin-bottom:12px"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
       <input id="dataLoginEmail" type="email" autocomplete="username" readonly aria-label="Owner email">
       <input id="dataLoginPass" type="password" autocomplete="current-password" placeholder="Apna password daalo" aria-label="Owner password">
       <button class="data-login-btn" id="dataLoginBtn" type="button">Login Karo</button>
@@ -770,7 +773,7 @@ var ADMIN_EMAIL="rhud46435@gmail.com";
 var authUser=null,authReady=false,authDeniedMsg="",justLoggedOut=false;
 var PIN_HASH_KEY="pts_admin_pin_hash_v4",PIN_UNLOCKED_KEY="pts_admin_unlocked_v4";
 var pinUnlocked=false;
-try{pinUnlocked=localStorage.getItem(PIN_UNLOCKED_KEY)==="1"&&!!localStorage.getItem(PIN_HASH_KEY);}catch(e){}
+try{pinUnlocked=localStorage.getItem(PIN_UNLOCKED_KEY)==="1";}catch(e){}
 function isAdminUser(user){
   return !!(user&&user.email&&String(user.email).toLowerCase()===ADMIN_EMAIL);
 }
@@ -894,7 +897,7 @@ function tryOpenAdmin(){
        handleAuthUser owner milte hi listeners shuru kar dega. */
     fbStatus("🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…");
   }else{
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche password daalkar Login Karo, phir yaad rahega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
   }
   updateDataLoginBox();
   return true;
@@ -930,7 +933,54 @@ function pinSubmit(){
     else showGateError("❌ PIN galat hai — sahi PIN daalo.");
   });
 }
+
+function googleLoginErrorText(e){
+  var code=e&&e.code?String(e.code):"";
+  if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1)
+    return "⚠️ Google login wali window band ho gayi — dobara Google se Login dabao aur owner wala account chuno.";
+  if(code.indexOf("popup-blocked")>-1)
+    return "⚠️ Browser ne Google login window rok di — popup allow karke dobara try karo, ya PIN se panel kholo.";
+  if(code.indexOf("unauthorized-domain")>-1)
+    return "⚠️ Is website address par Google login allowed nahi hai — Muse ko batao.";
+  if(code.indexOf("network")>-1)
+    return "⚠️ Internet nahi chal raha — connection check karke dobara try karo.";
+  if(code.indexOf("operation-not-supported")>-1)
+    return "⚠️ Is browser mein Google login window nahi khulti — Chrome mein kholo ya PIN se panel kholo.";
+  return "❌ Google login nahi ho paya — dobara try karo."+(code?" ("+code+")":"");
+}
+function googleLoginAdmin(say,btn){
+  if(typeof firebase==="undefined"||!firebase.auth||!firebase.apps||!firebase.apps.length){
+    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo.",true);return;
+  }
+  if(btn)btn.disabled=true;
+  say("Google ki window khul rahi hai — owner wala Google account chuno…");
+  var provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account",login_hint:ADMIN_EMAIL});
+  /* Popup se login — desktop check mein yahi chala tha. Redirect
+     phone par fail hua tha, woh nahi lagana. */
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){
+    return firebase.auth().signInWithPopup(provider);
+  }).then(function(cred){
+    if(btn)btn.disabled=false;
+    if(!isAdminUser(cred&&cred.user)){
+      firebase.auth().signOut().catch(function(){});
+      say("⛔ Ye owner account nahi hai — owner wala Google account chuno.",true);
+      return;
+    }
+    authUser=cred.user;authReady=true;
+    pinUnlocked=true;
+    try{localStorage.setItem(PIN_UNLOCKED_KEY,"1");}catch(e){}
+    say("✅ Google login ho gaya — panel khul raha hai, data live aa raha hai…");
+    if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
+    startAdminListeners();
+  }).catch(function(e){
+    if(btn)btn.disabled=false;
+    say(googleLoginErrorText(e),true);
+  });
+}
 $("pinOpenBtn").addEventListener("click",pinSubmit);
+if($("gateGoogleBtn"))$("gateGoogleBtn").addEventListener("click",function(){googleLoginAdmin(function(m,err){setAuthStatus(m,err?"err":"ok");},$("gateGoogleBtn"));});
+if($("dataGoogleBtn"))$("dataGoogleBtn").addEventListener("click",function(){var st=$("dataLoginStatus");googleLoginAdmin(function(m,err){if(st){st.textContent=m;st.className="data-login-status"+(err?" err":"");}},$("dataGoogleBtn"));});
 if($("dataLoginBtn"))$("dataLoginBtn").addEventListener("click",dataLoginSubmit);
 if($("dataLoginPass"))$("dataLoginPass").addEventListener("keydown",function(e){if(e.key==="Enter")dataLoginSubmit();});
 $("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
@@ -3537,7 +3587,7 @@ function handleAuthUser(user){
   stopAdminListeners();
   updateDataLoginBox();
   if(pinUnlocked&&$("admin").style.display==="block"){
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche password daalkar Login Karo, phir yaad rahega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
   }
 }
 function initFirebase(){
@@ -3567,7 +3617,7 @@ function initFirebase(){
     if(u){handleAuthUser(u);return;}
     authReady=true;updateDataLoginBox();
     if(pinUnlocked&&$("admin").style.display==="block")
-      fbStatus("⚠️ Login check mein der ho rahi hai — neeche password daalkar Login Karo, data tab aayega");
+      fbStatus("⚠️ Login check mein der ho rahi hai — neeche Google se Login karo, data tab aayega");
   },8000);
 }
 initFirebase();
