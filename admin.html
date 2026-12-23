@@ -212,6 +212,20 @@ textarea.t{min-height:96px;resize:vertical}
 .btn-link:disabled{opacity:.65;cursor:wait}
 .link-src{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:900;background:#e3ecff;color:var(--blue);margin:0 4px 6px 0}
 .link-src.amz{background:#fff0d6;color:#b35c00}
+.aff-quick{background:linear-gradient(92deg,#ff4d7e,#f43397);box-shadow:0 16px 34px rgba(244,51,151,.38)}
+.aff-box{background:linear-gradient(160deg,#ffe9f2,#f3eaff);border:2.5px solid #ff9ec4;border-radius:18px;padding:16px;margin:0 0 4px}
+.aff-box.flash{animation:aiFlash 1s ease-in-out 3}
+.aff-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:20px}
+.aff-box .help{margin-bottom:8px}
+.btn-aff{background:linear-gradient(92deg,#ff4d7e,#f43397);color:#fff;box-shadow:0 12px 26px rgba(244,51,151,.35);width:100%;font-size:18px;padding:14px 16px;margin-top:14px}
+.btn-aff:disabled{opacity:.65;cursor:wait}
+.btn-aff-upload{background:linear-gradient(92deg,#0b7a52,#12b76a);color:#fff;box-shadow:0 12px 26px rgba(18,183,106,.35);width:100%;font-size:19px;padding:16px;margin-top:16px}
+.btn-aff-upload:disabled{opacity:.65;cursor:wait}
+.aff-preview{display:none;gap:14px;align-items:flex-start;background:rgba(255,255,255,.75);border:2px dashed #ff9ec4;border-radius:16px;padding:12px;margin-top:14px}
+.aff-preview.show{display:flex}
+.aff-preview img{width:110px;height:110px;object-fit:cover;border-radius:12px;flex:none;background:#fff}
+.aff-preview .aff-pname{font-weight:900;font-size:16px;line-height:1.3}
+.aff-preview .aff-pprice{font-weight:900;color:#f43397;font-size:18px;margin-top:4px}
 .photo-box{margin-top:14px;background:rgba(255,255,255,.72);border:2px dashed #c9a7ff;border-radius:16px;padding:14px}
 .photo-box h3{font-family:'Baloo 2',sans-serif;margin:0 0 4px;font-size:19px}
 .photo-box .help{margin-bottom:10px}
@@ -336,6 +350,12 @@ textarea.t{min-height:96px;resize:vertical}
       <span class="ai-quick-arrow">›</span>
     </button>
 
+    <button class="ai-quick aff-quick" id="affQuickBtn" type="button">
+      <span class="ai-quick-ic">🛍️</span>
+      <span><span class="ai-quick-t">Affiliate Product Add Karo — Meesho Link Se</span><span class="ai-quick-s">Meesho ka affiliate link daalo — naam, photo, price, saari detail apne aap aa jayegi aur product user panel par upload ho jayega. Customer Buy Now dabayega to seedha Meesho khulega.</span></span>
+      <span class="ai-quick-arrow">›</span>
+    </button>
+
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
     <div class="tabs" role="tablist">
@@ -360,6 +380,39 @@ textarea.t{min-height:96px;resize:vertical}
     </section>
 
     <section class="panel" id="panel-products">
+      <div class="card">
+        <div class="aff-box" id="affBox">
+          <h3>🛍️ Affiliate Product Add Karo (Meesho Link Se)</h3>
+          <p class="help">Ye <b>alag section</b> sirf affiliate products ke liye hai. Meesho app mein product kholo → <b>Share / Affiliate link copy</b> karo → yahan paste karo. <b>Naam, photo, price, MRP, description</b> — full detail apne aap neeche aa jayegi. Detail dekh-badal kar <b>✅ User Panel Par Upload Karo</b> dabao, product customer website par turant dikhega aur <b>Meesho Par Kharido</b> dabane par seedha Meesho khulega.</p>
+          <label class="f" for="aLink">Meesho ka affiliate link paste karo</label>
+          <input class="t" id="aLink" type="url" inputmode="url" autocomplete="off" placeholder="Jaise: https://www.meesho.com/... (paste karte hi detail fetch hogi)">
+          <button class="btn btn-aff" id="affFetchBtn" type="button">🛍️ Link Se Full Detail Fetch Karo</button>
+          <div class="ai-status" id="affStatus" role="status" aria-live="polite"></div>
+          <div class="aff-preview" id="affPreview">
+            <img id="affPreviewImg" alt="">
+            <div><div class="aff-pname" id="affPreviewName"></div><div class="aff-pprice" id="affPreviewPrice"></div>
+            <p class="help" style="margin:4px 0 0">Neeche detail check karke badal sakte ho, phir Upload dabao.</p></div>
+          </div>
+          <label class="f" for="aName">Product ka naam *</label>
+          <input class="t" id="aName" placeholder="Link se apne aap aayega — na aaye to haath se likho">
+          <div class="row2">
+            <div><label class="f" for="aPrice">Price (₹) *</label><input class="t" id="aPrice" type="number" min="0" inputmode="numeric" placeholder="Meesho wali price"></div>
+            <div><label class="f" for="aMrp">MRP (₹) — kata hua price</label><input class="t" id="aMrp" type="number" min="0" inputmode="numeric" placeholder="Optional"></div>
+          </div>
+          <div class="row2">
+            <div><label class="f" for="aCat">Category</label><input class="t" id="aCat" list="catList" placeholder="Jaise: Kitchen Play"></div>
+            <div><label class="f" for="aAge">Age group</label><input class="t" id="aAge" placeholder="Jaise: 3+ saal"></div>
+          </div>
+          <label class="f" for="aImgUrl">Product photo ka link</label>
+          <input class="t" id="aImgUrl" type="url" inputmode="url" autocomplete="off" placeholder="Link se apne aap aayega — na aaye to photo ka link yahan daalo">
+          <label class="f" for="aDesc">Description</label>
+          <textarea class="t" id="aDesc" placeholder="Product ke baare mein 2-3 line..."></textarea>
+          <label class="f" for="aFeatures">Features / Highlights (har line mein ek)</label>
+          <textarea class="t" id="aFeatures" placeholder="Har line mein ek feature..."></textarea>
+          <button class="btn btn-aff-upload" id="affUploadBtn" type="button">✅ User Panel Par Upload Karo</button>
+          <p class="help" style="margin:10px 0 0">Upload hote hi product customer website par <b>🛍️ Ye toy Meesho par milega</b> line aur <b>Meesho Par Kharido</b> button ke saath dikhega. Order, payment aur delivery Meesho se hogi — commission Meesho panel mein aayega, ye order admin ke Orders mein nahi aayega.</p>
+        </div>
+      </div>
       <div class="card">
         <h2 id="formTitle">Naya Product Add Karo</h2>
         <p class="help">Do aasan tareeke: <b>🔗 Flipkart / Amazon ka link daalo</b> — saari detail price ke saath automatic aa jayegi. Ya <b>📷 photo do</b> — AI detail bhar dega, aur ek product ki <b>multiple photo</b> bhi ek saath laga sakte ho, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
@@ -937,6 +990,19 @@ $("linkQuickBtn").addEventListener("click",function(){
       box.scrollIntoView({behavior:"smooth",block:"start"});
       box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash");
       setTimeout(function(){$("fLinkUrl").focus();},500);
+    },60);
+  }
+});
+
+$("affQuickBtn").addEventListener("click",function(){
+  var tab=document.querySelector('.tab[data-tab="products"]');
+  if(tab)tab.click();
+  var box=$("affBox");
+  if(box){
+    setTimeout(function(){
+      box.scrollIntoView({behavior:"smooth",block:"start"});
+      box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash");
+      setTimeout(function(){$("aLink").focus();},500);
     },60);
   }
 });
@@ -2079,7 +2145,7 @@ function extractProductUrl(raw){
   var s=String(raw||"").trim();if(!s)return "";
   var m=s.match(/https?:\/\/[^\s"'<>]+/i);
   if(m)return m[0].replace(/[)\].,;]+$/,"");
-  m=s.match(/(?:www\.)?(?:flipkart\.com|amazon\.[a-z.]+|amzn\.in|amzn\.to|dl\.flipkart\.com|meesho\.com)\/[^\s"'<>]*/i);
+  m=s.match(/(?:www\.)?(?:flipkart\.com|amazon\.[a-z.]+|amzn\.in|amzn\.to|dl\.flipkart\.com|meesho\.com|dl\.meesho\.com)\/[^\s"'<>]*/i);
   if(m)return "https://"+m[0].replace(/[)\].,;]+$/,"");
   return "";
 }
@@ -2377,7 +2443,8 @@ function fetchWithTimeout(u,ms){
     return r.text();
   },function(e){if(timer)clearTimeout(timer);throw e;});
 }
-function fetchProductLink(url,source){
+function fetchProductLink(url,source,statusFn){
+  var say=statusFn||linkStatus;
   var proxies=[
     {label:"reader",u:"https://r.jina.ai/"+url,ms:22000},
     {label:"proxy 2",u:"https://api.allorigins.win/raw?url="+encodeURIComponent(url),ms:18000},
@@ -2386,7 +2453,7 @@ function fetchProductLink(url,source){
   var best=null,bestScore=0,blocked=false;
   function attempt(i){
     if(i>=proxies.length)return Promise.resolve({data:best,score:bestScore,blocked:blocked});
-    linkStatus("info","🔗 <b>"+esc(source)+"</b> se product ki detail la rahe hain…"
+    say("info","🔗 <b>"+esc(source)+"</b> se product ki detail la rahe hain…"
       +(i>0?" (tareeka "+(i+1)+"/"+proxies.length+" try ho raha hai)":"")
       +"<br>5-20 second lag sakte hain, page band mat karna.");
     return fetchWithTimeout(proxies[i].u,proxies[i].ms).then(function(text){
@@ -2604,6 +2671,193 @@ $("fLinkUrl").addEventListener("paste",function(ev){
   if(extractProductUrl(pasted)){
     setTimeout(runLinkFetch,350);
   }
+});
+
+
+/* ---- Affiliate section: Meesho link -> full detail -> user panel ----
+   Upar wale link-fetch tareeke ko hi reuse karta hai. Detail mile to
+   is section ke khano mein bhar jaati hai; na mile to form haath se
+   bharne ke liye khula rehta hai — jhoothi detail kabhi nahi banti. */
+function affStatus(kind,html){
+  var el=$("affStatus");if(!el)return;
+  if(!html){el.className="ai-status";el.innerHTML="";return;}
+  el.className="ai-status show "+kind;el.innerHTML=html;
+}
+function affNormLink(u){
+  try{
+    var x=new URL(String(u||"").trim());
+    return (x.hostname.toLowerCase().replace(/^www\./,"")+x.pathname.replace(/\/+$/,"")).toLowerCase();
+  }catch(e){return String(u||"").trim().toLowerCase();}
+}
+function affDuplicate(link){
+  var key=affNormLink(link);if(!key)return null;
+  return products.filter(function(pr){return pr.affiliateLink&&affNormLink(pr.affiliateLink)===key;})[0]||null;
+}
+function affShowDuplicate(existing){
+  affStatus("err","⚠️ <b>Ye product pehle se user panel par hai:</b> “"+esc(existing.name||"Product")+"”"
+    +(existing.price!=null?" ("+inr(existing.price)+")":"")
+    +"<br>Duplicate nahi banaya gaya. Detail badalni hai to neeche <b>Saare Products</b> list mein usi product par <b>✏️ Edit</b> dabao."
+    +"<br><button type=\"button\" class=\"btn btn-soft\" id=\"affEditExistingBtn\" style=\"margin-top:10px\">✏️ Wahi Product Edit Karo</button>");
+  var b=$("affEditExistingBtn");
+  if(b)b.addEventListener("click",function(){startEdit(existing.id);});
+}
+function affRenderPreview(){
+  var name=$("aName").value.trim(),price=$("aPrice").value.trim(),img=$("aImgUrl").value.trim();
+  var box=$("affPreview");
+  if(!name&&!img){box.classList.remove("show");return;}
+  box.classList.add("show");
+  $("affPreviewImg").src=img||"";
+  $("affPreviewImg").style.display=img?"":"none";
+  $("affPreviewName").textContent=name||"Product";
+  $("affPreviewPrice").textContent=price?inr(Number(price)||0):"Price bharna baaki hai";
+}
+["aName","aPrice","aImgUrl"].forEach(function(id){$(id).addEventListener("input",affRenderPreview);});
+var affFetching=false,affFetchedImageData="";
+function runAffFetch(){
+  if(affFetching)return;
+  var url=extractProductUrl($("aLink").value);
+  if(!url){
+    affStatus("err","🛍️ Pehle <b>Meesho ka affiliate link</b> upar paste karo.<br>Meesho app mein product kholo → <b>Share</b> dabao → <b>Copy link</b> → yahan paste kar do.");
+    $("aLink").focus();return;
+  }
+  var dup=affDuplicate(url);
+  if(dup){affShowDuplicate(dup);return;}
+  var source=linkSourceName(url);
+  affFetching=true;
+  var btn=$("affFetchBtn");
+  btn.disabled=true;btn.textContent="🛍️ Detail fetch ho rahi hai… thoda ruko";
+  fetchProductLink(url,source,affStatus).then(function(res){
+    var d=res.data;
+    if(!d||res.score<3||isGenericTitle(d.name)){
+      affStatus("err","❌ <b>"+esc(source)+" ne is baar detail fetch rok di</b> — Meesho kabhi-kabhi bahar se detail laane nahi deta, aapki galti nahi hai.<br><br>"
+        +"Ghabrao mat — <b>neeche wale khane haath se bhar do</b> (naam, price, photo ka link, description) aur <b>✅ User Panel Par Upload Karo</b> dabao, product waise hi upload ho jayega. Ya thodi der baad yahi link dobara try kar lo.");
+      toast("Detail fetch nahi hui ❌ Neeche haath se bhar do");
+      $("aName").focus();
+      return null;
+    }
+    $("aName").value=d.name;
+    var desc=d.description||"";
+    if(!desc&&d.features.length)desc=d.features.slice(0,3).join(". ").replace(/\.\./g,".");
+    $("aDesc").value=desc;
+    $("aFeatures").value=d.features.join("\n");
+    if(d.category)$("aCat").value=d.category;
+    if(d.age)$("aAge").value=d.age;
+    if(d.price)$("aPrice").value=d.price;else $("aPrice").value="";
+    if(d.mrp)$("aMrp").value=d.mrp;else $("aMrp").value="";
+    affFetchedImageData="";
+    if(d.image)$("aImgUrl").value=d.image;
+    affRenderPreview();
+    var got=["naam"],missing=[];
+    if(d.image)got.push("photo");else missing.push("photo");
+    if(d.price)got.push("price "+inr(d.price)+(d.mrp?" (MRP "+inr(d.mrp)+")":""));else missing.push("price");
+    if(desc||d.features.length)got.push("description/highlights");else missing.push("description");
+    var imageReady=Promise.resolve(false);
+    if(d.image){
+      imageReady=embedFetchedImage(d.image).then(function(dataUrl){
+        affFetchedImageData=dataUrl;return true;
+      }).catch(function(){return false;});
+    }
+    return imageReady.then(function(embedded){
+      affStatus(missing.length?"info":"ok",
+        (missing.length?"⚠️ <b>Detail aadhi aayi hai</b> — ":"✅ <b>Full detail aa gayi!</b> — ")
+        +esc(got.join(", "))+" bhar diya hai."
+        +(d.image?(embedded?" Photo save-ready bhi kar li hai.":" Photo link se lagegi."):"")
+        +(missing.length?"<br><b>"+esc(missing.join(", "))+"</b> nahi mila — woh neeche haath se bhar do.":"")
+        +"<br>Ab detail ek baar dekh lo — <b>price Meesho wali aayi hai, chaaho to badal lo</b> — phir <b>✅ User Panel Par Upload Karo</b> dabao. 🎉");
+      toast(missing.length?"Detail aadhi aayi — baaki haath se bhar do":"Meesho se full detail bhar gayi 🎉");
+      $("affPreview").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  }).catch(function(){
+    affStatus("err","❌ Internet se detail nahi la paye. Internet check karke dobara try karo, ya neeche detail haath se bhar kar Upload dabao.");
+  }).then(function(){
+    affFetching=false;
+    btn.disabled=false;btn.textContent="🛍️ Link Se Full Detail Fetch Karo";
+  });
+}
+$("affFetchBtn").addEventListener("click",runAffFetch);
+$("aLink").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ev.preventDefault();runAffFetch();}
+});
+$("aLink").addEventListener("paste",function(ev){
+  var pasted="";
+  try{pasted=(ev.clipboardData||window.clipboardData).getData("text");}catch(e){}
+  if(extractProductUrl(pasted))setTimeout(runAffFetch,350);
+});
+var affUploading=false,affNoPhotoArmed=false;
+$("affUploadBtn").addEventListener("click",function(){
+  if(affUploading||affFetching){toast(affFetching?"🛍️ Detail fetch ho rahi hai — pehle woh poori hone do":"Upload ho raha hai… thoda ruko");return;}
+  var link=extractProductUrl($("aLink").value)||$("aLink").value.trim();
+  if(!/^https?:\/\/[^\s]+$/i.test(link)){
+    affStatus("err","🛍️ Pehle upar <b>Meesho ka affiliate link</b> sahi se daalo (https:// se shuru hone wala). Bina link ke customer Meesho par jayega kaise?");
+    $("aLink").focus();return;
+  }
+  var dup=affDuplicate(link);
+  if(dup){affShowDuplicate(dup);return;}
+  var name=$("aName").value.trim();
+  if(!name){affStatus("err","✏️ <b>Product ka naam</b> bhar do — link se na aaya ho to Meesho par jo naam dikh raha hai wahi likh do.");$("aName").focus();return;}
+  var pr=$("aPrice").value.trim();
+  if(pr===""||!(Number(pr)>0)){
+    affStatus("err","💰 <b>Price bhar do</b> — bina price ke user panel par card adhoora lagega. Meesho par jo price dikh rahi hai wahi daal do.");
+    $("aPrice").focus();return;
+  }
+  var price=Math.round(Number(pr));
+  var mr=$("aMrp").value.trim();
+  var mrp=mr===""?null:Math.round(Number(mr)||0);
+  if(mrp!=null&&mrp<=price)mrp=null;
+  var imgUrl=$("aImgUrl").value.trim();
+  var image=affFetchedImageData||imgUrl;
+  if(!image&&!affNoPhotoArmed){
+    affNoPhotoArmed=true;
+    affStatus("err","📷 <b>Photo nahi hai</b> — bina photo ke card khaali lagega aur customer click nahi karega.<br>Photo ka link upar wale khane mein daal do, ya bina photo ke hi upload karna hai to <b>Upload wala button ek baar aur dabao</b>.");
+    $("aImgUrl").focus();
+    setTimeout(function(){affNoPhotoArmed=false;},8000);
+    return;
+  }
+  affNoPhotoArmed=false;
+  var features=$("aFeatures").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
+  var saved={id:"prod-"+Date.now().toString(36),name:name,tagline:"",description:$("aDesc").value.trim(),
+    features:features,category:$("aCat").value.trim()||"Toys",price:price,mrp:mrp,stock:null,
+    age:$("aAge").value.trim(),badge:"",affiliateLink:link,
+    images:image?[image]:[],imageLabels:image?[""]:[],active:true};
+  var btn=$("affUploadBtn");
+  affUploading=true;btn.disabled=true;btn.textContent="User panel par upload ho raha hai…";
+  fitImagesForFirestore(saved.images).then(function(fitted){
+    saved.images=fitted;
+    products.unshift(saved);
+    lsSet(LS.products,products);
+    if(forgetDeletedProduct(saved.id)){
+      settings.deletedProductIds=deletedProductIds.slice();
+      lsSet(LS.settings,settings);
+      fbSet("settings","main",{deletedProductIds:deletedProductIds.slice()});
+    }
+    return fbPushProduct(saved);
+  }).then(function(ok){
+    if(ok){
+      affStatus("ok","🎉 <b>Ho gaya!</b> “"+esc(name)+"” user panel par upload ho gaya hai ("+inr(price)+").<br>"
+        +"Customer website <b>gadgethubindia.shop</b> kholkar dekho — card par <b>Meesho Par Kharido</b> button dikhega, dabate hi Meesho khulega.<br>"
+        +"Agla affiliate product add karna ho to naya link upar paste kar do.");
+      toast("🎉 Affiliate product user panel par live ho gaya");
+      ["aLink","aName","aPrice","aMrp","aCat","aAge","aImgUrl","aDesc","aFeatures"].forEach(function(id){$(id).value="";});
+      affFetchedImageData="";affRenderPreview();
+      renderAll();
+    }else{
+      products=products.filter(function(x){return x.id!==saved.id;});
+      lsSet(LS.products,products);
+      var why=!db?"Firebase nahi juda hai — internet check karke page dobara kholo"
+        :(lastFbError&&lastFbError.code==="permission-denied"?"owner ke Google account se login zaroori hai"
+        :"internet / Firebase ki dikkat hai");
+      affStatus("err","❌ <b>Upload live nahi gaya:</b> "+esc(why)+"। Detail yahin surakshit hai — dikkat theek karke <b>dobara Upload dabao</b>.");
+      toast("❌ Upload nahi hua — dobara try karo");
+      renderAll();
+    }
+  }).catch(function(err){
+    products=products.filter(function(x){return x.id!==saved.id;});
+    lsSet(LS.products,products);
+    affStatus("err","❌ Upload nahi ho paya"+(err&&err.message==="image-too-large"?" — photo ka size bahut bada hai, dusri photo ka link daalo":" — internet check karke dobara Upload dabao")+"।");
+    toast("❌ Upload nahi hua — dobara try karo");
+  }).then(function(){
+    affUploading=false;btn.disabled=false;btn.textContent="✅ User Panel Par Upload Karo";
+  });
 });
 
 /* ---- Reviews ---- */
