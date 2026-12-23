@@ -4743,15 +4743,29 @@ function customerGoogleLogin(){
   setAuthBusy(true);
   var provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt:"select_account" });
-  /* Popup bilkul nahi — hamesha redirect wala tareeka (phone par popup
-     band/block ho jata tha). Pending checkout intent localStorage mein
-     save hai, wapas aane par checkout wahi se aage badhega, cart bacha hai. */
-  setAuthMsg("Google login ke liye page khul raha hai — login karke wapas yahin aa jaoge, cart surakshit hai…", false);
+  /* Popup pehle — phone par bhi. Redirect ka result phone Chrome par
+     wapas nahi milta (authDomain alag, third-party storage rukta hai),
+     isliye popup se login yahin poora hota hai aur onCustomerAuthChanged
+     pending checkout par le jata hai, cart surakshit rehta hai.
+     Redirect sirf tab jab popup bilkul supported na ho. */
+  setAuthMsg("Google ki window khul rahi hai — apna Google account chuno…", false);
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
-    .then(function(){ return auth.signInWithRedirect(provider); })
-    .catch(function(e2){
+    .then(function(){ return auth.signInWithPopup(provider); })
+    .then(function(){
       setAuthBusy(false);
-      setAuthMsg(esc(authErrorHindi(e2)), true);
+      /* Checkout par wapas onCustomerAuthChanged le jayega. */
+    })
+    .catch(function(e){
+      var code = e && e.code ? String(e.code) : "";
+      if(code.indexOf("operation-not-supported") > -1){
+        setAuthMsg("Google login ke liye page khul raha hai — login karke wapas yahin aa jaoge, cart surakshit hai…", false);
+        return auth.signInWithRedirect(provider).catch(function(e2){
+          setAuthBusy(false);
+          setAuthMsg(esc(authErrorHindi(e2)), true);
+        });
+      }
+      setAuthBusy(false);
+      setAuthMsg(esc(authErrorHindi(e)), true);
     });
 }
 function readAuthFields(needName){
@@ -6220,11 +6234,19 @@ function signInAdminWithGoogle(){
   adminAuthError = "";
   var provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account", login_hint: ADMIN_EMAIL });
-  /* Popup bilkul nahi — hamesha redirect wala tareeka, phone ho ya
-     computer. Wapas aane par handleAuthState admin gate sambhal lega. */
+  /* Popup pehle — phone par bhi (redirect ka result phone Chrome par
+     wapas nahi milta). Redirect sirf popup unsupported hone par.
+     Wapas aane par handleAuthState admin gate sambhal lega. */
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
     .catch(function(){})
-    .then(function(){ return auth.signInWithRedirect(provider); })
+    .then(function(){ return auth.signInWithPopup(provider); })
+    .catch(function(e){
+      var code = e && e.code ? String(e.code) : "";
+      if(code.indexOf("operation-not-supported") > -1){
+        return auth.signInWithRedirect(provider);
+      }
+      throw e;
+    })
     .catch(function(e2){
       var code = e2 && e2.code ? String(e2.code) : "";
       adminAuthError = authErrorText(e2) + (code ? " (error: " + code + ")" : "");

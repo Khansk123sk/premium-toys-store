@@ -297,7 +297,7 @@ textarea.t{min-height:96px;resize:vertical}
       <span id="googleLoginText">Google se Admin Login</span>
     </button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Sirf owner ke Google account se login hoga. Ek baar login kar lo — phir yaad rahega, dobara nahi maangega.</div>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>naya login v2</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>naya login v3</small></div>
   </div>
 </div>
 
@@ -742,7 +742,16 @@ function isAdminUser(user){
 }
 function setAuthStatus(msg,cls){
   var el=$("authStatus");if(!el)return;
-  el.innerHTML=msg;el.className="auth-status"+(cls?" "+cls:"");
+  /* Ek hi saaf message: purana text poori tarah badlo, toast hatao
+     taaki do text ek dusre par na chadhein. */
+  var t=$("toast");if(t)t.classList.remove("show");
+  el.textContent="";el.innerHTML=msg;el.className="auth-status"+(cls?" "+cls:"");
+}
+function resetLoginButton(){
+  signingIn=false;
+  var b=$("googleLoginBtn"),tx=$("googleLoginText");
+  if(b)b.disabled=false;
+  if(tx)tx.textContent="Google se Admin Login";
 }
 function showGateError(msg){setAuthStatus(msg,"err");var card=$("pinCard");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");}}
 function updateAdminEmail(){
@@ -779,22 +788,49 @@ function doGoogleLogin(){
   $("googleLoginText").textContent="Google login ho raha hai…";
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account",login_hint:ADMIN_EMAIL});
-  function redirectLogin(why){
-    setAuthStatus("Google login ke liye page khul raha hai — owner wala Google account chuno, login karke wapas yahin aa jaoge…");
-    if(window.console)console.warn("Admin Google login redirect:",why||"");
+  function redirectLogin(){
+    /* Sirf tab jab popup bilkul supported na ho. Phone Chrome par
+       redirect ka result wapas nahi milta (authDomain alag hai,
+       third-party storage rukta hai) — isliye ye aakhri raasta hai. */
+    setAuthStatus("Google login ke liye page khul raha hai — owner wala Google account chuno…");
     firebase.auth().signInWithRedirect(provider).catch(function(e2){
       var code2=e2&&e2.code?String(e2.code):"";
-      signingIn=false;
-      $("googleLoginBtn").disabled=false;
-      $("googleLoginText").textContent="Google se Admin Login";
-      setAuthStatus("⚠️ Google login nahi ho paya. Page refresh karke dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
+      resetLoginButton();
+      setAuthStatus("⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
         +(code2?"<br><small>(error: "+esc(code2)+")</small>":""),"err");
     });
   }
-  /* Popup bilkul nahi — phone ho ya computer, hamesha redirect wala
-     tareeka: button dabate hi Google page khulega, account chunne par
-     wapas admin khulega. Popup band/block hone ki dikkat hi khatam. */
-  redirectLogin("always-redirect");
+  /* Popup pehle — sab jagah, phone par bhi. Chrome mobile popup ko
+     naye tab mein kholta hai aur login ka result yahin wapas milta
+     hai, isliye panel turant khulta hai. Redirect phone par atakta
+     tha (account chunne ke baad bhi login screen par wapas). */
+  setAuthStatus("Google ki window khul rahi hai — owner wala Google account chuno.");
+  firebase.auth().signInWithPopup(provider).then(function(){
+    /* Asli check onAuthStateChanged mein hota hai — owner ho to panel
+       khulega, galat account wahan rok diya jayega. */
+    resetLoginButton();
+  }).catch(function(e){
+    var code=e&&e.code?String(e.code):"";
+    if(window.console)console.warn("Admin Google popup login fail:",code);
+    if(code.indexOf("operation-not-supported")>-1){
+      redirectLogin();
+      return;
+    }
+    resetLoginButton();
+    var msg;
+    if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1){
+      msg="⚠️ Google login wali window band ho gayi. Dobara <b>Google se Admin Login</b> dabao aur owner wala account chuno — window band mat karo.";
+    }else if(code.indexOf("popup-blocked")>-1){
+      msg="⚠️ Browser ne Google login window rok di. Dobara <b>Google se Admin Login</b> dabao; phir bhi ruke to browser mein is website ke liye popup allow karo.";
+    }else if(code.indexOf("unauthorized-domain")>-1){
+      msg="⚠️ Is website address par Google login abhi allow nahi hai. Muse ko bolo — Firebase mein ye domain add karna hoga.";
+    }else if(code.indexOf("network")>-1){
+      msg="⚠️ Internet ki dikkat hai. Connection check karke dobara try karo.";
+    }else{
+      msg="⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao — owner wala Google account chuno.";
+    }
+    setAuthStatus(msg+(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
+  });
 }
 $("googleLoginBtn").addEventListener("click",googleLogin);
 $("logoutBtn").addEventListener("click",function(){
@@ -3385,6 +3421,7 @@ function handleAuthUser(user){
     return;
   }
   stopAdminListeners();
+  resetLoginButton();
   if($("admin").style.display==="block")closeAdminToGate();
   if(justLoggedOut){
     justLoggedOut=false;
@@ -3407,7 +3444,7 @@ function initFirebase(){
     return;
   }
   fbStatus("🔐 Google admin login check ho raha hai…");
-  setAuthStatus("🔐 Login check ho raha hai… owner login pehle se hai to panel apne aap khul jayega.");
+  setAuthStatus("🔐 Login check ho raha hai…");
   /* Ek baar login = yaad rahe: LOCAL persistence pakka karke hi auth
      sunna shuru karo, taaki refresh/band karke kholne par dobara
      login na maange. */
