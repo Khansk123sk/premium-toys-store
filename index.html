@@ -1675,7 +1675,7 @@ document.documentElement.setAttribute("data-theme",
 </div>
 <div id="adminView" class="hidden"></div>
 <script>
-/* Admin link par store flash na ho: PIN screen se pehle hi store chhupa do.
+/* Admin link par store flash na ho: login screen se pehle hi store chhupa do.
    Share runtime hash strip kar sakta hai, isliye ?admin=1 bhi check hota hai. */
 (function(){
   try{
@@ -2851,7 +2851,7 @@ function wireReviews(){
     b.addEventListener("click", function(){
       if(!(typeof isAdminAuthed === "function" && isAdminAuthed()
           && typeof adminUnlocked !== "undefined" && adminUnlocked)){
-        toast("🔒 Review hatane ke liye PIN + owner ka Google admin login zaroori hai.");
+        toast("🔒 Review hatane ke liye owner ka Google admin login zaroori hai.");
         refreshReviews();
         return;
       }
@@ -3856,7 +3856,7 @@ function openProduct(id){
         b.addEventListener("click", function(){
           if(!(typeof isAdminAuthed === "function" && isAdminAuthed()
               && typeof adminUnlocked !== "undefined" && adminUnlocked)){
-            toast("🔒 Review hatane ke liye PIN + owner ka Google admin login zaroori hai.");
+            toast("🔒 Review hatane ke liye owner ka Google admin login zaroori hai.");
             redraw();
             return;
           }
@@ -4539,7 +4539,7 @@ function renderSuccess(){
    cart se checkout par jaate hi pehle Login/Sign Up aayega, login ke baad
    customer wapas wahi checkout par pahunchega, cart/product jaisa tha
    waisa rahega. Ye customer login admin NAHI hai — Seller Area pehle
-   jaisa PIN + sirf owner Google account se hi khulta hai. */
+   sirf owner Google account se hi khulta hai. */
 var PENDING_CHECKOUT_KEY = "toysStore.pendingCheckout.v1";
 var authGateIntent = null;   /* login ke baad kahan jaana hai */
 var authGateOpen = false;
@@ -4839,8 +4839,7 @@ function customerLogout(){
     updateAuthHeader();
     toast("Logout ho gaya. Website dekh sakte ho, order ke liye phir login karna hoga.");
   }
-  /* Logout par admin bhi band — owner login customer logout se khula na rahe. */
-  if(typeof adminUnlocked !== "undefined") adminUnlocked = false;
+  /* Logout par admin listeners band — owner login customer logout se khula na rahe. */
   if(typeof stopAdminCloudListeners === "function") stopAdminCloudListeners();
   if(typeof auth !== "undefined" && auth) auth.signOut().then(done, done);
   else done();
@@ -4877,25 +4876,10 @@ function onCustomerAuthChanged(){
 </script>
 <script>
 "use strict";
-/* ---------- hidden admin (#admin + PIN) — Seller Area design ---------- */
-var adminUnlocked = false, adminTab = "orders";
+/* ---------- hidden admin (#admin, sirf owner Google login) — Seller Area ---------- */
+/* adminUnlocked = admin route khula hai; asli taala isAdminAuthed() hai. */
+var adminUnlocked = true, adminTab = "orders";
 var adminOrderFilter = "All", adminOrderSearch = "";
-function sha256Hex(str){
-  if(window.crypto && crypto.subtle && window.TextEncoder){
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode("toys-store::" + str)).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
-    });
-  }
-  var h1 = 0xdeadbeef, h2 = 0x41c6ce57, s = "toys-store::" + str;
-  for(var i=0;i<s.length;i++){ var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
-  return Promise.resolve("fallback-" + (h1>>>0).toString(16) + (h2>>>0).toString(16));
-}
-function expectedPinHash(){
-  /* Koi ready-made/default PIN code mein nahi hai — pehli baar owner khud PIN set karta hai. */
-  var stored = null;
-  try{ stored = localStorage.getItem(LS.pin); }catch(e){}
-  return Promise.resolve(stored || null);
-}
 /* Admin entry ke saare tareeke:
    1) ?admin=1  (share link ke liye sabse bharosemand — hash strip ho sakta hai)
    2) #admin  3) #/admin
@@ -4920,7 +4904,7 @@ function route(eventType){
   document.getElementById("storeView").classList.toggle("hidden", isAdmin);
   document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
   closeOverlay();
-  if(isAdmin){ adminUnlocked ? renderAdmin() : renderPinGate(); window.scrollTo(0,0); }
+  if(isAdmin){ renderAdmin(); window.scrollTo(0,0); }
   else { renderView(); }
 }
 window.addEventListener("hashchange", function(){ route("hashchange"); });
@@ -4944,51 +4928,7 @@ function closeAdminGate(){
   }catch(e){}
   route();
 }
-function renderPinGate(){
-  expectedPinHash().then(function(stored){
-    var firstTime = !stored;
-    document.getElementById("adminView").innerHTML =
-      '<div class="pin-wrap"><div class="pin-card">'
-      + '<div class="pin-lock">'+icon("lock",34)+'</div>'
-      + '<h1 class="font-display">Admin Panel</h1><p>'
-      + (firstTime
-          ? 'Ye hissa sirf shop owner ke liye hai. Pehli baar apna PIN set karo — phir har baar wahi PIN lagega. PIN ke baad owner ke Google account se bhi login hoga.'
-          : 'Ye hissa sirf shop owner ke liye hai. Apna PIN daalo — uske baad owner ke Google account se login hoga.')
-      + '</p>'
-      + '<form id="adminPinForm"><div class="field"><input class="input pin-input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Admin PIN"></div>'
-      + (firstTime
-          ? '<div class="field" style="margin-top:12px"><input class="input pin-input" id="adminPinInput2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="PIN phir se likho"></div>'
-          : '')
-      + '<p class="pin-err hidden" id="adminPinErr"></p>'
-      + '<button class="confirm-btn" type="submit">' + (firstTime ? 'PIN Set Karo Aur Kholo' : 'Kholo') + '</button></form>'
-      + '<button class="back-btn" id="adminPinBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
-      + '</div></div>';
-    document.getElementById("adminPinBack").addEventListener("click", closeAdminGate);
-    document.getElementById("adminPinForm").addEventListener("submit", function(e){
-      e.preventDefault();
-      var val = document.getElementById("adminPinInput").value.trim();
-      var err = document.getElementById("adminPinErr");
-      function fail(msg){ err.textContent = msg; err.classList.remove("hidden"); }
-      if(firstTime){
-        var val2 = document.getElementById("adminPinInput2").value.trim();
-        if(val.length < 4){ fail("PIN kam se kam 4 digit ka rakho."); return; }
-        if(val !== val2){ fail("Dono PIN match nahi ho rahe."); return; }
-        sha256Hex(val).then(function(h){
-          try{ localStorage.setItem(LS.pin, h); }catch(ex){}
-          adminUnlocked = true; renderAdmin();
-          toast("PIN set ho gaya ✓ Agli baar yahi PIN lagega.");
-        });
-        return;
-      }
-      Promise.all([sha256Hex(val), expectedPinHash()]).then(function(r){
-        if(r[1] && r[0] === r[1]){ adminUnlocked = true; renderAdmin(); }
-        else { fail("Galat PIN hai, phir try karo."); document.getElementById("adminPinInput").value = ""; }
-      });
-    });
-    setTimeout(function(){ var i = document.getElementById("adminPinInput"); if(i) i.focus(); }, 60);
-  });
-}
-/* PIN ke baad dusra taala: Firebase Google login. Sirf owner ka email
+/* Admin taala: sirf Firebase Google login. Sirf owner ka email
    (ADMIN_EMAIL) hi admin data dekh/badhal sakta hai — koi aur Google
    account login kare to yahin rok diya jata hai, orders list kabhi
    load hi nahi hoti. */
@@ -5004,9 +4944,7 @@ function renderAdminAuthGate(){
   } else if(!st.ready){
     body = '<p style="font-weight:800;color:var(--dim)">Google login check ho raha hai… 🔍</p>';
   } else if(st.user && !st.isAdmin){
-    body = '<p class="err-box" role="alert">⛔ <b>Access denied.</b> Ye Google account (<b>'
-      + esc(st.user.email || "bina email wala account") + '</b>) shop owner ka nahi hai, '
-      + 'isliye admin band hai. Owner ke Google account se login karo.</p>'
+    body = '<p class="err-box" role="alert">⛔ <b>Access denied.</b> Ye Google account shop owner ka nahi hai, isliye admin band hai. Owner ke Google account se login karo.</p>'
       + '<button class="google-btn" id="adminGoogleSwitch" style="margin-top:18px">'
       + '<span class="g-mark" aria-hidden="true">G</span>Dusra Google Account Chuno</button>';
   } else {
@@ -5021,7 +4959,7 @@ function renderAdminAuthGate(){
     '<div class="pin-wrap"><div class="pin-card">'
     + '<div class="pin-lock">'+icon("lock",34)+'</div>'
     + '<h1 class="font-display">Admin Login</h1>'
-    + '<p>PIN sahi hai ✓ Ab owner ke Google account se login karo — tabhi Seller Area khulega.</p>'
+    + '<p>Sirf owner ke Google account se login karo — tabhi Seller Area khulega. Ek baar login kar lo, phir yaad rahega.</p>'
     + body
     + (st.error ? '<p class="pin-err" role="alert">' + esc(st.error) + '</p>' : '')
     + '<button class="back-btn" id="adminAuthBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
@@ -5077,7 +5015,6 @@ function renderAdmin(){
     + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
     + '<div class="seller-top-actions">'
     + '<span class="admin-auth-email">✅ Owner login</span>'
-    + '<button class="btn-softpill" id="admLock">🔒 Lock Karo</button>'
     + '<button class="btn-softpill" id="admGoogleLogout">Google Logout</button></div>'
     + '<div class="tabs" role="group" aria-label="Seller sections">'
     + tabs.map(function(t){
@@ -5087,12 +5024,6 @@ function renderAdmin(){
     + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). 🔒 <b>Suraksha:</b> admin ab PIN + owner ke Google login dono se khulta hai. Database ke niyam kas diye gaye hain — customer sirf toys dekh sakta hai, order/review bhej sakta hai aur apna order sirf apne Order ID se dekh sakta hai; saare orders ki list dekhna, price/product badalna aur order Approve/Deny karna sirf aapke Google login se hota hai. Phir bhi admin link customers ko mat bhejo, aur dusre ke phone/computer par kaam ho jaye to <b>Google Logout</b> zaroor karo.</p>'
     + '</main>';
   document.getElementById("admBack").addEventListener("click", closeAdminGate);
-  document.getElementById("admLock").addEventListener("click", function(){
-    adminUnlocked = false;
-    if(typeof stopAdminCloudListeners === "function") stopAdminCloudListeners();
-    if(typeof purgeAdminOrdersFromMemory === "function") purgeAdminOrdersFromMemory();
-    renderPinGate();
-  });
   document.getElementById("admGoogleLogout").addEventListener("click", function(){
     if(typeof signOutAdmin === "function") signOutAdmin();
   });
@@ -5806,7 +5737,7 @@ function adminCoupons(){
   });
 }
 
-/* --- admin: settings + PIN --- */
+/* --- admin: settings --- */
 function adminSettings(){
   var body = document.getElementById("adminBody");
   body.innerHTML = '<section class="seller-sec">'
@@ -5847,13 +5778,7 @@ function adminSettings(){
     + '<p class="help">analytics.google.com par free account banakar Measurement ID yahan daal do — phir sab customers ka asal analytics (kitne users aaye, kahan se aaye) wahan dikhega. Firebase se Analytics tab mein sab customers ke events bhi dikhte hain; Google Analytics se aur detail milegi.</p></div>'
     + '</div><button class="btn-save" type="submit" style="margin:20px 0 0;padding:12px 28px">Settings Save Karo</button>'
     + '<p class="form-msg" id="setMsg"></p></form>'
-    + '<form class="seller-card" id="pinChangeForm" style="padding:28px"><h3 class="font-display">Admin PIN Badlo</h3>'
-    + '<p class="help" style="margin-top:6px;font-weight:600;color:var(--dim)">PIN badalna ho to naya PIN set kar lo — agli baar naya PIN lagega.</p>'
-    + '<div class="form-grid" style="gap:14px">'
-    + '<div class="field"><label>Naya PIN (kam se kam 4 digit)</label><input class="input" id="newPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></div>'
-    + '<div class="field"><label>Naya PIN phir se likho</label><input class="input" id="newPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></div>'
-    + '</div><button class="btn-save" type="submit" style="margin:20px 0 0;padding:12px 28px">PIN Badlo</button>'
-    + '<p class="form-msg" id="pinMsg"></p></form></section>';
+    + '</section>';
   document.getElementById("settingsForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name = document.getElementById("setName").value.trim();
@@ -5895,18 +5820,6 @@ function adminSettings(){
     }
     settings.gaId = ga;
     saveSettings(); initGoogleAnalytics(); renderAdmin(); toast("✅ Settings save ho gayi.");
-  });
-  document.getElementById("pinChangeForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var a = document.getElementById("newPin").value.trim(), b = document.getElementById("newPin2").value.trim();
-    var msg = document.getElementById("pinMsg");
-    if(a.length < 4){ msg.textContent = "PIN kam se kam 4 digit ka rakho."; return; }
-    if(a !== b){ msg.textContent = "Dono PIN match nahi ho rahe."; return; }
-    sha256Hex(a).then(function(h){
-      try{ localStorage.setItem(LS.pin, h); }catch(err){}
-      msg.textContent = "✓ PIN badal gaya. Agli baar naya PIN lagega.";
-      document.getElementById("newPin").value = ""; document.getElementById("newPin2").value = "";
-    });
   });
 }
 
@@ -6317,6 +6230,15 @@ function signInAdminWithGoogle(){
   adminAuthError = "";
   var provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account", login_hint: ADMIN_EMAIL });
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")
+    || (window.matchMedia && window.matchMedia("(pointer:coarse)").matches && window.innerWidth < 900);
+  if(isMobile){
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .catch(function(){})
+      .then(function(){ return auth.signInWithRedirect(provider); })
+      .catch(function(e2){ adminAuthError = authErrorText(e2); if(adminViewVisible()) renderAdminAuthGate(); });
+    return;
+  }
   auth.signInWithPopup(provider).then(function(result){
     var user = result && result.user;
     if(user && String(user.email || "").toLowerCase() !== ADMIN_EMAIL){
@@ -6351,10 +6273,9 @@ function switchAdminGoogleAccount(){
 function signOutAdmin(){
   stopAdminCloudListeners();
   purgeAdminOrdersFromMemory();
-  adminUnlocked = false;
   function done(){
     toast("Google logout ho gaya 🔒 Admin band hai.");
-    renderPinGate();
+    renderAdminAuthGate();
   }
   if(auth) auth.signOut().then(done, done);
   else done();
@@ -6674,7 +6595,7 @@ function startMyOrderListeners(){
   });
 }
 function startAdminCloudListeners(){
-  /* Saare orders ki list sirf PIN + owner Google login ke baad load hoti hai.
+  /* Saare orders ki list sirf owner Google login ke baad load hoti hai.
      Bina login ke ye listener kabhi shuru hi nahi hota. */
   if(!db || adminCloudStarted) return;
   if(typeof adminUnlocked === "undefined" || !adminUnlocked || !isAdminAuthed()) return;
@@ -7103,7 +7024,7 @@ if(customerTheme) applyTheme(customerTheme, false);
 Array.prototype.forEach.call(document.querySelectorAll("[data-hnav]"), function(b){
   b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-hnav")); });
 });
-/* Logo par normal tap = home/top. 5 baar jaldi tap = hidden admin PIN page. */
+/* Logo par normal tap = home/top. 5 baar jaldi tap = hidden admin login page. */
 var logoTapCount = 0, logoTapTimer = null;
 document.getElementById("logoHome").addEventListener("click", function(){
   logoTapCount++;
