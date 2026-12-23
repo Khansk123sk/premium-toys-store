@@ -302,7 +302,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="pin-open-btn" id="pinOpenBtn" type="button">Admin Panel Kholo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v4</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v5</small></div>
   </div>
 </div>
 
@@ -821,6 +821,12 @@ function tryOpenAdmin(){
   renderAll();
   if(isAdminUser(authUser)){
     startAdminListeners();
+  }else if(!authReady){
+    /* Refresh par PIN session pehle khul jata hai, Firebase auth
+       restore baad mein hota hai — pehla auth result aane tak
+       "jud raha hai" dikhao, galat "session nahi hai" mat bolo.
+       handleAuthUser owner milte hi listeners shuru kar dega. */
+    fbStatus("🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…");
   }else{
     fbStatus("⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
   }
@@ -3322,8 +3328,10 @@ var fbUnsubs=[],fbListenersOn=false;
 var cloudAnalytics=[],analyticsLive=false,analyticsError="",analyticsUpdatedAt=null,analyticsTick=null;
 var analyticsLastRefresh=null,analyticsRefreshing=false,analyticsRefreshError="";
 function fbListenerError(e){
-  if(e&&e.code==="permission-denied")fbStatus("⛔ Permission nahi mili — sahi admin account se login karo");
-  else fbStatus("⚠️ Firebase sync ruka — internet check karo");
+  if(e&&e.code==="permission-denied"){
+    stopAdminListeners();
+    fbStatus("⚠️ Orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
+  }else fbStatus("⚠️ Firebase sync ruka — internet check karke page dobara kholo");
 }
 function stopAdminListeners(){
   fbUnsubs.forEach(function(u){try{u();}catch(e){}});
@@ -3451,7 +3459,10 @@ function handleAuthUser(user){
      na ho to panel khulega par data nahi aayega (Firebase niyam). */
   authReady=true;authUser=user||null;updateAdminEmail();
   if(isAdminUser(user)){
-    if(pinUnlocked&&$("admin").style.display==="block")startAdminListeners();
+    if(pinUnlocked){
+      if($("admin").style.display!=="block")tryOpenAdmin();
+      else startAdminListeners();
+    }
     return;
   }
   stopAdminListeners();
@@ -3469,9 +3480,25 @@ function initFirebase(){
     fbStatus("⚠️ Internet nahi — panel PIN se khulega, lekin data live nahi aayega");
     return;
   }
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .then(function(){firebase.auth().onAuthStateChanged(handleAuthUser,function(){});})
-    .catch(function(){firebase.auth().onAuthStateChanged(handleAuthUser,function(){});});
+  /* Auth listener TURANT lagao — setPersistence ke promise ka intezaar
+     mat karo, refresh par wahi atka raha tha aur data nahi aata tha.
+     Default persistence LOCAL hai, login yaad rehta hai. */
+  firebase.auth().onAuthStateChanged(handleAuthUser,function(){
+    authReady=true;
+    if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
+      fbStatus("⚠️ Login check nahi ho paya — internet check karke page dobara kholo, data tab aayega");
+  });
+  /* Watchdog: auth result 8 second mein na aaye to atka "jud raha
+     hai" mat dikhao — currentUser khud check karke saaf batao. */
+  setTimeout(function(){
+    if(authReady)return;
+    var u=null;
+    try{u=firebase.auth().currentUser;}catch(e){}
+    if(u){handleAuthUser(u);return;}
+    authReady=true;
+    if(pinUnlocked&&$("admin").style.display==="block")
+      fbStatus("⚠️ Login check mein der ho rahi hai — internet check karke page dobara kholo, data tab aayega");
+  },8000);
 }
 initFirebase();
 

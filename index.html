@@ -4936,7 +4936,7 @@ function closeAdminGate(){
    (ADMIN_EMAIL) hi admin data dekh/badhal sakta hai — koi aur Google
    account login kare to yahin rok diya jata hai, orders list kabhi
    load hi nahi hoti. */
-/* Admin PIN (pin login v4) — admin.html ke saath ek hi PIN chalta hai
+/* Admin PIN (pin login v5) — admin.html ke saath ek hi PIN chalta hai
    (ek hi browser storage). PIN hash roop mein save hota hai. */
 var PIN_HASH_KEY = "pts_admin_pin_hash_v4", PIN_UNLOCKED_KEY = "pts_admin_unlocked_v4";
 function pinHashStored(){
@@ -4979,7 +4979,7 @@ function renderAdminAuthGate(){
     + '<p class="pin-err" id="adminPinErr" role="alert"></p>'
     + (setup ? '' : '<button class="back-btn" id="adminPinForgot" style="margin:6px auto 0;text-decoration:underline">PIN bhool gaye?</button>')
     + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner Google session maangte hain — is browser mein woh session bacha ho to data apne aap aayega, na ho to panel khulega par data live nahi aayega.</div>'
-    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin login v4</small></div>'
+    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin login v5</small></div>'
     + '<button class="back-btn" id="adminAuthBack" style="margin:14px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
     + '</div></div>';
   document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
@@ -6182,6 +6182,11 @@ function getAdminAuthState(){
            isAdmin: isAdminAuthed(), error: adminAuthError };
 }
 function firebaseStatusText(){
+  if(adminViewVisible() && typeof pinUnlocked === "function" && pinUnlocked() && !isAdminAuthed()){
+    return authReady
+      ? "⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega."
+      : "🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…";
+  }
   if(firebaseStatus === "live"){
     return isAdminAuthed()
       ? "🔥 Firebase live hai — owner Google login hai ✓ Changes sab customers ko turant dikhenge, orders yahan live aayenge."
@@ -6245,11 +6250,11 @@ function handleAuthState(user){
     adminAuthError = "";
     maybeSeedCloud();
     maybeSeedMissingExtras();
-    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdmin();
+    if(adminViewVisible() && pinUnlocked()) renderAdmin();
   } else {
     stopAdminCloudListeners();
     purgeAdminOrdersFromMemory();
-    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdmin();
+    if(adminViewVisible() && pinUnlocked()) renderAdmin();
   }
   /* Review delete button sirf admin ko dikhta hai — login badle to refresh karo. */
   if(!adminViewVisible() && view === "home" && document.getElementById("reviews")
