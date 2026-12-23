@@ -4936,46 +4936,92 @@ function closeAdminGate(){
    (ADMIN_EMAIL) hi admin data dekh/badhal sakta hai — koi aur Google
    account login kare to yahin rok diya jata hai, orders list kabhi
    load hi nahi hoti. */
-function renderAdminAuthGate(){
-  var st = typeof getAdminAuthState === "function"
-    ? getAdminAuthState()
-    : { ready:true, available:false, user:null, isAdmin:false, error:"" };
-  var ownerEmail = typeof ADMIN_EMAIL !== "undefined" ? ADMIN_EMAIL : "";
-  var body = "";
-  if(!st.available){
-    body = '<p class="err-box" role="alert">⚠️ Google login load nahi ho paya — internet check karke page refresh karo. '
-      + 'Suraksha ke liye bina Google login ke admin nahi khulega.</p>';
-  } else if(!st.ready){
-    body = '<p style="font-weight:800;color:var(--dim)">Google login check ho raha hai… 🔍</p>';
-  } else if(st.user && !st.isAdmin){
-    body = '<p class="err-box" role="alert">⛔ <b>Access denied.</b> Ye Google account shop owner ka nahi hai, isliye admin band hai. Owner ke Google account se login karo.</p>'
-      + '<button class="google-btn" id="adminGoogleSwitch" style="margin-top:18px">'
-      + '<span class="g-mark" aria-hidden="true">G</span>Dusra Google Account Chuno</button>';
-  } else {
-    body = '<button class="google-btn" id="adminGoogleLogin">'
-      + '<span class="g-mark" aria-hidden="true">G</span>Google Se Login Karo</button>'
-      + '<div class="admin-auth-note">🔒 Sirf owner ka Google account '
-      + 'hi admin khol sakta hai. Customer orders ki list, product/price badalna aur order '
-      + 'Approve/Deny — ye sab sirf isi login ke baad hota hai. Koi aur account login karega '
-      + 'to use kuch nahi dikhega.</div>';
+/* Admin PIN (pin login v4) — admin.html ke saath ek hi PIN chalta hai
+   (ek hi browser storage). PIN hash roop mein save hota hai. */
+var PIN_HASH_KEY = "pts_admin_pin_hash_v4", PIN_UNLOCKED_KEY = "pts_admin_unlocked_v4";
+function pinHashStored(){
+  try{ return localStorage.getItem(PIN_HASH_KEY) || ""; }catch(e){ return ""; }
+}
+function pinUnlocked(){
+  try{ return localStorage.getItem(PIN_UNLOCKED_KEY) === "1" && !!pinHashStored(); }
+  catch(e){ return false; }
+}
+function hashPin(pin, salt){
+  var text = salt + "::" + pin + "::gadgethubindia-admin";
+  if(window.crypto && crypto.subtle && window.TextEncoder){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
   }
+  var h = 0x811c9dc5;
+  for(var round = 0; round < 5000; round++){
+    for(var i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    text = h.toString(16) + text;
+  }
+  return Promise.resolve("fnv" + h.toString(16));
+}
+function renderAdminAuthGate(){
+  var setup = !pinHashStored();
   document.getElementById("adminView").innerHTML =
     '<div class="pin-wrap"><div class="pin-card">'
     + '<div class="pin-lock">'+icon("lock",34)+'</div>'
     + '<h1 class="font-display">Admin Login</h1>'
-    + '<p>Sirf owner ke Google account se login karo — tabhi Seller Area khulega. Ek baar login kar lo, phir yaad rahega.</p>'
-    + body
-    + (st.error ? '<p class="pin-err" role="alert">' + esc(st.error) + '</p>' : '')
-    + '<button class="back-btn" id="adminAuthBack" style="margin:18px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
+    + '<p>' + (setup
+        ? 'Pehli baar apna PIN banao (4-6 ank), dobara daalkar pakka karo. Yehi PIN har baar chalega.'
+        : 'Apna PIN daalo, Seller Area khul jayega. Ek baar khul gaya to yaad rahega — dobara PIN nahi maangega.')
+    + '</p>'
+    + '<input class="pin-input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN" aria-label="Admin PIN" style="width:100%;padding:14px 12px;border:2px solid var(--border);border-radius:16px;margin-bottom:12px">'
+    + (setup ? '<input class="pin-input" id="adminPinInput2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN dobara" aria-label="PIN dobara daalo" style="width:100%;padding:14px 12px;border:2px solid var(--border);border-radius:16px;margin-bottom:12px">' : '')
+    + '<button class="btn-grad" id="adminPinOpen" style="width:100%;padding:14px 16px;border-radius:999px;font-size:18px;font-weight:800">'
+    + (setup ? 'PIN Banao aur Panel Kholo' : 'Admin Panel Kholo') + '</button>'
+    + '<p class="pin-err" id="adminPinErr" role="alert"></p>'
+    + (setup ? '' : '<button class="back-btn" id="adminPinForgot" style="margin:6px auto 0;text-decoration:underline">PIN bhool gaye?</button>')
+    + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner Google session maangte hain — is browser mein woh session bacha ho to data apne aap aayega, na ho to panel khulega par data live nahi aayega.</div>'
+    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin login v4</small></div>'
+    + '<button class="back-btn" id="adminAuthBack" style="margin:14px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
     + '</div></div>';
   document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
-  var loginBtn = document.getElementById("adminGoogleLogin");
-  if(loginBtn) loginBtn.addEventListener("click", function(){
-    if(typeof signInAdminWithGoogle === "function") signInAdminWithGoogle();
-  });
-  var switchBtn = document.getElementById("adminGoogleSwitch");
-  if(switchBtn) switchBtn.addEventListener("click", function(){
-    if(typeof switchAdminGoogleAccount === "function") switchAdminGoogleAccount();
+  function pinError(msg){
+    var el = document.getElementById("adminPinErr");
+    if(el) el.textContent = msg;
+  }
+  function unlock(){
+    try{ localStorage.setItem(PIN_UNLOCKED_KEY, "1"); }catch(e){}
+    renderAdmin();
+  }
+  function submit(){
+    var pin = String(document.getElementById("adminPinInput").value || "").trim();
+    if(!/^\d{4,6}$/.test(pin)){ pinError("⚠️ PIN 4 se 6 ank ka hona chahiye — sirf number daalo."); return; }
+    var stored = pinHashStored();
+    if(!stored){
+      var pin2El = document.getElementById("adminPinInput2");
+      var pin2 = pin2El ? String(pin2El.value || "").trim() : "";
+      if(pin !== pin2){ pinError("⚠️ Dono PIN ek jaise nahi hain — dobara daalo."); return; }
+      var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      hashPin(pin, salt).then(function(hash){
+        try{ localStorage.setItem(PIN_HASH_KEY, salt + "$" + hash); }catch(e){}
+        unlock();
+      });
+      return;
+    }
+    var parts = stored.split("$");
+    hashPin(pin, parts[0] || "").then(function(hash){
+      if(hash === parts[1]) unlock();
+      else pinError("❌ PIN galat hai — sahi PIN daalo.");
+    });
+  }
+  document.getElementById("adminPinOpen").addEventListener("click", submit);
+  document.getElementById("adminPinInput").addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
+  var forgot = document.getElementById("adminPinForgot");
+  if(forgot) forgot.addEventListener("click", function(){
+    if(!window.confirm("PIN reset karne se purana PIN mit jayega aur naya PIN banana hoga. Pakka reset karein?")) return;
+    /* Suraksha: reset par Firebase session bhi band, taaki link paane
+       wala koi aur orders na dekh sake. */
+    try{ localStorage.removeItem(PIN_HASH_KEY); localStorage.removeItem(PIN_UNLOCKED_KEY); }catch(e){}
+    if(typeof auth !== "undefined" && auth) auth.signOut().catch(function(){});
+    renderAdminAuthGate();
   });
 }
 function saveProducts(changed){
@@ -5002,8 +5048,9 @@ function confirmAction(msg, btnLabel, cb){
   document.getElementById("confirmYes").addEventListener("click", function(){ closeOverlay(); cb(); });
 }
 function renderAdmin(){
-  /* Bina owner Google login ke admin ka koi data render hi nahi hota. */
-  if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
+  /* Panel PIN se khulta hai; data Firebase niyamon se owner Google
+     session ho tabhi aata hai. */
+  if(!(typeof pinUnlocked === "function" && pinUnlocked())){
     renderAdminAuthGate();
     return;
   }
@@ -5018,14 +5065,14 @@ function renderAdmin(){
     + '<p class="sub">Orders dekho, prices set karo, store ka naam badlo — sab yahin se.</p>'
     + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
     + '<div class="seller-top-actions">'
-    + '<span class="admin-auth-email">✅ Owner login</span>'
-    + '<button class="btn-softpill" id="admGoogleLogout">Google Logout</button></div>'
+    + '<span class="admin-auth-email">🔐 PIN se khula hai</span>'
+    + '<button class="btn-softpill" id="admGoogleLogout">Logout 🚪</button></div>'
     + '<div class="tabs" role="group" aria-label="Seller sections">'
     + tabs.map(function(t){
         return '<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(adminTab===t[0])+'">'+t[1]+'</button>';
       }).join("") + '</div>'
     + '<div id="adminBody"></div>'
-    + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). 🔒 <b>Suraksha:</b> admin ab sirf owner ke Google login se khulta hai. Database ke niyam kas diye gaye hain — customer sirf toys dekh sakta hai, order/review bhej sakta hai aur apna order sirf apne Order ID se dekh sakta hai; saare orders ki list dekhna, price/product badalna aur order Approve/Deny karna sirf aapke Google login se hota hai. Phir bhi admin link customers ko mat bhejo, aur dusre ke phone/computer par kaam ho jaye to <b>Google Logout</b> zaroor karo.</p>'
+    + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). 🔒 <b>Suraksha:</b> admin ab aapke PIN se khulta hai. Database ke niyam kas diye gaye hain — customer sirf toys dekh sakta hai, order/review bhej sakta hai aur apna order sirf apne Order ID se dekh sakta hai; saare orders ki list dekhna, price/product badalna aur order Approve/Deny karna sirf aapke Google login se hota hai. Phir bhi admin link customers ko mat bhejo, aur dusre ke phone/computer par kaam ho jaye to <b>Logout</b> zaroor karo.</p>'
     + '</main>';
   document.getElementById("admBack").addEventListener("click", closeAdminGate);
   document.getElementById("admGoogleLogout").addEventListener("click", function(){
@@ -6202,7 +6249,7 @@ function handleAuthState(user){
   } else {
     stopAdminCloudListeners();
     purgeAdminOrdersFromMemory();
-    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdminAuthGate();
+    if(typeof adminUnlocked !== "undefined" && adminUnlocked && adminViewVisible()) renderAdmin();
   }
   /* Review delete button sirf admin ko dikhta hai — login badle to refresh karo. */
   if(!adminViewVisible() && view === "home" && document.getElementById("reviews")
@@ -6225,49 +6272,15 @@ function authErrorText(err){
     return "Internet nahi chal raha — connection check karke phir try karo.";
   return "Google login nahi ho paya — phir se try karo.";
 }
-function signInAdminWithGoogle(){
-  if(!auth){
-    adminAuthError = "Google login load nahi ho paya — internet check karke page refresh karo.";
-    renderAdminAuthGate();
-    return;
-  }
-  adminAuthError = "";
-  var provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account", login_hint: ADMIN_EMAIL });
-  /* Popup pehle — phone par bhi (redirect ka result phone Chrome par
-     wapas nahi milta). Redirect sirf popup unsupported hone par.
-     Wapas aane par handleAuthState admin gate sambhal lega. */
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .catch(function(){})
-    .then(function(){ return auth.signInWithPopup(provider); })
-    .catch(function(e){
-      var code = e && e.code ? String(e.code) : "";
-      if(code.indexOf("operation-not-supported") > -1){
-        return auth.signInWithRedirect(provider);
-      }
-      throw e;
-    })
-    .catch(function(e2){
-      var code = e2 && e2.code ? String(e2.code) : "";
-      adminAuthError = authErrorText(e2) + (code ? " (error: " + code + ")" : "");
-      if(adminViewVisible()) renderAdminAuthGate();
-    });
-}
-function switchAdminGoogleAccount(){
-  if(!auth){ signInAdminWithGoogle(); return; }
-  stopAdminCloudListeners();
-  purgeAdminOrdersFromMemory();
-  auth.signOut().then(function(){ signInAdminWithGoogle(); }, function(){ signInAdminWithGoogle(); });
-}
 function signOutAdmin(){
+  /* PIN Logout: panel band, dobara PIN maangega. Firebase owner
+     session rehne diya jata hai taaki dobara PIN daalte hi orders
+     live aa jayein; PIN reset par woh session band ho jata hai. */
   stopAdminCloudListeners();
   purgeAdminOrdersFromMemory();
-  function done(){
-    toast("Google logout ho gaya 🔒 Admin band hai.");
-    renderAdminAuthGate();
-  }
-  if(auth) auth.signOut().then(done, done);
-  else done();
+  try{ localStorage.removeItem(PIN_UNLOCKED_KEY); }catch(e){}
+  toast("Logout ho gaya 🔒 Admin band hai.");
+  renderAdminAuthGate();
 }
 function normalizeProduct(p, i){
   p = p || {};

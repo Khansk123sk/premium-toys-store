@@ -34,6 +34,11 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 .auth-status{margin-top:12px;background:#f3eaff;color:var(--purple);font-weight:800;border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.55;word-break:break-word}
 .auth-status.ok{background:#e8f8f1;color:#0b7a52}
 .auth-status.err{background:#ffe9f0;color:var(--bad)}
+.pin-input{width:100%;text-align:center;font-size:26px;letter-spacing:.45em;font-weight:900;padding:14px 12px;border:2px solid var(--line);border-radius:16px;outline:none;margin-bottom:12px}
+.pin-input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,77,126,.18)}
+.pin-open-btn{width:100%;background:var(--grad);color:#fff;border:none;border-radius:999px;font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;padding:14px 16px;box-shadow:0 12px 26px rgba(255,77,126,.35)}
+.pin-open-btn:active{transform:scale(.98)}
+.pin-forgot{margin-top:14px;background:none;border:none;color:var(--purple);font-weight:900;font-size:14.5px;text-decoration:underline}
 .top{flex-wrap:wrap}
 .top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .top-actions .lock-btn{margin-left:0}
@@ -291,13 +296,13 @@ textarea.t{min-height:96px;resize:vertical}
   <div class="pin-card" id="pinCard">
     <div class="pin-lock"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
     <h1>Admin Panel</h1>
-    <p id="pinSub">Toys Store &mdash; Seller Area<br>Sirf owner ke Google account se khulega.<br>Ek baar login karo — phir login yaad rahega, dobara nahi maangega.</p>
-    <button class="google-btn" id="googleLoginBtn" type="button">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-      <span id="googleLoginText">Google se Admin Login</span>
-    </button>
-    <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Sirf owner ke Google account se login hoga. Ek baar login kar lo — phir yaad rahega, dobara nahi maangega.</div>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>naya login v3</small></div>
+    <p id="pinSub">Toys Store &mdash; Seller Area<br>Apna PIN daalo, panel khul jayega.<br>Ek baar khul gaya to yaad rahega — dobara PIN nahi maangega.</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN" aria-label="Admin PIN">
+    <input class="pin-input" id="pinInput2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN dobara" aria-label="PIN dobara daalo" style="display:none">
+    <button class="pin-open-btn" id="pinOpenBtn" type="button">Admin Panel Kholo</button>
+    <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
+    <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v4</small></div>
   </div>
 </div>
 
@@ -305,7 +310,7 @@ textarea.t{min-height:96px;resize:vertical}
   <div class="wrap">
     <div class="top">
       <div class="top-logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-      <div><h1>Seller Area</h1><p id="shopLine">Premium Toys Store &mdash; Admin Panel</p><span class="fb-status" id="fbStatus">🔐 Google admin login check ho raha hai…</span><br><span class="fb-status live" id="adminEmail">👤 Admin login check ho raha hai…</span></div>
+      <div><h1>Seller Area</h1><p id="shopLine">Premium Toys Store &mdash; Admin Panel</p><span class="fb-status" id="fbStatus">🔐 PIN login</span><br><span class="fb-status live" id="adminEmail">🔐 PIN se khula hai</span></div>
       <div class="top-actions">
         <button class="logout-btn" id="logoutBtn" type="button">Logout 🚪</button>
       </div>
@@ -628,7 +633,7 @@ products.forEach(function(p){if(p.active===undefined)p.active=true;if(!Array.isA
 var settings=Object.assign({},DEFAULT_SETTINGS,lsGet(LS.settings,{}));if(!settings.whatsapp)settings.whatsapp="9970400154";if(!settings.upiId)settings.upiId=DEFAULT_UPI_ID;
 if(Array.isArray(settings.deletedProductIds))settings.deletedProductIds.forEach(rememberDeletedProduct);
 settings.deletedProductIds=deletedProductIds.slice();
-var orders=[];try{localStorage.removeItem(LS.orders);}catch(e){}/* orders sirf admin Google login ke baad Firebase se aate hain */
+var orders=[];try{localStorage.removeItem(LS.orders);}catch(e){}/* orders Firebase se aate hain — owner Google session ho tabhi */
 var reviews=lsGet(LS.reviews,[]);if(!Array.isArray(reviews))reviews=[];
 var coupons=lsGet(LS.coupons,[]);if(!Array.isArray(coupons))coupons=[];
 
@@ -734,113 +739,148 @@ function itemImage(it){
 var toastTimer=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3400);}
 
-/* ---- Admin login: sirf owner ka Google account (PIN nahi hai) ---- */
+/* ---- Admin login: sirf PIN (Google login hata diya — Jone ka order).
+   PIN is browser mein hash roop mein save hota hai, saaf text mein nahi.
+   Ek baar khul jaye to yaad rehta hai (refresh/band karke kholne par
+   dobara PIN nahi maangta), Logout dabane par hi band hota hai.
+   SACH: panel PIN se khulta hai, lekin Firebase ke niyam orders list,
+   analytics aur product save/delete ke liye owner ka Google session
+   maangte hain. Is browser mein pehle se woh session bacha ho to data
+   apne aap aayega; na ho to panel khulega par orders/analytics nahi
+   aayenge aur changes live nahi jayenge. ---- */
 var ADMIN_EMAIL="rhud46435@gmail.com";
-var authUser=null,authReady=false,signingIn=false,authDeniedMsg="",justLoggedOut=false;
+var authUser=null,authReady=false,authDeniedMsg="",justLoggedOut=false;
+var PIN_HASH_KEY="pts_admin_pin_hash_v4",PIN_UNLOCKED_KEY="pts_admin_unlocked_v4";
+var pinUnlocked=false;
+try{pinUnlocked=localStorage.getItem(PIN_UNLOCKED_KEY)==="1"&&!!localStorage.getItem(PIN_HASH_KEY);}catch(e){}
 function isAdminUser(user){
   return !!(user&&user.email&&String(user.email).toLowerCase()===ADMIN_EMAIL);
 }
 function setAuthStatus(msg,cls){
   var el=$("authStatus");if(!el)return;
-  /* Ek hi saaf message: purana text poori tarah badlo, toast hatao
-     taaki do text ek dusre par na chadhein. */
   var t=$("toast");if(t)t.classList.remove("show");
   el.textContent="";el.innerHTML=msg;el.className="auth-status"+(cls?" "+cls:"");
-}
-function resetLoginButton(){
-  signingIn=false;
-  var b=$("googleLoginBtn"),tx=$("googleLoginText");
-  if(b)b.disabled=false;
-  if(tx)tx.textContent="Google se Admin Login";
 }
 function showGateError(msg){setAuthStatus(msg,"err");var card=$("pinCard");if(card){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");}}
 function updateAdminEmail(){
   var el=$("adminEmail");if(!el)return;
-  el.textContent=isAdminUser(authUser)?("👤 Admin: "+authUser.email):"👤 Admin login nahi hai";
+  el.textContent=isAdminUser(authUser)?("👤 Admin: "+authUser.email):"🔐 PIN se khula hai";
+}
+function pinHashStored(){
+  try{return localStorage.getItem(PIN_HASH_KEY)||"";}catch(e){return "";}
+}
+function hashPin(pin,salt){
+  var text=salt+"::"+pin+"::gadgethubindia-admin";
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){
+        return ("0"+b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  /* Fallback (purana browser): iterated FNV hash — PIN saaf text mein
+     phir bhi save nahi hota. */
+  var h=0x811c9dc5;
+  for(var round=0;round<5000;round++){
+    for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+    text=h.toString(16)+text;
+  }
+  return Promise.resolve("fnv"+h.toString(16));
+}
+function renderPinGate(){
+  var setup=!pinHashStored();
+  $("pinInput").value="";$("pinInput2").value="";
+  $("pinInput2").style.display=setup?"block":"none";
+  $("pinForgotBtn").style.display=setup?"none":"inline-block";
+  $("pinOpenBtn").textContent=setup?"PIN Banao aur Panel Kholo":"Admin Panel Kholo";
+  $("pinSub").innerHTML=setup
+    ?"Toys Store &mdash; Seller Area<br><b>Pehli baar apna PIN banao</b> (4-6 ank), dobara daalkar pakka karo.<br>Yehi PIN har baar chalega — yaad rakhna."
+    :"Toys Store &mdash; Seller Area<br>Apna PIN daalo, panel khul jayega.<br>Ek baar khul gaya to yaad rahega — dobara PIN nahi maangega.";
+  if(justLoggedOut){
+    justLoggedOut=false;
+    setAuthStatus("🚪 Logout ho gaya. Dobara khulne ke liye PIN daalo.");
+  }else if(setup){
+    setAuthStatus("🔐 Pehli baar hai — apna naya PIN banao (4-6 ank), dono khano mein ek jaisa daalo.");
+  }else{
+    setAuthStatus("🔐 Apna PIN daalo.");
+  }
 }
 function closeAdminToGate(){
   stopAdminListeners();
   orders=[];try{localStorage.removeItem(LS.orders);}catch(e){}
+  pinUnlocked=false;
+  try{localStorage.removeItem(PIN_UNLOCKED_KEY);}catch(e){}
   $("admin").style.display="none";$("pinGate").style.display="flex";window.scrollTo(0,0);
+  renderPinGate();
 }
 function tryOpenAdmin(){
   updateAdminEmail();
-  if(!isAdminUser(authUser))return false;
+  if(!pinUnlocked)return false;
   $("pinGate").style.display="none";
   $("admin").style.display="block";
   renderAll();
-  startAdminListeners();
+  if(isAdminUser(authUser)){
+    startAdminListeners();
+  }else{
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
+  }
   return true;
 }
-function googleLogin(){
-  if(signingIn)return;
-  if(isAdminUser(authUser)){tryOpenAdmin();return;}
-  if(typeof firebase==="undefined"||!firebase.auth||!firebase.apps||!firebase.apps.length){
-    setAuthStatus("⚠️ Google login abhi nahi jud paya. Internet check karke page dobara kholo, phir try karo.","err");
+function unlockWithPin(){
+  pinUnlocked=true;
+  try{localStorage.setItem(PIN_UNLOCKED_KEY,"1");}catch(e){}
+  if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
+}
+function pinSubmit(){
+  var pin=String($("pinInput").value||"").trim();
+  if(!/^\d{4,6}$/.test(pin)){
+    showGateError("⚠️ PIN 4 se 6 ank ka hona chahiye — sirf number daalo.");
     return;
   }
-  signingIn=true;authDeniedMsg="";
-  /* Login yaad rahe: sign-in se pehle LOCAL persistence pakka karo. */
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){ doGoogleLogin(); });
-}
-function doGoogleLogin(){
-  $("googleLoginBtn").disabled=true;
-  $("googleLoginText").textContent="Google login ho raha hai…";
-  var provider=new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:"select_account",login_hint:ADMIN_EMAIL});
-  function redirectLogin(){
-    /* Sirf tab jab popup bilkul supported na ho. Phone Chrome par
-       redirect ka result wapas nahi milta (authDomain alag hai,
-       third-party storage rukta hai) — isliye ye aakhri raasta hai. */
-    setAuthStatus("Google login ke liye page khul raha hai — owner wala Google account chuno…");
-    firebase.auth().signInWithRedirect(provider).catch(function(e2){
-      var code2=e2&&e2.code?String(e2.code):"";
-      resetLoginButton();
-      setAuthStatus("⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
-        +(code2?"<br><small>(error: "+esc(code2)+")</small>":""),"err");
-    });
-  }
-  /* Popup pehle — sab jagah, phone par bhi. Chrome mobile popup ko
-     naye tab mein kholta hai aur login ka result yahin wapas milta
-     hai, isliye panel turant khulta hai. Redirect phone par atakta
-     tha (account chunne ke baad bhi login screen par wapas). */
-  setAuthStatus("Google ki window khul rahi hai — owner wala Google account chuno.");
-  firebase.auth().signInWithPopup(provider).then(function(){
-    /* Asli check onAuthStateChanged mein hota hai — owner ho to panel
-       khulega, galat account wahan rok diya jayega. */
-    resetLoginButton();
-  }).catch(function(e){
-    var code=e&&e.code?String(e.code):"";
-    if(window.console)console.warn("Admin Google popup login fail:",code);
-    if(code.indexOf("operation-not-supported")>-1){
-      redirectLogin();
+  var stored=pinHashStored();
+  if(!stored){
+    var pin2=String($("pinInput2").value||"").trim();
+    if(pin!==pin2){
+      showGateError("⚠️ Dono PIN ek jaise nahi hain — dobara daalo.");
       return;
     }
-    resetLoginButton();
-    var msg;
-    if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1){
-      msg="⚠️ Google login wali window band ho gayi. Dobara <b>Google se Admin Login</b> dabao aur owner wala account chuno — window band mat karo.";
-    }else if(code.indexOf("popup-blocked")>-1){
-      msg="⚠️ Browser ne Google login window rok di. Dobara <b>Google se Admin Login</b> dabao; phir bhi ruke to browser mein is website ke liye popup allow karo.";
-    }else if(code.indexOf("unauthorized-domain")>-1){
-      msg="⚠️ Is website address par Google login abhi allow nahi hai. Muse ko bolo — Firebase mein ye domain add karna hoga.";
-    }else if(code.indexOf("network")>-1){
-      msg="⚠️ Internet ki dikkat hai. Connection check karke dobara try karo.";
-    }else{
-      msg="⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao — owner wala Google account chuno.";
-    }
-    setAuthStatus(msg+(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
+    var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    hashPin(pin,salt).then(function(hash){
+      try{localStorage.setItem(PIN_HASH_KEY,salt+"$"+hash);}catch(e){}
+      unlockWithPin();
+    });
+    return;
+  }
+  var parts=stored.split("$");
+  hashPin(pin,parts[0]||"").then(function(hash){
+    if(hash===parts[1])unlockWithPin();
+    else showGateError("❌ PIN galat hai — sahi PIN daalo.");
   });
 }
-$("googleLoginBtn").addEventListener("click",googleLogin);
-$("logoutBtn").addEventListener("click",function(){
-  closeAdminToGate();authDeniedMsg="";justLoggedOut=true;
-  setAuthStatus("🚪 Logout ho gaya. Dobara khulne ke liye <b>Google se Admin Login</b> dabao.");
+$("pinOpenBtn").addEventListener("click",pinSubmit);
+$("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
+$("pinInput2").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
+$("pinForgotBtn").addEventListener("click",function(){
+  if(!window.confirm("PIN reset karne se purana PIN mit jayega aur naya PIN banana hoga. Pakka reset karein?"))return;
+  /* Suraksha: reset par Firebase session bhi band kar do, taaki link
+     paane wala koi aur orders na dekh sake. Naya PIN banega, panel
+     khulega, lekin orders/analytics tab tak nahi aayenge jab tak
+     owner Google session phir na bane. */
+  try{localStorage.removeItem(PIN_HASH_KEY);localStorage.removeItem(PIN_UNLOCKED_KEY);}catch(e){}
+  pinUnlocked=false;
   if(typeof firebase!=="undefined"&&firebase.auth&&firebase.apps&&firebase.apps.length){
     firebase.auth().signOut().catch(function(){});
   }
+  renderPinGate();
+  setAuthStatus("🔐 Purana PIN mit gaya. Ab apna naya PIN banao (4-6 ank).");
+});
+$("logoutBtn").addEventListener("click",function(){
+  justLoggedOut=true;
+  closeAdminToGate();
   toast("Logout ho gaya 🚪 Admin band hai");
 });
+renderPinGate();
+if(pinUnlocked)tryOpenAdmin();
 
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(tab){
   tab.addEventListener("click",function(){
@@ -2823,7 +2863,7 @@ function refreshAnalytics(){
   function setStatus(txt,color){if(status){status.textContent=txt;status.style.color=color||"";}}
   if(analyticsRefreshing)return;
   if(!db||!isAdminUser(authUser)){
-    analyticsRefreshError="Refresh nahi ho paya — owner ke Google account se login karo.";
+    analyticsRefreshError="Refresh nahi ho paya — is browser mein owner Google session nahi hai, analytics data nahi aayega.";
     setStatus("⚠️ "+analyticsRefreshError,"#c62828");renderAnalytics();return;
   }
   analyticsRefreshing=true;
@@ -2847,7 +2887,7 @@ function refreshAnalytics(){
   }).catch(function(e){
     analyticsRefreshing=false;
     analyticsRefreshError=(e&&e.code==="permission-denied")
-      ?"Refresh nahi ho paya — analytics padhne ki permission nahi mili, owner Google account se login check karo. Neeche wale numbers purane hain."
+      ?"Refresh nahi ho paya — analytics padhne ki permission nahi mili (owner Google session nahi hai). Neeche wale numbers purane hain."
       :"Refresh nahi ho paya — internet check karke dobara dabao. Neeche wale numbers purane hain, naye nahi.";
     if(btn){btn.disabled=false;btn.textContent="🔄 Analytics Refresh Karo";}
     setStatus("⚠️ "+analyticsRefreshError,"#c62828");
@@ -3145,7 +3185,7 @@ function fbStatus(txt,live){
   var el=$("fbStatus");if(el){el.textContent=txt;el.className="fb-status"+(live?" live":"");}
   var n=$("fbNotice");if(!n)return;
   if(live){
-    n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin sirf aapke Google account se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
+    n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin aapke PIN se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("⚠️")===0){
     n.innerHTML="⚠️ <b>Firebase abhi nahi jud paya</b> (internet ya connection ki dikkat). Data abhi <b>isi browser mein save</b> ho raha hai — internet aate hi page dobara kholo, phir orders aur changes live sync honge. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }
@@ -3154,7 +3194,7 @@ function cleanForFb(obj){var out={};Object.keys(obj||{}).forEach(function(k){if(
 function docId(v){return String(v||"").replace(/[\/#?\[\]]/g,"-").trim();}
 function fbSet(coll,id,data){
   if(!db||!docId(id))return Promise.resolve(false);
-  if(!isAdminUser(authUser)){fbStatus("🔒 Google admin login zaroori hai — change live nahi gaya");return Promise.resolve(false);}
+  if(!isAdminUser(authUser)){fbStatus("⚠️ Owner Google session nahi hai — change live nahi gaya, sirf is browser mein save hai");return Promise.resolve(false);}
   return db.collection(coll).doc(docId(id)).set(cleanForFb(data),{merge:true})
     .then(function(){lastFbError=null;fbStatus("🔥 Firebase LIVE — sab sync hai",true);return true;})
     .catch(function(e){
@@ -3166,7 +3206,7 @@ function fbSet(coll,id,data){
 }
 function fbDelete(coll,id){
   if(!db||!docId(id))return Promise.resolve(false);
-  if(!isAdminUser(authUser)){fbStatus("🔒 Google admin login zaroori hai — delete live nahi gaya");return Promise.resolve(false);}
+  if(!isAdminUser(authUser)){fbStatus("⚠️ Owner Google session nahi hai — delete live nahi gaya");return Promise.resolve(false);}
   return db.collection(coll).doc(docId(id)).delete()
     .then(function(){fbStatus("🔥 Firebase LIVE — sab sync hai",true);return true;})
     .catch(function(e){
@@ -3185,8 +3225,8 @@ function fbDeleteProduct(p){
   if(!p||(!p.id&&!p._docId))return Promise.resolve({ok:false,msg:"product ki id nahi mili"});
   if(!db)return Promise.resolve({ok:false,msg:"Firebase nahi juda hai — internet check karke page dobara kholo"});
   if(!isAdminUser(authUser)){
-    fbStatus("🔒 Google admin login zaroori hai — delete live nahi gaya");
-    return Promise.resolve({ok:false,msg:"owner ke Google account se login zaroori hai"});
+    fbStatus("⚠️ Owner Google session nahi hai — delete live nahi gaya");
+    return Promise.resolve({ok:false,msg:"owner Google session nahi hai — delete live nahi gaya"});
   }
   var docIds=[];
   [p._docId,p.id].forEach(function(v){
@@ -3310,7 +3350,7 @@ function startAdminListeners(){
   },function(e){
     analyticsLive=false;
     analyticsError=(e&&e.code==="permission-denied")
-      ? "Analytics data padhne ki permission nahi mili — owner Google account se login check karo."
+      ? "Analytics data padhne ki permission nahi mili — is browser mein owner Google session nahi hai."
       : "Analytics live data abhi nahi aa raha — internet check karke page dobara kholo.";
     if($("admin").style.display==="block")renderAnalytics();
   }));
@@ -3406,30 +3446,17 @@ function startAdminListeners(){
   },fbListenerError));
 }
 function handleAuthUser(user){
+  /* Background check sirf data ke liye hai — panel PIN se khulta hai.
+     Owner Google session bacha ho to orders/analytics live aayenge,
+     na ho to panel khulega par data nahi aayega (Firebase niyam). */
   authReady=true;authUser=user||null;updateAdminEmail();
-  if(user&&!isAdminUser(user)){
-    authDeniedMsg="⛔ <b>Access Denied.</b> Galat Google account login hua tha, use logout kar diya hai. <b>Google se Admin Login</b> dabakar owner wala Google account chuno.";
-    authUser=null;updateAdminEmail();
-    if($("admin").style.display==="block")closeAdminToGate();else stopAdminListeners();
-    setAuthStatus(authDeniedMsg,"err");
-    if(typeof firebase!=="undefined"&&firebase.auth)firebase.auth().signOut().catch(function(){});
-    return;
-  }
   if(isAdminUser(user)){
-    authDeniedMsg="";
-    if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
+    if(pinUnlocked&&$("admin").style.display==="block")startAdminListeners();
     return;
   }
   stopAdminListeners();
-  resetLoginButton();
-  if($("admin").style.display==="block")closeAdminToGate();
-  if(justLoggedOut){
-    justLoggedOut=false;
-    setAuthStatus("🚪 Logout ho gaya. Dobara khulne ke liye <b>Google se Admin Login</b> dabao.");
-  }else if(authDeniedMsg){
-    setAuthStatus(authDeniedMsg,"err");
-  }else{
-    setAuthStatus("🔐 Sirf owner ke Google account se login hoga. Ek baar login kar lo — phir yaad rahega.");
+  if(pinUnlocked&&$("admin").style.display==="block"){
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
   }
 }
 function initFirebase(){
@@ -3439,33 +3466,12 @@ function initFirebase(){
     db=firebase.firestore();
   }catch(e){
     db=null;authReady=true;
-    fbStatus("⚠️ Internet nahi — Google login ke bina admin nahi khulega");
-    setAuthStatus("⚠️ Google login abhi nahi jud paya. Internet check karke page dobara kholo.","err");
+    fbStatus("⚠️ Internet nahi — panel PIN se khulega, lekin data live nahi aayega");
     return;
   }
-  fbStatus("🔐 Google admin login check ho raha hai…");
-  setAuthStatus("🔐 Login check ho raha hai…");
-  /* Ek baar login = yaad rahe: LOCAL persistence pakka karke hi auth
-     sunna shuru karo, taaki refresh/band karke kholne par dobara
-     login na maange. */
-  function startAuthWatch(){
-  try{
-    firebase.auth().getRedirectResult().then(function(result){
-      if(result&&result.user&&window.console)console.log("Admin Google redirect login ho gaya.");
-    }).catch(function(e){
-      var code=e&&e.code?String(e.code):"";
-      if(window.console)console.warn("Admin Google redirect login fail:",code);
-      setAuthStatus("⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
-        +(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
-    });
-  }catch(e){}
-  firebase.auth().onAuthStateChanged(handleAuthUser,function(){
-    authReady=true;
-    setAuthStatus("⚠️ Google login check nahi ho paya. Internet check karke page dobara kholo.","err");
-  });
-  }
   firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .then(startAuthWatch).catch(startAuthWatch);
+    .then(function(){firebase.auth().onAuthStateChanged(handleAuthUser,function(){});})
+    .catch(function(){firebase.auth().onAuthStateChanged(handleAuthUser,function(){});});
 }
 initFirebase();
 
