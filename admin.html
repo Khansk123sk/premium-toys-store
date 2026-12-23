@@ -313,7 +313,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v7</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v8</small></div>
   </div>
 </div>
 
@@ -770,7 +770,7 @@ function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");c
    apne aap aayega; na ho to panel khulega par orders/analytics nahi
    aayenge aur changes live nahi jayenge. ---- */
 var ADMIN_EMAIL="rhud46435@gmail.com";
-var authUser=null,authReady=false,authDeniedMsg="",justLoggedOut=false;
+var authUser=null,authReady=false,authTimedOut=false,authDeniedMsg="",justLoggedOut=false;
 var PIN_HASH_KEY="pts_admin_pin_hash_v4",PIN_UNLOCKED_KEY="pts_admin_unlocked_v4";
 var pinUnlocked=false;
 try{pinUnlocked=localStorage.getItem(PIN_UNLOCKED_KEY)==="1";}catch(e){}
@@ -836,7 +836,7 @@ function closeAdminToGate(){
 }
 function updateDataLoginBox(){
   var box=$("dataLoginBox");if(!box)return;
-  var show=pinUnlocked&&authReady&&!isAdminUser(authUser);
+  var show=pinUnlocked&&(authReady||authTimedOut)&&!isAdminUser(authUser);
   box.style.display=show?"block":"none";
   if(show){var em=$("dataLoginEmail");if(em)em.value=ADMIN_EMAIL;}
 }
@@ -3311,6 +3311,8 @@ function fbStatus(txt,live){
   var n=$("fbNotice");if(!n)return;
   if(live){
     n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin aapke PIN se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
+  }else if(txt.indexOf("🔥")===0){
+    n.innerHTML="🔥 <b>Firebase jud raha hai…</b> Login check ho raha hai, data aa raha hai. Kuch second mein data na aaye to neeche <b>📊 data login</b> wala hissa dikhega — wahan ek tap mein Google se Login karke data la sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("⚠️")===0){
     n.innerHTML="⚠️ <b>Data abhi live nahi aa raha.</b> Neeche <b>📊 data login</b> wale hisse mein ek baar apna password daalkar <b>Login Karo</b> — phir login yaad rahega aur orders/analytics live aayenge. Tab tak changes <b>isi browser mein save</b> ho rahe hain. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }
@@ -3576,7 +3578,7 @@ function handleAuthUser(user){
   /* Background check sirf data ke liye hai — panel PIN se khulta hai.
      Owner Google session bacha ho to orders/analytics live aayenge,
      na ho to panel khulega par data nahi aayega (Firebase niyam). */
-  authReady=true;authUser=user||null;updateAdminEmail();updateDataLoginBox();
+  authReady=true;authUser=user||null;if(isAdminUser(user))authTimedOut=false;updateAdminEmail();updateDataLoginBox();
   if(isAdminUser(user)){
     if(pinUnlocked){
       if($("admin").style.display!=="block")tryOpenAdmin();
@@ -3608,17 +3610,26 @@ function initFirebase(){
     if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
       fbStatus("⚠️ Login check nahi ho paya — internet check karke page dobara kholo, data tab aayega");
   });
-  /* Watchdog: auth result 8 second mein na aaye to atka "jud raha
-     hai" mat dikhao — currentUser khud check karke saaf batao. */
-  setTimeout(function(){
-    if(authReady)return;
-    var u=null;
-    try{u=firebase.auth().currentUser;}catch(e){}
-    if(u){handleAuthUser(u);return;}
-    authReady=true;updateDataLoginBox();
-    if(pinUnlocked&&$("admin").style.display==="block")
-      fbStatus("⚠️ Login check mein der ho rahi hai — neeche Google se Login karo, data tab aayega");
-  },8000);
+  /* Refresh par session restore kabhi-kabhi der se aata hai ya
+     onAuthStateChanged ka pehla result null aakar owner baad mein
+     aata hai. Isliye 2s/5s par currentUser dobara check karo —
+     owner mile to listeners shuru karke data lao. 9s tak session
+     na mile to banner atka "jud raha hai" bilkul na rahe: saaf
+     message + data-login section (Google button) dikhao. Uske baad
+     bhi owner session aa jaye to handleAuthUser data le aayega. */
+  [2000,5000,9000].forEach(function(delay){
+    setTimeout(function(){
+      if(isAdminUser(authUser))return;
+      var u=null;
+      try{u=firebase.auth().currentUser;}catch(e){}
+      if(isAdminUser(u)){handleAuthUser(u);return;}
+      if(delay>=9000){
+        authTimedOut=true;authReady=true;updateDataLoginBox();
+        if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
+          fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
+      }
+    },delay);
+  });
 }
 initFirebase();
 

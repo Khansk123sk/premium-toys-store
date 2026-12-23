@@ -4981,7 +4981,7 @@ function renderAdminAuthGate(){
     + '<p class="pin-err" id="adminPinErr" role="alert"></p>'
     + (setup ? '' : '<button class="back-btn" id="adminPinForgot" style="margin:6px auto 0;text-decoration:underline">PIN bhool gaye?</button>')
     + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner login maangte hain — Google se login karne par data bhi live aayega aur login yaad rahega.</div>'
-    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin + google login v7</small></div>'
+    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin + google login v8</small></div>'
     + '<button class="back-btn" id="adminAuthBack" style="margin:14px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
     + '</div></div>';
   document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
@@ -5143,7 +5143,7 @@ function renderAdmin(){
     + '<h1 class="font-display seller-h1">'+icon("store",36)+'Seller Area</h1>'
     + '<p class="sub">Orders dekho, prices set karo, store ka naam badlo — sab yahin se.</p>'
     + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
-    + ((typeof authReady !== "undefined" && authReady && !isAdminAuthed())
+    + (((typeof authReady !== "undefined" && authReady) || (typeof authTimedOut !== "undefined" && authTimedOut)) && !isAdminAuthed()
         ? '<div class="data-login-box" style="background:#fff;border:2px solid #ffd88a;border-radius:16px;padding:16px;margin:12px 0">'
           + '<h3 style="margin:0 0 6px">📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>'
           + '<p style="margin:0 0 12px;font-weight:700;line-height:1.55">Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega.</p>'
@@ -6257,7 +6257,7 @@ var FIREBASE_CONFIG = { apiKey:"AIzaSyAYvYzF-KhKKAs1qTFolUW8a-bJ2gAC7qU",
   appId:"1:302550770590:web:19f4d0a52b7c38c80bec8f" };
 var ADMIN_EMAIL = "rhud46435@gmail.com";
 var db = null, auth = null, firebaseStatus = "local";
-var authReady = false, authUser = null, adminAuthError = "";
+var authReady = false, authTimedOut = false, authUser = null, adminAuthError = "";
 var cloudProductsLoaded = false, cloudCouponsLoaded = false, cloudReviewsLoaded = false;
 var cloudProductIds = [], cloudCouponIds = [], cloudReviewIds = [];
 var cloudDemoProductIds = []; /* Firestore mein pada demo — admin write par saaf hoga */
@@ -6282,7 +6282,7 @@ function getAdminAuthState(){
 }
 function firebaseStatusText(){
   if(adminViewVisible() && typeof pinUnlocked === "function" && pinUnlocked() && !isAdminAuthed()){
-    return authReady
+    return (authReady || authTimedOut)
       ? "⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega."
       : "🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…";
   }
@@ -6345,6 +6345,7 @@ function adminViewVisible(){
 function handleAuthState(user){
   authReady = true;
   authUser = user || null;
+  if(isAdminAuthed()) authTimedOut = false;
   if(isAdminAuthed()){
     adminAuthError = "";
     maybeSeedCloud();
@@ -6990,8 +6991,10 @@ function initFirebase(){
     firebaseStatus = "connecting";
     if(firebase.auth){
       auth = firebase.auth();
-      /* Customer login yaad rahe — refresh par logout na ho. */
-      try{ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){}
+      /* Load par setPersistence mat chalao — session restore ke saath
+         race karke refresh par login gayab kar sakta hai. Default
+         persistence LOCAL hai; har login flow sign-in se pehle
+         setPersistence(LOCAL) poora karke hi login karta hai. */
       /* Google redirect login se wapas aane par result yahin milega;
          pending checkout intent onCustomerAuthChanged sambhal lega. */
       try{
@@ -7008,6 +7011,28 @@ function initFirebase(){
         authReady = true;
         adminAuthError = authErrorText(err);
         if(adminViewVisible() && typeof pinUnlocked === "function" && pinUnlocked()) renderAdmin();
+      });
+      /* Refresh par session restore der se aaye ya pehla result null
+         aakar owner baad mein aaye to 2s/5s par currentUser dobara
+         check karo. 9s tak session na mile to "jud raha hai" atka
+         na rahe — saaf message + data-login section dikhao. */
+      [2000, 5000, 9000].forEach(function(delay){
+        setTimeout(function(){
+          if(isAdminAuthed()) return;
+          var u = null;
+          try{ u = auth.currentUser; }catch(e){}
+          if(u && u.email && String(u.email).toLowerCase() === ADMIN_EMAIL){
+            handleAuthState(u); return;
+          }
+          if(delay >= 9000){
+            authTimedOut = true; authReady = true;
+            if(adminViewVisible() && typeof pinUnlocked === "function" && pinUnlocked()){
+              var dlPass2 = document.getElementById("dataLoginPass");
+              if(!(dlPass2 && dlPass2.value)) renderAdmin();
+              else updateFirebaseStatusUi();
+            }
+          }
+        }, delay);
       });
     } else {
       authReady = true;
