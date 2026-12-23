@@ -413,6 +413,9 @@ textarea.t{min-height:96px;resize:vertical}
         </div>
         <label class="f" for="fBadge">Badge (chhota label)</label>
         <input class="t" id="fBadge" placeholder="Jaise: Bestseller">
+        <label class="f" for="fAffiliateLink">🔗 Affiliate Link (Meesho/Amazon) — Buy Now par yahi khulega</label>
+        <input class="t" id="fAffiliateLink" type="url" inputmode="url" autocomplete="off" placeholder="https://www.meesho.com/... (optional — khaali chhoda to apni website par checkout hoga)">
+        <p class="help" style="margin:6px 0 0">Ye link bhara to customer <b>Buy Now / Meesho Par Kharido</b> dabate hi seedha Meesho app/link par jayega aur wahi se kharidega. Khaali chhoda to product pehle ki tarah apni website par UPI se bikega.</p>
         <label class="f" for="fDesc">Description</label>
         <textarea class="t" id="fDesc" placeholder="Product ke baare mein 2-3 line likho..."></textarea>
         <label class="f" for="fFeatures">Features / Highlights (har line mein ek)</label>
@@ -1223,6 +1226,7 @@ function renderProducts(){
     if(p.stock!=null&&p.stock!=="")chips+=Number(p.stock)>0?'<span class="chip">📦 Stock: '+esc(p.stock)+'</span>':'<span class="chip out">📦 Stock Khatm</span>';
     else chips+='<span class="chip">📦 Stock: nahi bhara</span>';
     if(p.age)chips+='<span class="chip">👶 '+esc(p.age)+"</span>";
+    if(p.affiliateLink)chips+='<span class="chip" style="background:#f1eaff;color:#7c3aed">🔗 Affiliate — Buy Now Meesho par khulega</span>';
     if(p.images&&p.images.length>1){
       var lbls=(p.imageLabels||[]).filter(Boolean);
       chips+='<span class="chip">📷 '+p.images.length+' photos'+(lbls.length?" • "+esc(lbls.join(", ")):"")+"</span>";
@@ -1272,7 +1276,7 @@ function renderProducts(){
 var _prodSearchEl=$("prodSearch");
 if(_prodSearchEl)_prodSearchEl.addEventListener("input",renderProducts);
 function resetForm(){
-  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
+  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fAffiliateLink","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
   $("fImgFile").value="";
   $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
   formImages=[];formMainIndex=0;previewIndex=0;
@@ -1284,7 +1288,7 @@ function startEdit(id){
   $("fId").value=p.id;$("fName").value=p.name||"";
   $("fPrice").value=(p.price==null?"":p.price);$("fMrp").value=(p.mrp==null?"":p.mrp);
   $("fTagline").value=p.tagline||"";
-  $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fDesc").value=p.description||"";
+  $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fAffiliateLink").value=p.affiliateLink||"";$("fDesc").value=p.description||"";
   $("fFeatures").value=Array.isArray(p.features)?p.features.join("\n"):"";
   $("fStock").value=(p.stock==null?"":p.stock);$("fAge").value=p.age||"";
   $("fImgUrl").value="";$("fImgFile").value="";$("fLinkUrl").value="";
@@ -1325,6 +1329,11 @@ $("saveProdBtn").addEventListener("click",function(){
   if(!ensurePendingUrlPhoto()){$("photoBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
   var name=$("fName").value.trim();
   if(!name){toast("Product ka naam likho pehle ✏️");$("fName").focus();return;}
+  var affiliateLink=$("fAffiliateLink").value.trim();
+  if(affiliateLink&&!/^https?:\/\/[^\s]+$/i.test(affiliateLink)){
+    toast("❌ Affiliate link sahi nahi hai — https:// se shuru hone wala poora Meesho/Amazon link daalo, ya khaali chhodo.");
+    $("fAffiliateLink").focus();return;
+  }
   var pr=$("fPrice").value.trim(),mr=$("fMrp").value.trim(),stk=$("fStock").value.trim();
   var price=pr===""?null:Math.max(0,Math.round(Number(pr)||0));
   var mrp=mr===""?null:Math.max(0,Math.round(Number(mr)||0));
@@ -1346,14 +1355,14 @@ $("saveProdBtn").addEventListener("click",function(){
       saved=products.filter(function(x){return x.id===id;})[0]||null;
       if(saved){
         saved.name=name;saved.price=price;saved.mrp=mrp;saved.stock=stock;saved.age=$("fAge").value.trim();
-        saved.category=$("fCat").value.trim()||"Toys";saved.badge=$("fBadge").value.trim();saved.description=$("fDesc").value.trim();
+        saved.category=$("fCat").value.trim()||"Toys";saved.badge=$("fBadge").value.trim();saved.affiliateLink=affiliateLink;saved.description=$("fDesc").value.trim();
         saved.tagline=$("fTagline").value.trim();saved.features=features;
         saved.images=finalImages;saved.imageLabels=finalLabels;
       }
     }
     if(!saved){
       isNew=true;
-      saved={id:"prod-"+Date.now().toString(36),name:name,tagline:$("fTagline").value.trim(),description:$("fDesc").value.trim(),features:features,category:$("fCat").value.trim()||"Toys",price:price,mrp:mrp,stock:stock,age:$("fAge").value.trim(),badge:$("fBadge").value.trim(),images:finalImages,imageLabels:finalLabels,active:true};
+      saved={id:"prod-"+Date.now().toString(36),name:name,tagline:$("fTagline").value.trim(),description:$("fDesc").value.trim(),features:features,category:$("fCat").value.trim()||"Toys",price:price,mrp:mrp,stock:stock,age:$("fAge").value.trim(),badge:$("fBadge").value.trim(),affiliateLink:affiliateLink,images:finalImages,imageLabels:finalLabels,active:true};
       products.unshift(saved);
     }
     lsSet(LS.products,products);
@@ -2869,7 +2878,8 @@ function renderAnalytics(){
     order_placed:"Order place kiya 🎉",order_cancel:"Order cancel kiya ❌",review_submitted:"Review likha ⭐",
     customer_login:"Login kiya 🔐",customer_signup:"Naya account banaya (Sign Up) 🎉",
     share_click:"Share dabaiya",coupon_applied:"Coupon lagaya 🎟️",
-    pin_check:"PIN code check kiya",order_track:"Order track kiya 📦"};
+    pin_check:"PIN code check kiya",order_track:"Order track kiya 📦",
+    affiliate_click:"Meesho affiliate link khola 🛍️"};
   function ago(ts){
     var s=Math.max(0,Math.round((Date.now()-ts)/1000));
     if(s<60)return "abhi-abhi";

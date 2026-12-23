@@ -2361,6 +2361,19 @@ function callNumber(){
   return d.length === 10 ? "91" + d : d;
 }
 function isOut(p){ return p.stockStatus === "out"; }
+/* Affiliate product: admin ne Meesho/Amazon ka link diya hai to Buy Now
+   par wahi link khulega — hamari website par checkout nahi hoga. */
+function affiliateLinkOf(p){
+  var u = p && typeof p.affiliateLink === "string" ? p.affiliateLink.trim() : "";
+  return /^https?:\/\/[^\s]+$/i.test(u) ? u : "";
+}
+function openAffiliate(p){
+  var u = affiliateLinkOf(p); if(!u) return false;
+  trackEvent("affiliate_click", { productId: p.id, productName: p.name, price: (p.price != null ? p.price : null) });
+  window.open(u, "_blank", "noopener,noreferrer");
+  toast("🛍️ Meesho khul raha hai — wahi se order kar lo");
+  return true;
+}
 /* Delivery estimate (Amazon/Flipkart style): owner ne 3-5 din bataya hai,
    admin Shop Settings se badla ja sakta hai. Galat value par 3-5 safe default. */
 function deliveryDays(){
@@ -2398,6 +2411,10 @@ function savedPin(){
   return pin;
 }
 function deliveryBoxHtml(p){
+  if(affiliateLinkOf(p)){
+    return '<div class="pd-delivery"><p class="t">🛍️ Ye product Meesho par milega</p>'
+      + '<p class="s">Buy Now dabate hi Meesho app/link khul jayega — order, payment aur delivery wahi se hogi.</p></div>';
+  }
   if(isOut(p)){
     return '<div class="pd-delivery"><p class="t">❌ Out of Stock</p>'
       + '<p class="s">Ye toy abhi stock mein nahi hai, isliye delivery ka vaada nahi kar sakte. '
@@ -2492,7 +2509,7 @@ function priceHtml(p, big){
   return h + '</span>';
 }
 function cartLines(){
-  return Object.keys(cart).filter(function(id){ var p = byId(id); return p && p.active !== false && cart[id]>0; })
+  return Object.keys(cart).filter(function(id){ var p = byId(id); return p && p.active !== false && cart[id]>0 && !affiliateLinkOf(p); })
     .map(function(id){ return { p: byId(id), qty: cart[id] }; });
 }
 function cartCount(){ return cartLines().reduce(function(s,l){ return s + l.qty; }, 0); }
@@ -2543,6 +2560,7 @@ function renderCartBadge(){
 }
 function addToCart(id, qty){
   var p = byId(id); if(!p) return;
+  if(qty > 0 && affiliateLinkOf(p)){ openAffiliate(p); return; }
   if(qty > 0 && isOut(p)){ toast("Ye toy abhi Out of Stock hai."); return; }
   cart[id] = Math.min(20, (cart[id]||0) + qty);
   if(cart[id] <= 0) delete cart[id];
@@ -2553,6 +2571,7 @@ function addToCart(id, qty){
 }
 function buyNow(id, qty){
   var p = byId(id); if(!p) return;
+  if(affiliateLinkOf(p)){ openAffiliate(p); return; }
   if(isOut(p)){ toast("Ye toy abhi Out of Stock hai."); return; }
   /* Cart mein rakha saaman alag rahega — Buy Now sirf is product ka
      checkout kholega, cart saaf ya add nahi hoga. */
@@ -3415,11 +3434,12 @@ function renderGrid(){
           return '<p class="card-rating">' + starsHtml(Math.round(avg), 14) + avg.toFixed(1)
             + ' (' + pr.length + (pr.length === 1 ? " review" : " reviews") + ')</p>';
         })()
-      + (out ? '<p class="card-delivery" style="color:#dc2626">❌ Out of Stock</p>'
+      + (affiliateLinkOf(p) ? '<p class="card-delivery">🛍️ Ye toy Meesho par milega</p>'
+             : out ? '<p class="card-delivery" style="color:#dc2626">❌ Out of Stock</p>'
              : '<p class="card-delivery">🚚 FREE Delivery ' + esc(deliveryDaysText()) + ' mein</p>')
       + '<div class="card-foot">' + priceHtml(p,false)
-      + '<button class="add-btn" data-add="'+esc(p.id)+'" '+(out?"disabled":"")+' aria-label="'+esc(p.name)+' cart mein add karo">'
-      + icon("cart",18) + (out ? "Out of Stock" : (inCart>0 ? "Add to Cart ("+inCart+")" : "Add to Cart")) + '</button>'
+      + '<button class="add-btn" data-add="'+esc(p.id)+'" '+((out && !affiliateLinkOf(p))?"disabled":"")+' aria-label="'+esc(p.name)+(affiliateLinkOf(p) ? ' Meesho par kharido' : ' cart mein add karo')+'">'
+      + icon("cart",18) + (affiliateLinkOf(p) ? "Meesho Par Kharido" : out ? "Out of Stock" : (inCart>0 ? "Add to Cart ("+inCart+")" : "Add to Cart")) + '</button>'
       + '</div></div></article>';
   }).join("") + '</div>';
   Array.prototype.forEach.call(root.querySelectorAll("[data-open]"), function(b){
@@ -3661,7 +3681,9 @@ function openProduct(id){
       + '<p class="detail-tag">'+esc(p.tagline||"")+'</p>' + ratingHtml
       + metaChipsHtml(p)
       + '<div class="detail-price">' + priceHtml(p,true)
-      + '<p class="detail-free">'+icon("truck",18)+'Free Delivery<span class="sep">•</span>'+icon("rupee",18)+'UPI QR Payment</p></div>'
+      + (affiliateLinkOf(p)
+          ? '<p class="detail-free">🛍️ Meesho par milega<span class="sep">•</span>Buy Now dabane par Meesho khulega</p></div>'
+          : '<p class="detail-free">'+icon("truck",18)+'Free Delivery<span class="sep">•</span>'+icon("rupee",18)+'UPI QR Payment</p></div>')
       + deliveryBoxHtml(p)
       + (feats ? '<ul class="feats">'+feats+'</ul>' : '')
       + '<div class="pd-qtyrow">' + qtyStepperHtml(qty, p.name)
@@ -3677,8 +3699,8 @@ function openProduct(id){
           + ' Kya ye available hai?') + '">' + icon("msg",18) + 'WhatsApp Par Pucho</a>' : '')
       + '</div>'
       + '<div class="detail-bar">'
-      + '<button class="btn-outline" id="pdAdd" '+(isOut(p)?"disabled":"")+'>'+icon("cart",21)+(isOut(p)?"Out of Stock":"Add to Cart")+'</button>'
-      + '<button class="btn-buy" id="pdBuy" '+(isOut(p)?"disabled":"")+'>⚡ Buy Now</button>'
+      + '<button class="btn-outline" id="pdAdd" '+((isOut(p) && !affiliateLinkOf(p))?"disabled":"")+'>'+icon("cart",21)+(affiliateLinkOf(p)?"Meesho Par Kharido":isOut(p)?"Out of Stock":"Add to Cart")+'</button>'
+      + '<button class="btn-buy" id="pdBuy" '+((isOut(p) && !affiliateLinkOf(p))?"disabled":"")+'>⚡ Buy Now</button>'
       + '</div>' + angleGrid + pdReviewsHtml() + '</div></div></div>');
     document.getElementById("pdClose").addEventListener("click", closeOverlay);
     document.getElementById("pdCart").addEventListener("click", openCart);
@@ -3917,7 +3939,7 @@ function openWishlist(){
           + '<p class="p">'+((p.price!=null && p.price!=="") ? inr(p.price) : "Price on Request")+'</p>'
           + metaChipsHtml(p)
           + '<div class="row" style="flex-wrap:wrap">'
-          + '<button class="coupon-apply" data-wish-add="'+esc(p.id)+'" '+(isOut(p)?"disabled style=\"opacity:.5\"":"")+'>Cart Mein Daalo</button>'
+          + '<button class="coupon-apply" data-wish-add="'+esc(p.id)+'" '+((isOut(p) && !affiliateLinkOf(p))?"disabled style=\"opacity:.5\"":"")+'>'+(affiliateLinkOf(p)?"Meesho Par Kharido":"Cart Mein Daalo")+'</button>'
           + '<button class="trash" data-wish-del="'+esc(p.id)+'" aria-label="'+esc(p.name)+' wishlist se hatao">'+icon("trash",20)+'</button>'
           + '</div></div></li>';
       }).join("") + '</ul>'
@@ -3932,7 +3954,7 @@ function openWishlist(){
   var shopBtn = document.getElementById("wishShop");
   if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
   Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-wish-add]"), function(b){
-    b.addEventListener("click", function(){ addToCart(b.getAttribute("data-wish-add"), 1); openCart(); });
+    b.addEventListener("click", function(){ var wp = byId(b.getAttribute("data-wish-add")); addToCart(b.getAttribute("data-wish-add"), 1); if(!(wp && affiliateLinkOf(wp))) openCart(); });
   });
   Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-wish-del]"), function(b){
     b.addEventListener("click", function(){
@@ -5579,6 +5601,7 @@ function adminProducts(){
       + '<div class="field"><label>MRP ₹ (optional, discount dikhane ke liye)</label><input class="input" data-f="mrp" inputmode="numeric" placeholder="e.g. 999" value="'+(p.mrp==null?"":esc(p.mrp))+'"></div>'
       + '<div class="field"><label>Tagline</label><input class="input" data-f="tagline" value="'+esc(p.tagline||"")+'"></div>'
       + '<div class="field"><label>Badge (photo par dikhta hai)</label><input class="input" data-f="badge" placeholder="e.g. Bestseller" value="'+esc(p.badge||"")+'"></div>'
+      + '<div class="field full"><label>🔗 Affiliate Link (Meesho/Amazon) — Buy Now par yahi khulega (optional)</label><input class="input" data-f="affiliateLink" type="url" inputmode="url" placeholder="https://www.meesho.com/... (khaali = apni website par checkout)" value="'+esc(p.affiliateLink||"")+'"></div>'
       + '<div class="field"><label>Age Group</label><input class="input" data-f="ageGroup" placeholder="e.g. 3+ saal" value="'+esc(p.ageGroup||"3+ saal")+'"></div>'
       + '<div class="field"><label>Stock Status</label><select class="input" data-f="stockStatus">'
       + [["in","In Stock hai"],["low","Sirf kuch bache hain"],["out","Out of Stock"]].map(function(o){
@@ -5608,6 +5631,7 @@ function adminProducts(){
     + '<option value="in">In Stock hai</option><option value="low">Sirf kuch bache hain</option>'
     + '<option value="out">Out of Stock</option></select></div>'
     + photoFieldHtml("new", "")
+    + '<div class="field full"><label>🔗 Affiliate Link (Meesho/Amazon) — Buy Now par yahi khulega (optional)</label><input class="input" id="newAffiliateLink" type="url" inputmode="url" placeholder="https://www.meesho.com/... (khaali = apni website par checkout)"></div>'
     + '<div class="field full"><label>Tagline</label><input class="input" id="newTag" placeholder="Ek line mein khaasiyat"></div>'
     + '<div class="field full"><label>Description</label><textarea class="input" id="newDesc" rows="3" placeholder="Toy ke baare mein detail mein likho…"></textarea></div>'
     + '</div>'
@@ -5631,6 +5655,11 @@ function adminProducts(){
       if(mrpRaw && (!Number.isFinite(Number(mrpRaw)) || Number(mrpRaw) < 1)){
         msg.textContent = "MRP sahi number mein likho, ya khaali chhodo."; return;
       }
+      var affRaw = get("affiliateLink");
+      if(affRaw && !/^https?:\/\/[^\s]+$/i.test(affRaw)){
+        msg.textContent = "Affiliate link sahi nahi hai — https:// se shuru hone wala poora Meesho/Amazon link daalo, ya khaali chhodo."; return;
+      }
+      p.affiliateLink = affRaw;
       p.name = get("name"); p.category = get("category"); p.tagline = get("tagline");
       p.badge = get("badge"); p.description = get("description");
       p.features = get("features").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
@@ -5691,6 +5720,10 @@ function adminProducts(){
     if(priceRaw && (!Number.isFinite(Number(priceRaw)) || Number(priceRaw) < 1)){
       msg.textContent = "Price sahi number mein likho, ya khaali chhodo."; return;
     }
+    var affNew = document.getElementById("newAffiliateLink").value.trim();
+      if(affNew && !/^https?:\/\/[^\s]+$/i.test(affNew)){
+      msg.textContent = "Affiliate link sahi nahi hai — https:// se shuru hone wala poora Meesho/Amazon link daalo, ya khaali chhodo."; return;
+    }
     var url = document.getElementById("newImgUrl").value.trim();
     var image = url || newHolder.image;
     var newProduct = {
@@ -5700,7 +5733,7 @@ function adminProducts(){
       features: [], price: priceRaw ? Math.round(Number(priceRaw)) : null,
       mrp: mrpRaw ? Math.round(Number(mrpRaw)) : null, badge: "New",
       ageGroup: document.getElementById("newAge").value.trim() || "3+ saal",
-      stockStatus: document.getElementById("newStock").value, stockQty: "",
+      stockStatus: document.getElementById("newStock").value, stockQty: "", affiliateLink: affNew,
       createdAt: Date.now(),
       images: image ? [image] : [], active: true
     };
