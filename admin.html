@@ -297,7 +297,7 @@ textarea.t{min-height:96px;resize:vertical}
       <span id="googleLoginText">Google se Admin Login</span>
     </button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Sirf owner ke Google account se login hoga. Ek baar login kar lo — phir yaad rahega, dobara nahi maangega.</div>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.</div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>naya login v2</small></div>
   </div>
 </div>
 
@@ -791,42 +791,10 @@ function doGoogleLogin(){
         +(code2?"<br><small>(error: "+esc(code2)+")</small>":""),"err");
     });
   }
-  /* Mobile par popup aksar band/block ho jata hai (Jone ke phone par
-     yahi hua) — phone par seedha redirect wala tareeka use karo. */
-  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")
-    || (window.matchMedia&&window.matchMedia("(pointer:coarse)").matches&&window.innerWidth<900);
-  if(isMobile){redirectLogin("mobile");return;}
-  setAuthStatus("Google ki window khul rahi hai — owner wala Google account chuno.");
-  firebase.auth().signInWithPopup(provider).then(function(){
-    /* Asli check onAuthStateChanged mein hota hai — galat account wahan rok diya jayega. */
-    signingIn=false;
-    $("googleLoginBtn").disabled=false;
-    $("googleLoginText").textContent="Google se Admin Login";
-  }).catch(function(e){
-    var code=e&&e.code?String(e.code):"";
-    if(window.console)console.warn("Admin Google popup login fail:",code);
-    if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1
-        ||code.indexOf("popup-blocked")>-1
-        ||code.indexOf("operation-not-supported")>-1
-        ||code.indexOf("web-storage-unsupported")>-1){
-      /* Popup band/block hua to dobara dabane ko mat kaho — apne aap
-         redirect wale tareeke par chale jao. */
-      redirectLogin(code);
-      return;
-    }
-    signingIn=false;
-    $("googleLoginBtn").disabled=false;
-    $("googleLoginText").textContent="Google se Admin Login";
-    var msg;
-    if(code.indexOf("unauthorized-domain")>-1){
-      msg="⚠️ Is website address par Google login abhi allow nahi hai. Muse ko bolo — Firebase mein ye domain add karna hoga.";
-    }else if(code.indexOf("network")>-1){
-      msg="⚠️ Internet ki dikkat hai. Connection check karke dobara try karo.";
-    }else{
-      msg="⚠️ Google login nahi ho paya. Dobara try karo — owner wala Google account chuno.";
-    }
-    setAuthStatus(msg+(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
-  });
+  /* Popup bilkul nahi — phone ho ya computer, hamesha redirect wala
+     tareeka: button dabate hi Google page khulega, account chunne par
+     wapas admin khulega. Popup band/block hone ki dikkat hi khatam. */
+  redirectLogin("always-redirect");
 }
 $("googleLoginBtn").addEventListener("click",googleLogin);
 $("logoutBtn").addEventListener("click",function(){
