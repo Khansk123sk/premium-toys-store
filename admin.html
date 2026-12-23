@@ -3109,7 +3109,7 @@ function fbStatus(txt,live){
   var el=$("fbStatus");if(el){el.textContent=txt;el.className="fb-status"+(live?" live":"");}
   var n=$("fbNotice");if(!n)return;
   if(live){
-    n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin sirf aapke PIN + Google account se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
+    n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin sirf aapke Google account se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("⚠️")===0){
     n.innerHTML="⚠️ <b>Firebase abhi nahi jud paya</b> (internet ya connection ki dikkat). Data abhi <b>isi browser mein save</b> ho raha hai — internet aate hi page dobara kholo, phir orders aur changes live sync honge. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }
