@@ -3022,9 +3022,9 @@ function openCancelConfirm(orderId){
     + '<button type="button" class="chip-btn" id="cancelBackBtn" '
     + 'style="margin-top:12px;width:100%;justify-content:center">Nahi, Order Rehne Do</button>'
     + '</div></div>');
-  document.getElementById("cancelClose").addEventListener("click", openOrders);
-  document.getElementById("cancelBackBtn").addEventListener("click", openOrders);
-  document.getElementById("cancelConfirmBtn").addEventListener("click", function(){
+  (document.getElementById("cancelClose")||{addEventListener:function(){}}).addEventListener("click", openOrders);
+  (document.getElementById("cancelBackBtn")||{addEventListener:function(){}}).addEventListener("click", openOrders);
+  (document.getElementById("cancelConfirmBtn")||{addEventListener:function(){}}).addEventListener("click", function(){
     var btn = this;
     var sel = document.querySelector('input[name="cancelReason"]:checked');
     var reason = sel ? sel.value : CANCEL_REASONS[0];
@@ -3246,11 +3246,11 @@ function renderHome(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-scroll")); });
   });
-  document.getElementById("footerCart").addEventListener("click", openCart);
-  document.getElementById("footerOrders").addEventListener("click", openOrders);
-  document.getElementById("footerSettings").addEventListener("click", openSettings);
-  document.getElementById("footerWish").addEventListener("click", openWishlist);
-  document.getElementById("searchInput").addEventListener("input", function(){
+  (document.getElementById("footerCart")||{addEventListener:function(){}}).addEventListener("click", openCart);
+  (document.getElementById("footerOrders")||{addEventListener:function(){}}).addEventListener("click", openOrders);
+  (document.getElementById("footerSettings")||{addEventListener:function(){}}).addEventListener("click", openSettings);
+  (document.getElementById("footerWish")||{addEventListener:function(){}}).addEventListener("click", openWishlist);
+  (document.getElementById("searchInput")||{addEventListener:function(){}}).addEventListener("input", function(){
     searchQ = this.value; renderGrid();
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"), function(b){
@@ -3286,13 +3286,13 @@ function renderHome(){
     document.getElementById("priceSel").value = "all";
     renderCats(); renderGrid(); scrollToId("shop");
   });
-  document.getElementById("sortSel").addEventListener("change", function(){
+  (document.getElementById("sortSel")||{addEventListener:function(){}}).addEventListener("change", function(){
     sortBy = this.value; renderGrid();
   });
-  document.getElementById("priceSel").addEventListener("change", function(){
+  (document.getElementById("priceSel")||{addEventListener:function(){}}).addEventListener("change", function(){
     priceFilter = this.value; renderGrid();
   });
-  document.getElementById("pinForm").addEventListener("submit", function(e){
+  (document.getElementById("pinForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     var pin = document.getElementById("pinInput").value.trim();
     var out = document.getElementById("pinResult");
@@ -3471,9 +3471,9 @@ function renderBottomNav(){
   Array.prototype.forEach.call(nav.querySelectorAll("[data-nav]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-nav")); });
   });
-  document.getElementById("navCart").addEventListener("click", openCart);
-  document.getElementById("navOrders").addEventListener("click", openOrders);
-  document.getElementById("navWish").addEventListener("click", openWishlist);
+  (document.getElementById("navCart")||{addEventListener:function(){}}).addEventListener("click", openCart);
+  (document.getElementById("navOrders")||{addEventListener:function(){}}).addEventListener("click", openOrders);
+  (document.getElementById("navWish")||{addEventListener:function(){}}).addEventListener("click", openWishlist);
 }
 function renderView(){
   if(view === "checkout" && typeof customerLoggedIn === "function" && !customerLoggedIn()){
@@ -3497,7 +3497,7 @@ var overlayRoot = document.getElementById("overlayRoot");
 var openGalleryHook = null; /* khula product page: cloud se nayi gallery aaye to wahi refresh ho */
 function openOverlay(html){
   overlayRoot.innerHTML = '<div class="overlay" id="overlay">'+html+'</div>';
-  document.getElementById("overlay").addEventListener("click", function(e){ if(e.target===this) closeOverlay(); });
+  (document.getElementById("overlay")||{addEventListener:function(){}}).addEventListener("click", function(e){ if(e.target===this) closeOverlay(); });
   document.body.style.overflow = "hidden";
 }
 function closeOverlay(){ overlayRoot.innerHTML = ""; document.body.style.overflow = ""; openGalleryHook = null; }
@@ -3702,9 +3702,9 @@ function openProduct(id){
       + '<button class="btn-outline" id="pdAdd" '+((isOut(p) && !affiliateLinkOf(p))?"disabled":"")+'>'+icon("cart",21)+(affiliateLinkOf(p)?"Meesho Par Kharido":isOut(p)?"Out of Stock":"Add to Cart")+'</button>'
       + '<button class="btn-buy" id="pdBuy" '+((isOut(p) && !affiliateLinkOf(p))?"disabled":"")+'>⚡ Buy Now</button>'
       + '</div>' + angleGrid + pdReviewsHtml() + '</div></div></div>');
-    document.getElementById("pdClose").addEventListener("click", closeOverlay);
-    document.getElementById("pdCart").addEventListener("click", openCart);
-    document.getElementById("pdSearch").addEventListener("click", function(){
+    (document.getElementById("pdClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
+    (document.getElementById("pdCart")||{addEventListener:function(){}}).addEventListener("click", openCart);
+    (document.getElementById("pdSearch")||{addEventListener:function(){}}).addEventListener("click", function(){
       closeOverlay();
       if(view !== "home"){ view = "home"; renderView(); }
       window.scrollTo({ top:0, behavior:"smooth" });
@@ -3754,7 +3754,7 @@ function openProduct(id){
       if(e.key === "ArrowRight") showPhoto(cur + 1);
       else if(e.key === "ArrowLeft") showPhoto(cur - 1);
     };
-    document.getElementById("pdWish").addEventListener("click", function(){
+    (document.getElementById("pdWish")||{addEventListener:function(){}}).addEventListener("click", function(){
       toggleWishlist(p.id); redraw();
     });
     var pdZoomBtn = document.getElementById("pdZoomBtn");
@@ -3891,7 +3891,7 @@ function openProduct(id){
       out.className = "pd-pin-result";
       out.textContent = "✅ " + pin + " par FREE delivery uplabdh hai — " + deliveryRangeText() + " mil jayega";
     });
-    document.getElementById("pdShare").addEventListener("click", function(){ shareProduct(p.id); });
+    (document.getElementById("pdShare")||{addEventListener:function(){}}).addEventListener("click", function(){ shareProduct(p.id); });
     Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-thumb]"), function(b){
       b.addEventListener("click", function(){ showPhoto(Number(b.getAttribute("data-thumb"))); });
     });
@@ -3904,8 +3904,8 @@ function openProduct(id){
         overlayRoot.querySelector(".qty .n").textContent = qty;
       });
     });
-    document.getElementById("pdAdd").addEventListener("click", function(){ addToCart(p.id, qty); });
-    document.getElementById("pdBuy").addEventListener("click", function(){ buyNow(p.id, qty); });
+    (document.getElementById("pdAdd")||{addEventListener:function(){}}).addEventListener("click", function(){ addToCart(p.id, qty); });
+    (document.getElementById("pdBuy")||{addEventListener:function(){}}).addEventListener("click", function(){ buyNow(p.id, qty); });
   }
   /* Admin/AI nayi HD photos set kare aur ye page khula ho, to gallery yahin
      refresh ho jayegi — band karke dobara kholne ki zaroorat nahi. */
@@ -3950,7 +3950,7 @@ function openWishlist(){
     + (items.length ? ' <span class="c">('+items.length+')</span>' : '') + '</h2>'
     + '<button class="close-soft" id="wishClose" aria-label="Wishlist band karo">'+icon("x",24)+'</button></div>'
     + body + '</div>');
-  document.getElementById("wishClose").addEventListener("click", closeOverlay);
+  (document.getElementById("wishClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
   var shopBtn = document.getElementById("wishShop");
   if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
   Array.prototype.forEach.call(overlayRoot.querySelectorAll("[data-wish-add]"), function(b){
@@ -3993,7 +3993,7 @@ function openZoom(gallery, start, name, onClose){
       + (imgs.length > 1 ? ' Left-right swipe se dusri photo dekho.' : '')
       + ' Ungliyon se pinch karke bhi bada kar sakte ho.</p>'
       + '</div>');
-    document.getElementById("zoomClose").addEventListener("click", closeZoom);
+    (document.getElementById("zoomClose")||{addEventListener:function(){}}).addEventListener("click", closeZoom);
     var zoomImg = document.getElementById("zoomImg");
     zoomImg.addEventListener("error", function(){
       imgs.splice(cur, 1);
@@ -4085,7 +4085,7 @@ function openCart(){
     + (n>0 ? ' <span class="c">('+n+')</span>' : '') + '</h2>'
     + '<button class="close-soft" id="cartClose" aria-label="Cart band karo">'+icon("x",24)+'</button></div>'
     + body + '</div>');
-  document.getElementById("cartClose").addEventListener("click", closeOverlay);
+  (document.getElementById("cartClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
   var shopBtn = document.getElementById("cartShop");
   if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
   var couponForm = document.getElementById("couponForm");
@@ -4257,7 +4257,7 @@ function renderCheckout(){
     + '<div id="coError"></div>'
     + '<button class="confirm-btn" type="submit" id="coSubmit"'+(lines.length?"":" disabled style=\"opacity:.5\"")+'>🔒 Place Order</button>'
     + '</form></div></main>';
-  document.getElementById("coBack").addEventListener("click", function(){ view = "home"; renderView(); });
+  (document.getElementById("coBack")||{addEventListener:function(){}}).addEventListener("click", function(){ view = "home"; renderView(); });
   var coChange = document.getElementById("coChange");
   if(coChange) coChange.addEventListener("click", function(){
     var fields = document.getElementById("coFields");
@@ -4346,7 +4346,7 @@ function renderCheckout(){
     });
   }
   syncPaymentUi();
-  document.getElementById("checkoutForm").addEventListener("submit", function(e){
+  (document.getElementById("checkoutForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     /* Aakhri taala: login ke bina Place Order kisi raaste se nahi hoga. */
     if(typeof customerLoggedIn === "function" && !customerLoggedIn()){
@@ -4525,8 +4525,8 @@ function renderSuccess(){
     + '<button class="btn-grad" id="shopMore">Aur Toys Dekho 🧸</button>'
     + '<button class="btn-outline" id="trackMine" style="flex:none;padding:14px 26px">📦 Mera Order Dekho</button>'
     + '</div></main>';
-  document.getElementById("shopMore").addEventListener("click", function(){ scrollToId("shop"); });
-  document.getElementById("trackMine").addEventListener("click", openOrders);
+  (document.getElementById("shopMore")||{addEventListener:function(){}}).addEventListener("click", function(){ scrollToId("shop"); });
+  (document.getElementById("trackMine")||{addEventListener:function(){}}).addEventListener("click", openOrders);
   if(typeof wireOrderCancelButtons === "function")
     wireOrderCancelButtons(document.getElementById("viewRoot"));
 }
@@ -4697,23 +4697,23 @@ function openAuthGate(intent){
           + '<p class="auth-note">🔒 Login yaad rahega — baar-baar login nahi karna padega.<br>'
           + 'Website dekhne ke liye login zaroori nahi hai, sirf order karne ke liye hai.</p>')
     + '</div></div>');
-  document.getElementById("authClose").addEventListener("click", function(){
+  (document.getElementById("authClose")||{addEventListener:function(){}}).addEventListener("click", function(){
     authGateOpen = false;
     authGateIntent = null;
     savePendingIntent(null);
     closeOverlay();
   });
   if(checking) return;
-  document.getElementById("authTabLogin").addEventListener("click", function(){
+  (document.getElementById("authTabLogin")||{addEventListener:function(){}}).addEventListener("click", function(){
     if(authTab !== "login"){ authTab = "login"; openAuthGate(authGateIntent); }
   });
-  document.getElementById("authTabSignup").addEventListener("click", function(){
+  (document.getElementById("authTabSignup")||{addEventListener:function(){}}).addEventListener("click", function(){
     if(authTab !== "signup"){ authTab = "signup"; openAuthGate(authGateIntent); }
   });
-  document.getElementById("authGoogleBtn").addEventListener("click", customerGoogleLogin);
+  (document.getElementById("authGoogleBtn")||{addEventListener:function(){}}).addEventListener("click", customerGoogleLogin);
   var forgot = document.getElementById("authForgot");
   if(forgot) forgot.addEventListener("click", customerPasswordReset);
-  document.getElementById("authForm").addEventListener("submit", function(e){
+  (document.getElementById("authForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     if(authTab === "signup") customerEmailSignup();
     else customerEmailLogin();
@@ -4879,6 +4879,10 @@ function onCustomerAuthChanged(){
 }
 </script>
 <script>
+window.__jsErrors=window.__jsErrors||[];
+window.onerror=function(msg,src,line){try{window.__jsErrors.push(String(msg)+" (line "+line+")");var n=document.getElementById("firebaseStatus");if(n)n.textContent="⚠️ Page mein error aaya: "+String(msg)+" (line "+line+") — data ke liye neeche Google se Login karo. Ye error Muse ko bata dena.";}catch(e){}return false;};
+</script>
+<script>
 "use strict";
 /* ---------- hidden admin (#admin, sirf owner Google login) — Seller Area ---------- */
 /* adminUnlocked = admin route khula hai; asli taala isAdminAuthed() hai. */
@@ -4981,10 +4985,10 @@ function renderAdminAuthGate(){
     + '<p class="pin-err" id="adminPinErr" role="alert"></p>'
     + (setup ? '' : '<button class="back-btn" id="adminPinForgot" style="margin:6px auto 0;text-decoration:underline">PIN bhool gaye?</button>')
     + '<div class="admin-auth-note">🔒 Panel PIN se khulta hai. Orders list, analytics aur product save/delete Firebase ke niyamon mein owner login maangte hain — Google se login karne par data bhi live aayega aur login yaad rahega.</div>'
-    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin + google login v8</small></div>'
+    + '<div style="margin-top:10px;font-weight:700;color:var(--dim)"><small>pin + google login v9</small></div>'
     + '<button class="back-btn" id="adminAuthBack" style="margin:14px auto 0">'+icon("chevL",18)+'Store par wapas</button>'
     + '</div></div>';
-  document.getElementById("adminAuthBack").addEventListener("click", closeAdminGate);
+  (document.getElementById("adminAuthBack")||{addEventListener:function(){}}).addEventListener("click", closeAdminGate);
   function pinError(msg){
     var el = document.getElementById("adminPinErr");
     if(el) el.textContent = msg;
@@ -5014,10 +5018,10 @@ function renderAdminAuthGate(){
       else pinError("❌ PIN galat hai — sahi PIN daalo.");
     });
   }
-  document.getElementById("adminPinOpen").addEventListener("click", submit);
+  (document.getElementById("adminPinOpen")||{addEventListener:function(){}}).addEventListener("click", submit);
   var gBtn = document.getElementById("adminGoogleBtn");
   if(gBtn) gBtn.addEventListener("click", function(){ adminGoogleLogin(function(m, isErr){ pinError(isErr ? m : ""); if(!isErr) toast(m); }, gBtn); });
-  document.getElementById("adminPinInput").addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
+  (document.getElementById("adminPinInput")||{addEventListener:function(){}}).addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
   var forgot = document.getElementById("adminPinForgot");
   if(forgot) forgot.addEventListener("click", function(){
     if(!window.confirm("PIN reset karne se purana PIN mit jayega aur naya PIN banana hoga. Pakka reset karein?")) return;
@@ -5048,8 +5052,8 @@ function confirmAction(msg, btnLabel, cb){
     + '<button class="btn-softpill" id="confirmNo">Cancel</button>'
     + '<button class="btn-grad" id="confirmYes" style="padding:12px 24px">'+esc(btnLabel)+'</button>'
     + '</div></div></div></div>');
-  document.getElementById("confirmNo").addEventListener("click", closeOverlay);
-  document.getElementById("confirmYes").addEventListener("click", function(){ closeOverlay(); cb(); });
+  (document.getElementById("confirmNo")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
+  (document.getElementById("confirmYes")||{addEventListener:function(){}}).addEventListener("click", function(){ closeOverlay(); cb(); });
 }
 
 function adminGoogleLogin(say, btn){
@@ -5133,6 +5137,11 @@ function renderAdmin(){
     renderAdminAuthGate();
     return;
   }
+  if(window.__dataBannerTimer)clearTimeout(window.__dataBannerTimer);
+  window.__dataBannerTimer=setTimeout(function(){
+    var el=document.getElementById("firebaseStatus");
+    if(el&&!isAdminAuthed())el.textContent="⚠️ Data ke liye neeche Google se Login karo — ek baar login, phir yaad rahega aur orders/analytics live aayenge.";
+  },5000);
   var newCount = orders.filter(function(o){ return o.status === "New"; }).length;
   var tabs = [["orders","Orders" + (newCount>0 ? '<span class="tab-badge">⏳ '+newCount+' pending</span>' : "")],
               ["analytics","📊 Analytics"],
@@ -5143,7 +5152,7 @@ function renderAdmin(){
     + '<h1 class="font-display seller-h1">'+icon("store",36)+'Seller Area</h1>'
     + '<p class="sub">Orders dekho, prices set karo, store ka naam badlo — sab yahin se.</p>'
     + '<p class="firebase-status" id="firebaseStatus">' + firebaseStatusText() + '</p>'
-    + (((typeof authReady !== "undefined" && authReady) || (typeof authTimedOut !== "undefined" && authTimedOut)) && !isAdminAuthed()
+    + (!isAdminAuthed()
         ? '<div class="data-login-box" style="background:#fff;border:2px solid #ffd88a;border-radius:16px;padding:16px;margin:12px 0">'
           + '<h3 style="margin:0 0 6px">📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>'
           + '<p style="margin:0 0 12px;font-weight:700;line-height:1.55">Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega.</p>'
@@ -5164,14 +5173,14 @@ function renderAdmin(){
     + '<div id="adminBody"></div>'
     + '<p class="admin-note"><b>Note:</b> 🔥 Firebase connect hai — yahan product/price/settings/coupon badloge to <b>sab customers ko live dikhega</b>, aur customer ka order seedha yahan Orders mein aayega. Approve/status badalne par customer ke phone par Mere Orders mein live update hoga, aur customer ko uske number par WhatsApp confirmation bhejne ke liye har order par <b>“Customer ko WhatsApp Karo”</b> button hai (ek tap — message taiyaar milega, bas Send dabana hai). 🔒 <b>Suraksha:</b> admin ab aapke PIN se khulta hai. Database ke niyam kas diye gaye hain — customer sirf toys dekh sakta hai, order/review bhej sakta hai aur apna order sirf apne Order ID se dekh sakta hai; saare orders ki list dekhna, price/product badalna aur order Approve/Deny karna sirf aapke Google login se hota hai. Phir bhi admin link customers ko mat bhejo, aur dusre ke phone/computer par kaam ho jaye to <b>Logout</b> zaroor karo.</p>'
     + '</main>';
-  document.getElementById("admBack").addEventListener("click", closeAdminGate);
+  (document.getElementById("admBack")||{addEventListener:function(){}}).addEventListener("click", closeAdminGate);
   var dlBtn = document.getElementById("dataLoginBtn");
   if(dlBtn) dlBtn.addEventListener("click", dataLoginSubmit);
   var dgBtn = document.getElementById("dataGoogleBtn");
   if(dgBtn) dgBtn.addEventListener("click", function(){ var st = document.getElementById("dataLoginStatus"); adminGoogleLogin(function(m, isErr){ if(st){ st.textContent = m; st.style.color = isErr ? "#c62828" : ""; } }, dgBtn); });
   var dlPass = document.getElementById("dataLoginPass");
   if(dlPass) dlPass.addEventListener("keydown", function(e){ if(e.key === "Enter") dataLoginSubmit(); });
-  document.getElementById("admGoogleLogout").addEventListener("click", function(){
+  (document.getElementById("admGoogleLogout")||{addEventListener:function(){}}).addEventListener("click", function(){
     if(typeof signOutAdmin === "function") signOutAdmin();
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
@@ -5278,7 +5287,7 @@ function adminAnalytics(){
         : '<p style="margin-top:10px;font-weight:600;color:var(--dim)">Abhi koi activity record nahi hui.</p>')
     + '<div style="margin-top:18px"><button class="btn-del" id="clearAnalytics">Analytics Data Saaf Karo</button></div>'
     + '</div></section>';
-  document.getElementById("clearAnalytics").addEventListener("click", function(){
+  (document.getElementById("clearAnalytics")||{addEventListener:function(){}}).addEventListener("click", function(){
     confirmAction("Is browser ka analytics data saaf kar dein? Counts zero se shuru honge.", "Haan, Saaf Karo", function(){
       analytics = { firstSeen: new Date().toISOString(), events: [] };
       try{ localStorage.setItem(LS.analytics, JSON.stringify(analytics)); }catch(e){}
@@ -5314,7 +5323,7 @@ function promptCustomerWhatsApp(o){
     + icon("msg",24) + '💬 Customer ko WhatsApp Karo</a>'
     + '<button class="later" id="waPromptLater">Baad mein bhejunga</button>'
     + '</div></div></div>');
-  document.getElementById("waPromptLater").addEventListener("click", closeOverlay);
+  (document.getElementById("waPromptLater")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
 }
 function setOrderStatus(idx, status, msg){
   if(!(typeof isAdminAuthed === "function" && isAdminAuthed())){
@@ -5423,7 +5432,7 @@ function adminOrders(){
         + '<p class="t font-display" style="font-size:22px;font-weight:800">Is filter / search mein koi order nahi mila</p>'
         + '<p class="s">Search saaf karke ya dusra status chunke phir dekho.</p>'
         + '<button class="btn-grad" id="ordClear" style="margin-top:16px">Search Aur Filter Saaf Karo</button></div>';
-      document.getElementById("ordClear").addEventListener("click", function(){
+      (document.getElementById("ordClear")||{addEventListener:function(){}}).addEventListener("click", function(){
         adminOrderFilter = "All"; adminOrderSearch = ""; renderAdmin();
       });
       return;
@@ -5788,7 +5797,7 @@ function adminProducts(){
       });
     });
   });
-  document.getElementById("addForm").addEventListener("submit", function(e){
+  (document.getElementById("addForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     var msg = document.getElementById("addMsg");
     var name = document.getElementById("newName").value.trim();
@@ -5865,7 +5874,7 @@ function adminCoupons(){
       });
     });
   });
-  document.getElementById("couponAddForm").addEventListener("submit", function(e){
+  (document.getElementById("couponAddForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     var msg = document.getElementById("cpMsg");
     var code = document.getElementById("cpCode").value.trim().toUpperCase().replace(/\s+/g,"");
@@ -5926,7 +5935,7 @@ function adminSettings(){
     + '</div><button class="btn-save" type="submit" style="margin:20px 0 0;padding:12px 28px">Settings Save Karo</button>'
     + '<p class="form-msg" id="setMsg"></p></form>'
     + '</section>';
-  document.getElementById("settingsForm").addEventListener("submit", function(e){
+  (document.getElementById("settingsForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     var name = document.getElementById("setName").value.trim();
     if(!name){ document.getElementById("setMsg").textContent = "Store ka naam khaali nahi ho sakta."; return; }
@@ -5990,14 +5999,14 @@ function adminData(){
     + '<div class="seller-card" style="padding:28px"><h3 class="font-display">Reset</h3>'
     + '<p style="margin:8px 0 16px;font-weight:600;color:var(--dim)">Products ko original 3 toys par wapas le jao (Cube Track, Pink Fridge, Kitchen Set ₹350). Orders delete nahi honge.</p>'
     + '<button class="btn-del" id="resetProducts">Original Products Wapas Lao</button></div></section>';
-  document.getElementById("dlJson").addEventListener("click", function(){
+  (document.getElementById("dlJson")||{addEventListener:function(){}}).addEventListener("click", function(){
     var blob = new Blob([payload], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "toys-store-data.json"; a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
     toast("JSON download ho gaya ✓");
   });
-  document.getElementById("copyJson").addEventListener("click", function(){
+  (document.getElementById("copyJson")||{addEventListener:function(){}}).addEventListener("click", function(){
     var ta = document.getElementById("exportText"); ta.select();
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(payload).then(function(){ toast("Copy ho gaya ✓"); },
@@ -6041,18 +6050,18 @@ function adminData(){
       });
     }catch(err){ toast("Import fail: sahi JSON file/paste karo."); }
   }
-  document.getElementById("doImport").addEventListener("click", function(){
+  (document.getElementById("doImport")||{addEventListener:function(){}}).addEventListener("click", function(){
     var text = document.getElementById("importText").value.trim();
     if(!text){ toast("Pehle JSON paste karo ya file chuno."); return; }
     doImport(text);
   });
-  document.getElementById("importFile").addEventListener("change", function(){
+  (document.getElementById("importFile")||{addEventListener:function(){}}).addEventListener("change", function(){
     var file = this.files && this.files[0]; if(!file) return;
     var reader = new FileReader();
     reader.onload = function(){ doImport(String(reader.result)); };
     reader.readAsText(file);
   });
-  document.getElementById("resetProducts").addEventListener("click", function(){
+  (document.getElementById("resetProducts")||{addEventListener:function(){}}).addEventListener("click", function(){
     confirmAction("Original 3 products wapas layein? Admin ke changes hat jayenge.", "Haan, Reset Karo", function(){
       products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
       saveProducts(); renderAdmin(); toast("Original products wapas aa gaye ✓");
@@ -6107,7 +6116,7 @@ function openMenu(){
     + '</div>'
     + '<div class="menu-foot">🚚 Free Delivery — Poore India &nbsp;•&nbsp; 📱 UPI QR Payment</div>'
     + '</div>');
-  document.getElementById("menuClose").addEventListener("click", closeOverlay);
+  (document.getElementById("menuClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
   Array.prototype.forEach.call(document.querySelectorAll("[data-menu]"), function(b){
     b.addEventListener("click", function(){
       var a = b.getAttribute("data-menu");
@@ -6161,7 +6170,7 @@ function openSettings(){
     + '</section></div>'
     + '<div class="menu-foot">Jaankari sirf isi phone par save hoti hai</div>'
     + '</div>');
-  document.getElementById("setClose").addEventListener("click", closeOverlay);
+  (document.getElementById("setClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
   Array.prototype.forEach.call(document.querySelectorAll("[data-theme-pick]"), function(b){
     b.addEventListener("click", function(){
       applyTheme(b.getAttribute("data-theme-pick"), true);
@@ -6170,7 +6179,7 @@ function openSettings(){
       openSettings(); /* ✓ nishan naye rang par le jao */
     });
   });
-  document.getElementById("profileForm").addEventListener("submit", function(e){
+  (document.getElementById("profileForm")||{addEventListener:function(){}}).addEventListener("submit", function(e){
     e.preventDefault();
     var name = document.getElementById("pfName").value.trim();
     var mobile = document.getElementById("pfMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
@@ -6234,11 +6243,11 @@ function openOrders(){
     + '<div class="drawer-body">'+body+'</div>'
     + '<div class="menu-foot">🚚 Free Delivery 3-5 din &nbsp;•&nbsp; ❌ Bhejne se pehle cancel ho sakta hai</div>'
     + '</div>');
-  document.getElementById("ordersClose").addEventListener("click", closeOverlay);
+  (document.getElementById("ordersClose")||{addEventListener:function(){}}).addEventListener("click", closeOverlay);
   wireOrderCancelButtons(document.querySelector('[aria-label="Mere Orders"]'));
   var shopBtn = document.getElementById("ordersShop");
   if(shopBtn) shopBtn.addEventListener("click", function(){ closeOverlay(); scrollToId("shop"); });
-  document.getElementById("ordersTrack").addEventListener("click", function(){
+  (document.getElementById("ordersTrack")||{addEventListener:function(){}}).addEventListener("click", function(){
     closeOverlay(); scrollToId("track");
   });
 }
@@ -7135,8 +7144,8 @@ function initFirebase(){
 document.getElementById("cartIcon").innerHTML = icon("cart",26);
 document.getElementById("searchIcon").innerHTML = icon("search",25);
 document.getElementById("menuIcon").innerHTML = icon("menu",22);
-document.getElementById("openCart").addEventListener("click", openCart);
-document.getElementById("headerSearch").addEventListener("click", function(){
+(document.getElementById("openCart")||{addEventListener:function(){}}).addEventListener("click", openCart);
+(document.getElementById("headerSearch")||{addEventListener:function(){}}).addEventListener("click", function(){
   if(view !== "home"){ view = "home"; renderView(); }
   window.scrollTo({ top:0, behavior:"smooth" });
   setTimeout(function(){
@@ -7144,21 +7153,21 @@ document.getElementById("headerSearch").addEventListener("click", function(){
     if(inp) inp.focus({ preventScroll:true });
   }, 350);
 });
-document.getElementById("openMenu").addEventListener("click", openMenu);
+(document.getElementById("openMenu")||{addEventListener:function(){}}).addEventListener("click", openMenu);
 document.getElementById("authIcon").innerHTML = icon("user",22);
-document.getElementById("headerAuth").addEventListener("click", function(){
+(document.getElementById("headerAuth")||{addEventListener:function(){}}).addEventListener("click", function(){
   if(typeof customerLoggedIn === "function" && customerLoggedIn()) openMenu();
   else if(typeof openAuthGate === "function") openAuthGate(null);
 });
 if(typeof updateAuthHeader === "function") updateAuthHeader();
-document.getElementById("hnavOrders").addEventListener("click", openOrders);
+(document.getElementById("hnavOrders")||{addEventListener:function(){}}).addEventListener("click", openOrders);
 if(customerTheme) applyTheme(customerTheme, false);
 Array.prototype.forEach.call(document.querySelectorAll("[data-hnav]"), function(b){
   b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-hnav")); });
 });
 /* Logo par normal tap = home/top. 5 baar jaldi tap = hidden admin login page. */
 var logoTapCount = 0, logoTapTimer = null;
-document.getElementById("logoHome").addEventListener("click", function(){
+(document.getElementById("logoHome")||{addEventListener:function(){}}).addEventListener("click", function(){
   logoTapCount++;
   clearTimeout(logoTapTimer);
   logoTapTimer = setTimeout(function(){ logoTapCount = 0; }, 2500);

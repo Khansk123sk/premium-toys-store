@@ -313,7 +313,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v8</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v9</small></div>
   </div>
 </div>
 
@@ -355,7 +355,7 @@ textarea.t{min-height:96px;resize:vertical}
 
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
-    <div class="data-login" id="dataLoginBox" style="display:none">
+    <div class="data-login" id="dataLoginBox">
       <h3>📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>
       <p>Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega aur data apne aap live aayega.</p>
       <button class="google-btn" id="dataGoogleBtn" type="button" style="margin-bottom:12px"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
@@ -612,6 +612,10 @@ textarea.t{min-height:96px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+window.__jsErrors=[];
+window.onerror=function(msg,src,line){try{window.__jsErrors.push(String(msg)+" (line "+line+")");var n=document.getElementById("fbNotice");if(n)n.innerHTML="⚠️ Page mein error aaya: <b>"+String(msg).replace(/</g,"&lt;")+"</b> (line "+line+") — data ke liye neeche Google se Login karo. Ye error Muse ko bata dena.";}catch(e){}return false;};
+</script>
+<script>
 var LS={products:"toysStore.products.v1",settings:"toysStore.settings.v1",orders:"toysStore.orders.v1",pin:"toysStore.pinHash.v1",reviews:"toysStore.reviews.v1",coupons:"toysStore.coupons.v1",analytics:"toysStore.analytics.v1",geminiKey:"toysStore.geminiKey.v1",deletedProducts:"toysStore.deletedProducts.v1"};
 var DEFAULT_UPI_ID="9970400154-2@ybl";
 var DEFAULT_SETTINGS={shopName:"Premium Toys Store",tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",whatsapp:"9970400154",upiId:DEFAULT_UPI_ID,followLink:"https://www.instagram.com/gadgethubindia99/",followUrl:"https://www.instagram.com/gadgethubindia99/",giveawayLink:"",giveawayVideoUrl:"",deliveryMinDays:3,deliveryMaxDays:5,deliveryText:"Aaj order karo — toy 3-5 din mein ghar pahunch jayega. Delivery poore India mein bilkul FREE hai.",returnText:"",faq:""};
@@ -836,7 +840,7 @@ function closeAdminToGate(){
 }
 function updateDataLoginBox(){
   var box=$("dataLoginBox");if(!box)return;
-  var show=pinUnlocked&&(authReady||authTimedOut)&&!isAdminUser(authUser);
+  var show=pinUnlocked&&!(isAdminUser(authUser)&&(typeof fbListenersOn!=="undefined"&&fbListenersOn));
   box.style.display=show?"block":"none";
   if(show){var em=$("dataLoginEmail");if(em)em.value=ADMIN_EMAIL;}
 }
@@ -886,7 +890,16 @@ function tryOpenAdmin(){
   if(!pinUnlocked)return false;
   $("pinGate").style.display="none";
   $("admin").style.display="block";
-  renderAll();
+  try{renderAll();}catch(e){if(window.onerror)window.onerror(e&&e.message?e.message:String(e),"renderAll",0);}
+  /* Pakka timer: panel khulne ke 5s baad bhi owner data na aaya ho
+     to banner saaf bole — auth code par nirbhar nahi. */
+  if(window.__dataBannerTimer)clearTimeout(window.__dataBannerTimer);
+  window.__dataBannerTimer=setTimeout(function(){
+    if(pinUnlocked&&$("admin")&&$("admin").style.display==="block"&&!isAdminUser(authUser)){
+      updateDataLoginBox();
+      fbStatus("⚠️ Data ke liye neeche Google se Login karo — ek baar login, phir yaad rahega aur orders/analytics live aayenge");
+    }
+  },5000);
   updateDataLoginBox();
   if(isAdminUser(authUser)){
     startAdminListeners();
@@ -978,14 +991,14 @@ function googleLoginAdmin(say,btn){
     say(googleLoginErrorText(e),true);
   });
 }
-$("pinOpenBtn").addEventListener("click",pinSubmit);
-if($("gateGoogleBtn"))$("gateGoogleBtn").addEventListener("click",function(){googleLoginAdmin(function(m,err){setAuthStatus(m,err?"err":"ok");},$("gateGoogleBtn"));});
-if($("dataGoogleBtn"))$("dataGoogleBtn").addEventListener("click",function(){var st=$("dataLoginStatus");googleLoginAdmin(function(m,err){if(st){st.textContent=m;st.className="data-login-status"+(err?" err":"");}},$("dataGoogleBtn"));});
-if($("dataLoginBtn"))$("dataLoginBtn").addEventListener("click",dataLoginSubmit);
-if($("dataLoginPass"))$("dataLoginPass").addEventListener("keydown",function(e){if(e.key==="Enter")dataLoginSubmit();});
-$("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
-$("pinInput2").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
-$("pinForgotBtn").addEventListener("click",function(){
+($("pinOpenBtn")||{addEventListener:function(){}}).addEventListener("click",pinSubmit);
+if($("gateGoogleBtn"))($("gateGoogleBtn")||{addEventListener:function(){}}).addEventListener("click",function(){googleLoginAdmin(function(m,err){setAuthStatus(m,err?"err":"ok");},$("gateGoogleBtn"));});
+if($("dataGoogleBtn"))($("dataGoogleBtn")||{addEventListener:function(){}}).addEventListener("click",function(){var st=$("dataLoginStatus");googleLoginAdmin(function(m,err){if(st){st.textContent=m;st.className="data-login-status"+(err?" err":"");}},$("dataGoogleBtn"));});
+if($("dataLoginBtn"))($("dataLoginBtn")||{addEventListener:function(){}}).addEventListener("click",dataLoginSubmit);
+if($("dataLoginPass"))($("dataLoginPass")||{addEventListener:function(){}}).addEventListener("keydown",function(e){if(e.key==="Enter")dataLoginSubmit();});
+($("pinInput")||{addEventListener:function(){}}).addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
+($("pinInput2")||{addEventListener:function(){}}).addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
+($("pinForgotBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   if(!window.confirm("PIN reset karne se purana PIN mit jayega aur naya PIN banana hoga. Pakka reset karein?"))return;
   /* Suraksha: reset par Firebase session bhi band kar do, taaki link
      paane wala koi aur orders na dekh sake. Naya PIN banega, panel
@@ -999,7 +1012,7 @@ $("pinForgotBtn").addEventListener("click",function(){
   renderPinGate();
   setAuthStatus("🔐 Purana PIN mit gaya. Ab apna naya PIN banao (4-6 ank).");
 });
-$("logoutBtn").addEventListener("click",function(){
+($("logoutBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   justLoggedOut=true;
   closeAdminToGate();
   toast("Logout ho gaya 🚪 Admin band hai");
@@ -1011,13 +1024,13 @@ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(tab){
   tab.addEventListener("click",function(){
     Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.remove("on");});
     Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(p){p.classList.remove("on");});
-    tab.classList.add("on");$("panel-"+tab.getAttribute("data-tab")).classList.add("on");window.scrollTo(0,0);
+    tab.classList.add("on");var _p=$("panel-"+tab.getAttribute("data-tab"));if(_p)_p.classList.add("on");window.scrollTo(0,0);
   });
 });
 
 /* ---- AI quick button: admin khulte hi upar dikhta hai, ek tap mein
    Products tab ke AI wale hisse par le jaata hai ---- */
-$("aiQuickBtn").addEventListener("click",function(){
+($("aiQuickBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var tab=document.querySelector('.tab[data-tab="products"]');
   if(tab)tab.click();
   var box=$("aiBox");
@@ -1028,7 +1041,7 @@ $("aiQuickBtn").addEventListener("click",function(){
     },60);
   }
 });
-$("linkQuickBtn").addEventListener("click",function(){
+($("linkQuickBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var tab=document.querySelector('.tab[data-tab="products"]');
   if(tab)tab.click();
   var box=$("linkBox");
@@ -1041,7 +1054,7 @@ $("linkQuickBtn").addEventListener("click",function(){
   }
 });
 
-$("affQuickBtn").addEventListener("click",function(){
+($("affQuickBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var tab=document.querySelector('.tab[data-tab="products"]');
   if(tab)tab.click();
   var box=$("affBox");
@@ -1271,7 +1284,7 @@ function copyText(text,okMsg){
     ta.remove();
   }
 }
-$("orderSearch").addEventListener("input",renderOrders);
+($("orderSearch")||{addEventListener:function(){}}).addEventListener("input",renderOrders);
 
 /* ---- Products ---- */
 /* Ek product ki multiple photo: formImages mein har photo {src,label}
@@ -1411,32 +1424,32 @@ function startEdit(id){
   renderPhotoGallery();
   window.scrollTo({top:0,behavior:"smooth"});$("fName").focus();
 }
-$("cancelEditBtn").addEventListener("click",resetForm);
-$("fImgFile").addEventListener("change",function(){
+($("cancelEditBtn")||{addEventListener:function(){}}).addEventListener("click",resetForm);
+($("fImgFile")||{addEventListener:function(){}}).addEventListener("change",function(){
   var files=this.files;
   /* Input khaali kar do taaki wahi photo dobara chunne par bhi change chale */
   var picked=files?Array.prototype.slice.call(files):[];
   this.value="";
   handlePhotoFiles(picked);
 });
-$("addImgUrlBtn").addEventListener("click",function(){
+($("addImgUrlBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   if(!$("fImgUrl").value.trim()){
     photoStatus("err","🔗 Pehle upar wale khane mein <b>photo ka Image URL</b> daalo, phir ye button dabao.");
     $("fImgUrl").focus();return;
   }
   if(ensurePendingUrlPhoto())toast("URL se photo jud gayi 📷 Kul "+formImages.length+" photo");
 });
-$("fImgUrl").addEventListener("keydown",function(ev){
+($("fImgUrl")||{addEventListener:function(){}}).addEventListener("keydown",function(ev){
   if(ev.key==="Enter"){ev.preventDefault();$("addImgUrlBtn").click();}
 });
-$("fImgUrl").addEventListener("input",function(){
+($("fImgUrl")||{addEventListener:function(){}}).addEventListener("input",function(){
   var v=$("fImgUrl").value.trim();
   if(/encrypted-tbn|gstatic\.com|googleusercontent\.com/i.test(v)){
     photoStatus("info","ℹ️ Ye Google search wali photo link lag rahi hai. <b>➕ URL Se Photo Jodo</b> dabakar jod lo — AI use laane ki poori koshish karega. Agar na chale, to photo download karke gallery se upload kar dena, woh pakka chalega.");
   }
 });
 var savingProduct=false;
-$("saveProdBtn").addEventListener("click",function(){
+($("saveProdBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   if(savingProduct||photoBusy){toast(photoBusy?"📷 Photo lag rahi hain — pehle woh poori hone do":"Save ho raha hai… thoda ruko");return;}
   /* URL khane mein likhi photo gallery mein jod lo, taaki woh chhoote nahi */
   if(!ensurePendingUrlPhoto()){$("photoBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
@@ -1576,19 +1589,19 @@ function renderGeminiKeyStatus(){
   $("removeGeminiKeyBtn").style.display=has?"":"none";
   if(has&&!$("sGeminiKey").value)$("sGeminiKey").placeholder="•••••••• (key save hai — badalni ho to nayi paste karo)";
 }
-$("saveGeminiKeyBtn").addEventListener("click",function(){
+($("saveGeminiKeyBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var k=$("sGeminiKey").value.trim();
   if(!k){toast("Pehle key paste karo 🔑");$("sGeminiKey").focus();return;}
   try{localStorage.setItem(LS.geminiKey,k);}catch(e){toast("Key save nahi ho payi ❌");return;}
   $("sGeminiKey").value="";renderGeminiKeyStatus();
   toast("Gemini key save ho gayi 🔑 Ab Products mein photo daalkar AI chalao");
 });
-$("removeGeminiKeyBtn").addEventListener("click",function(){
+($("removeGeminiKeyBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   try{localStorage.removeItem(LS.geminiKey);}catch(e){}
   $("sGeminiKey").value="";$("sGeminiKey").placeholder="AIza... wali key yahan paste karo";
   renderGeminiKeyStatus();toast("Key hata di gayi 🗑");
 });
-$("fPrice").addEventListener("input",function(){$("fPrice").classList.remove("price-glow");});
+($("fPrice")||{addEventListener:function(){}}).addEventListener("input",function(){$("fPrice").classList.remove("price-glow");});
 
 function imageToBase64(){
   /* Returns Promise<{mime,data}> — ⭐ Main Photo ko AI padhta hai */
@@ -1726,7 +1739,7 @@ function aiErrorMessage(err){
   if(/failed to fetch|network/i.test(msg))return "❌ Internet connection nahi mila. Internet check karke dobara try karo.";
   return "❌ AI detail nahi bhar paya ("+esc(msg.slice(0,120))+"). Dobara try karo, ya detail haath se bhar do.";
 }
-$("aiFillBtn").addEventListener("click",function(){
+($("aiFillBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   if(photoBusy){toast("📷 Photo lag rahi hain — pehle woh poori hone do");return;}
   if(!ensurePendingUrlPhoto()){$("photoBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
   var key=geminiKey();
@@ -2708,11 +2721,11 @@ function runLinkFetch(){
     btn.disabled=false;btn.textContent="🔗 Link Se Saari Detail Fetch Karo";
   });
 }
-$("linkFetchBtn").addEventListener("click",runLinkFetch);
-$("fLinkUrl").addEventListener("keydown",function(ev){
+($("linkFetchBtn")||{addEventListener:function(){}}).addEventListener("click",runLinkFetch);
+($("fLinkUrl")||{addEventListener:function(){}}).addEventListener("keydown",function(ev){
   if(ev.key==="Enter"){ev.preventDefault();runLinkFetch();}
 });
-$("fLinkUrl").addEventListener("paste",function(ev){
+($("fLinkUrl")||{addEventListener:function(){}}).addEventListener("paste",function(ev){
   var pasted="";
   try{pasted=(ev.clipboardData||window.clipboardData).getData("text");}catch(e){}
   if(extractProductUrl(pasted)){
@@ -2821,17 +2834,17 @@ function runAffFetch(){
     btn.disabled=false;btn.textContent="🛍️ Link Se Full Detail Fetch Karo";
   });
 }
-$("affFetchBtn").addEventListener("click",runAffFetch);
-$("aLink").addEventListener("keydown",function(ev){
+($("affFetchBtn")||{addEventListener:function(){}}).addEventListener("click",runAffFetch);
+($("aLink")||{addEventListener:function(){}}).addEventListener("keydown",function(ev){
   if(ev.key==="Enter"){ev.preventDefault();runAffFetch();}
 });
-$("aLink").addEventListener("paste",function(ev){
+($("aLink")||{addEventListener:function(){}}).addEventListener("paste",function(ev){
   var pasted="";
   try{pasted=(ev.clipboardData||window.clipboardData).getData("text");}catch(e){}
   if(extractProductUrl(pasted))setTimeout(runAffFetch,350);
 });
 var affUploading=false,affNoPhotoArmed=false;
-$("affUploadBtn").addEventListener("click",function(){
+($("affUploadBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   if(affUploading||affFetching){toast(affFetching?"🛍️ Detail fetch ho rahi hai — pehle woh poori hone do":"Upload ho raha hai… thoda ruko");return;}
   var link=extractProductUrl($("aLink").value)||$("aLink").value.trim();
   if(!/^https?:\/\/[^\s]+$/i.test(link)){
@@ -2967,7 +2980,7 @@ function renderCoupons(){
     });
   });
 }
-$("addCouponBtn").addEventListener("click",function(){
+($("addCouponBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var code=$("cCode").value.trim().toUpperCase().replace(/\s+/g,"");
   var off=Math.round(Number($("cOff").value)||0);
   var min=$("cMin").value.trim()===""?null:Math.max(0,Math.round(Number($("cMin").value)||0));
@@ -3235,11 +3248,11 @@ function renderSettings(){
   $("shopLine").textContent=(settings.shopName||"Premium Toys Store")+" — Admin Panel";
   renderGeminiKeyStatus();
 }
-$("sUpiId").addEventListener("input",renderUpiPreview);
-$("copyUpiBtn").addEventListener("click",function(){
+($("sUpiId")||{addEventListener:function(){}}).addEventListener("input",renderUpiPreview);
+($("copyUpiBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   copyText(($("sUpiId").value||"").trim()||DEFAULT_UPI_ID,"UPI ID copy ho gayi 📋");
 });
-$("saveSettingsBtn").addEventListener("click",function(){
+($("saveSettingsBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var upiId=$("sUpiId").value.trim();
   if(!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z][a-zA-Z0-9.\-]*$/.test(upiId)){
     toast("UPI ID sahi nahi lag rahi — jaise: 9970400154-2@ybl ❌");
@@ -3264,7 +3277,7 @@ $("saveSettingsBtn").addEventListener("click",function(){
 });
 
 /* ---- Export / Import ---- */
-$("exportBtn").addEventListener("click",function(){
+($("exportBtn")||{addEventListener:function(){}}).addEventListener("click",function(){
   var data={exportedAt:new Date().toISOString(),products:products,settings:settings,orders:orders,reviews:reviews,coupons:coupons,analytics:lsGet(LS.analytics,null)};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="toys-store-data.json";
@@ -3272,7 +3285,7 @@ $("exportBtn").addEventListener("click",function(){
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   toast("JSON download ho gaya ⬇️ Muse ko bhej do");
 });
-$("importFile").addEventListener("change",function(){
+($("importFile")||{addEventListener:function(){}}).addEventListener("change",function(){
   var file=$("importFile").files&&$("importFile").files[0];if(!file)return;
   var reader=new FileReader();
   reader.onload=function(){
