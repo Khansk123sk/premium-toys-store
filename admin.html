@@ -313,7 +313,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v9</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v10</small></div>
   </div>
 </div>
 
@@ -840,7 +840,7 @@ function closeAdminToGate(){
 }
 function updateDataLoginBox(){
   var box=$("dataLoginBox");if(!box)return;
-  var show=pinUnlocked&&!(isAdminUser(authUser)&&(typeof fbListenersOn!=="undefined"&&fbListenersOn));
+  var show=pinUnlocked&&!isAdminUser(authUser);
   box.style.display=show?"block":"none";
   if(show){var em=$("dataLoginEmail");if(em)em.value=ADMIN_EMAIL;}
 }
@@ -890,6 +890,8 @@ function tryOpenAdmin(){
   if(!pinUnlocked)return false;
   $("pinGate").style.display="none";
   $("admin").style.display="block";
+  updateDataLoginBox();
+  [1000,3000].forEach(function(d){setTimeout(updateDataLoginBox,d);});
   try{renderAll();}catch(e){if(window.onerror)window.onerror(e&&e.message?e.message:String(e),"renderAll",0);}
   /* Pakka timer: panel khulne ke 5s baad bhi owner data na aaya ho
      to banner saaf bole — auth code par nirbhar nahi. */
@@ -3475,7 +3477,7 @@ function stopAdminListeners(){
 }
 function startAdminListeners(){
   if(fbListenersOn||!db||!isAdminUser(authUser))return;
-  fbListenersOn=true;
+  fbListenersOn=true;updateDataLoginBox();
   fbStatus("🔥 Firebase jud raha hai…");
   fbUnsubs.push(db.collection("orders").onSnapshot(function(snap){
     orders=snap.docs.map(function(d){var o=d.data()||{};o._docId=d.id;if(!o.id)o.id=d.id;o.status=normStatus(o.status);return o;});
