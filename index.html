@@ -4751,7 +4751,9 @@ function customerGoogleLogin(){
     var code = err && err.code ? String(err.code) : "";
     /* Mobile par popup band/block ho to redirect se login — wapas aane par
        pending checkout intent localStorage se mil jayega, cart bhi bacha hai. */
-    if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"
+    if(code === "auth/popup-blocked" || code === "auth/popup-closed-by-user"
+        || code === "auth/cancelled-popup-request"
+        || code === "auth/operation-not-supported-in-this-environment"
         || code === "auth/web-storage-unsupported"){
       setAuthMsg("Google login ke liye page khul raha hai — login karke wapas yahin aa jaoge, cart surakshit hai…", false);
       auth.signInWithRedirect(provider).catch(function(e2){
@@ -6322,7 +6324,21 @@ function signInAdminWithGoogle(){
     }
     /* handleAuthState admin kholega ya access-denied dikhayega. */
   }).catch(function(err){
-    adminAuthError = authErrorText(err);
+    var code = err && err.code ? String(err.code) : "";
+    /* Mobile par popup band/block ho to redirect se login karo —
+       wapas aane par handleAuthState admin gate sambhal lega. */
+    if(code === "auth/popup-blocked" || code === "auth/popup-closed-by-user"
+        || code === "auth/cancelled-popup-request"
+        || code === "auth/operation-not-supported-in-this-environment"
+        || code === "auth/web-storage-unsupported"){
+      if(window.console) console.warn("Seller Google login redirect:", code);
+      auth.signInWithRedirect(provider).catch(function(e2){
+        adminAuthError = authErrorText(e2);
+        if(adminViewVisible()) renderAdminAuthGate();
+      });
+      return;
+    }
+    adminAuthError = authErrorText(err) + (code ? " (error: " + code + ")" : "");
     if(adminViewVisible()) renderAdminAuthGate();
   });
 }
@@ -6952,7 +6968,8 @@ function initFirebase(){
          pending checkout intent onCustomerAuthChanged sambhal lega. */
       try{
         auth.getRedirectResult().then(function(result){
-          if(result && result.user && typeof trackEvent === "function")
+          if(result && result.user && typeof trackEvent === "function"
+              && String(result.user.email || "").toLowerCase() !== ADMIN_EMAIL)
             trackEvent("customer_login", {});
         }).catch(function(err){
           if(typeof toast === "function") toast("Google login nahi ho paya — phir try karo ya email se login karo.");

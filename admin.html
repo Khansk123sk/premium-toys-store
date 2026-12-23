@@ -784,6 +784,14 @@ if(creatingPin){
 /* ---- Suraksha: PIN + sirf owner ka Google account ---- */
 var ADMIN_EMAIL="rhud46435@gmail.com";
 var pinUnlocked=false,authUser=null,authReady=false,signingIn=false,authDeniedMsg="",justLoggedOut=false,pinResetRequested=false,pinResetMode=false;
+/* Google redirect login se wapas aane par PIN dobara na maango:
+   PIN sahi hone ka flag sirf is browser tab ke session mein rakho.
+   Suraksha waisi hi hai — admin tabhi khulega jab owner ka Google
+   account bhi login ho (isAdminUser check har baar lagta hai). */
+function ssSet(k,v){try{if(v)sessionStorage.setItem(k,"1");else sessionStorage.removeItem(k);}catch(e){}}
+function ssGet(k){try{return sessionStorage.getItem(k)==="1";}catch(e){return false;}}
+function markPinVerified(){ssSet("adminPinVerified",true);}
+function clearPinVerified(){ssSet("adminPinVerified",false);ssSet("adminPinReset",false);}
 function isAdminUser(user){
   return !!(user&&user.email&&String(user.email).toLowerCase()===ADMIN_EMAIL);
 }
@@ -828,7 +836,7 @@ function cancelPinResetMode(){
   if(savedPinHash())restorePinGateUI();
 }
 function resetPinStep(){
-  pinUnlocked=false;pinResetRequested=false;pinResetMode=false;
+  pinUnlocked=false;pinResetRequested=false;pinResetMode=false;clearPinVerified();
   if(savedPinHash()){creatingPin=false;restorePinGateUI();}
   $("pinInput").value="";$("pinInput").disabled=false;
   $("pinInput2").value="";
@@ -852,7 +860,7 @@ function tryOpenAdmin(){
   return true;
 }
 function pinPassed(){
-  pinUnlocked=true;
+  pinUnlocked=true;markPinVerified();
   $("forgotPinBtn").style.display="none";
   $("pinError").style.display="none";
   $("pinInput").disabled=true;$("pinBtn").disabled=true;
@@ -913,28 +921,57 @@ function googleLogin(){
   $("pinError").style.display="none";
   $("googleLoginBtn").disabled=true;
   $("googleLoginText").textContent="Google login ho raha hai…";
-  setAuthStatus("Google ki window khul rahi hai — owner wala Google account chuno.");
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account",login_hint:ADMIN_EMAIL});
+  /* PIN-reset wala iraada bhi redirect ke paar yaad rakho. */
+  ssSet("adminPinReset",!!pinResetRequested);
+  function redirectLogin(why){
+    setAuthStatus("Google login ke liye page khul raha hai — owner wala Google account chuno, login karke wapas yahin aa jaoge…");
+    if(window.console)console.warn("Admin Google login redirect:",why||"");
+    firebase.auth().signInWithRedirect(provider).catch(function(e2){
+      var code2=e2&&e2.code?String(e2.code):"";
+      signingIn=false;
+      $("googleLoginBtn").disabled=false;
+      $("googleLoginText").textContent="Google se Admin Login";
+      setAuthStatus("⚠️ Google login nahi ho paya. Page refresh karke dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
+        +(code2?"<br><small>(error: "+esc(code2)+")</small>":""),"err");
+    });
+  }
+  /* Mobile par popup aksar band/block ho jata hai (Jone ke phone par
+     yahi hua) — phone par seedha redirect wala tareeka use karo. */
+  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")
+    || (window.matchMedia&&window.matchMedia("(pointer:coarse)").matches&&window.innerWidth<900);
+  if(isMobile){redirectLogin("mobile");return;}
+  setAuthStatus("Google ki window khul rahi hai — owner wala Google account chuno.");
   firebase.auth().signInWithPopup(provider).then(function(){
     /* Asli check onAuthStateChanged mein hota hai — galat account wahan rok diya jayega. */
-  }).catch(function(e){
-    var code=e&&e.code?String(e.code):"";
-    if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1){
-      setAuthStatus("Google login band ho gaya. Dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno.","err");
-    }else if(code.indexOf("popup-blocked")>-1){
-      setAuthStatus("⚠️ Browser ne Google window rok di. Popup allow karke dobara <b>Google se Admin Login</b> dabao.","err");
-    }else if(code.indexOf("unauthorized-domain")>-1){
-      setAuthStatus("⚠️ Is website address par Google login abhi allow nahi hai. Muse ko bolo — Firebase mein ye domain add karna hoga.","err");
-    }else if(code.indexOf("network")>-1){
-      setAuthStatus("⚠️ Internet ki dikkat hai. Connection check karke dobara try karo.","err");
-    }else{
-      setAuthStatus("⚠️ Google login nahi ho paya. Dobara try karo — owner wala Google account chuno.","err");
-    }
-  }).then(function(){
     signingIn=false;
     $("googleLoginBtn").disabled=false;
     $("googleLoginText").textContent="Google se Admin Login";
+  }).catch(function(e){
+    var code=e&&e.code?String(e.code):"";
+    if(window.console)console.warn("Admin Google popup login fail:",code);
+    if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1
+        ||code.indexOf("popup-blocked")>-1
+        ||code.indexOf("operation-not-supported")>-1
+        ||code.indexOf("web-storage-unsupported")>-1){
+      /* Popup band/block hua to dobara dabane ko mat kaho — apne aap
+         redirect wale tareeke par chale jao. */
+      redirectLogin(code);
+      return;
+    }
+    signingIn=false;
+    $("googleLoginBtn").disabled=false;
+    $("googleLoginText").textContent="Google se Admin Login";
+    var msg;
+    if(code.indexOf("unauthorized-domain")>-1){
+      msg="⚠️ Is website address par Google login abhi allow nahi hai. Muse ko bolo — Firebase mein ye domain add karna hoga.";
+    }else if(code.indexOf("network")>-1){
+      msg="⚠️ Internet ki dikkat hai. Connection check karke dobara try karo.";
+    }else{
+      msg="⚠️ Google login nahi ho paya. Dobara try karo — owner wala Google account chuno.";
+    }
+    setAuthStatus(msg+(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
   });
 }
 $("googleLoginBtn").addEventListener("click",googleLogin);
@@ -3587,6 +3624,30 @@ function initFirebase(){
     return;
   }
   fbStatus("🔐 Google admin login check ho raha hai…");
+  /* Redirect login se wapas aaye hain to PIN wala step yaad rakho —
+     PIN pehle sahi ho chuka tha, dobara mat maango. Owner Google
+     account ka check phir bhi handleAuthUser mein lagega. */
+  if(ssGet("adminPinReset"))pinResetRequested=true;
+  if(ssGet("adminPinVerified")&&savedPinHash()&&!pinResetRequested){
+    pinUnlocked=true;
+    $("forgotPinBtn").style.display="none";
+    $("pinInput").disabled=true;$("pinBtn").disabled=true;
+    $("pinDone").style.display="block";
+    $("googleLoginBtn").classList.add("ready");
+    setAuthStatus("✅ PIN sahi hai. Google login check ho raha hai…");
+  }
+  try{
+    firebase.auth().getRedirectResult().then(function(result){
+      ssSet("adminPinReset",false);
+      if(result&&result.user&&window.console)console.log("Admin Google redirect login ho gaya.");
+    }).catch(function(e){
+      ssSet("adminPinReset",false);
+      var code=e&&e.code?String(e.code):"";
+      if(window.console)console.warn("Admin Google redirect login fail:",code);
+      setAuthStatus("⚠️ Google login nahi ho paya. Dobara <b>Google se Admin Login</b> dabao aur owner wala Google account chuno."
+        +(code?"<br><small>(error: "+esc(code)+")</small>":""),"err");
+    });
+  }catch(e){}
   firebase.auth().onAuthStateChanged(handleAuthUser,function(){
     authReady=true;
     setAuthStatus("⚠️ Google login check nahi ho paya. Internet check karke page dobara kholo.","err");
