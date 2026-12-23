@@ -57,6 +57,15 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 .stat .n{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1;word-break:break-word}
 .stat .l{font-size:12px;font-weight:900;color:#cdbcf2;margin-top:5px;letter-spacing:.3px}
 .notice{background:#fff4e0;border:2px solid #ffd88a;color:#7a5200;border-radius:16px;padding:14px 16px;font-weight:800;font-size:14.5px;line-height:1.55;margin-bottom:16px}
+.data-login{background:#fff;border:2px solid #ffd88a;border-radius:16px;padding:16px;margin-bottom:16px}
+.data-login h3{margin:0 0 6px;font-size:18px}
+.data-login p{margin:0 0 12px;color:var(--dim);font-weight:700;font-size:14.5px;line-height:1.55}
+.data-login input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-weight:700;margin-bottom:10px;outline:none;box-sizing:border-box}
+.data-login input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,77,126,.18)}
+.data-login-btn{width:100%;background:var(--grad);color:#fff;border:none;border-radius:999px;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;padding:13px 16px}
+.data-login-btn:disabled{opacity:.6}
+.data-login-status{margin-top:10px;font-weight:800;font-size:14.5px;line-height:1.55}
+.data-login-status.err{color:#c62828}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab{border:none;border-radius:999px;padding:11px 17px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px;background:rgba(255,255,255,.12);color:#e6dcff;position:relative}
 .tab.on{background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(255,77,126,.35)}
@@ -302,7 +311,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="pin-open-btn" id="pinOpenBtn" type="button">Admin Panel Kholo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v5</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin login v6</small></div>
   </div>
 </div>
 
@@ -343,6 +352,15 @@ textarea.t{min-height:96px;resize:vertical}
     </button>
 
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
+
+    <div class="data-login" id="dataLoginBox" style="display:none">
+      <h3>📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>
+      <p>Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche apna password daalo — sirf <b>ek baar</b>, phir login yaad rahega aur data apne aap live aayega. Ye Google wala chakkar nahi hai, seedha password hai.</p>
+      <input id="dataLoginEmail" type="email" autocomplete="username" readonly aria-label="Owner email">
+      <input id="dataLoginPass" type="password" autocomplete="current-password" placeholder="Apna password daalo" aria-label="Owner password">
+      <button class="data-login-btn" id="dataLoginBtn" type="button">Login Karo</button>
+      <div class="data-login-status" id="dataLoginStatus" role="status" aria-live="polite"></div>
+    </div>
 
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="orders" type="button">📦 Orders<span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -810,8 +828,55 @@ function closeAdminToGate(){
   orders=[];try{localStorage.removeItem(LS.orders);}catch(e){}
   pinUnlocked=false;
   try{localStorage.removeItem(PIN_UNLOCKED_KEY);}catch(e){}
-  $("admin").style.display="none";$("pinGate").style.display="flex";window.scrollTo(0,0);
+  $("admin").style.display="none";$("pinGate").style.display="flex";window.scrollTo(0,0);updateDataLoginBox();
   renderPinGate();
+}
+function updateDataLoginBox(){
+  var box=$("dataLoginBox");if(!box)return;
+  var show=pinUnlocked&&authReady&&!isAdminUser(authUser);
+  box.style.display=show?"block":"none";
+  if(show){var em=$("dataLoginEmail");if(em)em.value=ADMIN_EMAIL;}
+}
+function dataLoginErrorText(e){
+  var code=e&&e.code?String(e.code):"";
+  if(code.indexOf("user-not-found")>-1)
+    return "❌ Is email ka password-account nahi mila. Pehle Firebase mein owner email ka password account banana hoga, phir yahan login hoga.";
+  if(code.indexOf("wrong-password")>-1||code.indexOf("invalid-credential")>-1||code.indexOf("invalid-login-credentials")>-1)
+    return "❌ Password galat hai — ya is email ka password-account bana hi nahi hai. Sahi password daalo; account na bana ho to pehle Firebase mein owner email ka password account banana hoga.";
+  if(code.indexOf("too-many-requests")>-1)
+    return "⚠️ Bahut baar galat try ho gaya — thodi der ruk kar phir try karo.";
+  if(code.indexOf("network")>-1)
+    return "⚠️ Internet nahi chal raha — connection check karke phir try karo.";
+  if(code.indexOf("operation-not-allowed")>-1)
+    return "❌ Email/password login Firebase mein band hai — pehle use chalu karna hoga.";
+  return "❌ Login nahi ho paya — password check karke phir try karo."+(code?" ("+code+")":"");
+}
+function dataLoginSubmit(){
+  var pass=String(($("dataLoginPass")||{}).value||"");
+  var st=$("dataLoginStatus"),btn=$("dataLoginBtn");
+  function say(msg,err){if(st){st.textContent=msg;st.className="data-login-status"+(err?" err":"");}}
+  if(!pass){say("⚠️ Password daalo.",true);return;}
+  if(typeof firebase==="undefined"||!firebase.auth||!firebase.apps||!firebase.apps.length){
+    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo.",true);return;
+  }
+  if(btn)btn.disabled=true;
+  say("Login ho raha hai…");
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){
+    return firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL,pass);
+  }).then(function(cred){
+    if(btn)btn.disabled=false;
+    if(!isAdminUser(cred&&cred.user)){
+      firebase.auth().signOut().catch(function(){});
+      say("⛔ Ye owner account nahi hai — data nahi khulega.",true);
+      return;
+    }
+    say("✅ Login ho gaya — data live aa raha hai…");
+    toast("✅ Data login ho gaya — orders live aa rahe hain");
+    /* handleAuthUser listeners shuru karke ye section chhupa dega. */
+  }).catch(function(e){
+    if(btn)btn.disabled=false;
+    say(dataLoginErrorText(e),true);
+  });
 }
 function tryOpenAdmin(){
   updateAdminEmail();
@@ -819,6 +884,7 @@ function tryOpenAdmin(){
   $("pinGate").style.display="none";
   $("admin").style.display="block";
   renderAll();
+  updateDataLoginBox();
   if(isAdminUser(authUser)){
     startAdminListeners();
   }else if(!authReady){
@@ -828,8 +894,9 @@ function tryOpenAdmin(){
        handleAuthUser owner milte hi listeners shuru kar dega. */
     fbStatus("🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…");
   }else{
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche password daalkar Login Karo, phir yaad rahega");
   }
+  updateDataLoginBox();
   return true;
 }
 function unlockWithPin(){
@@ -864,6 +931,8 @@ function pinSubmit(){
   });
 }
 $("pinOpenBtn").addEventListener("click",pinSubmit);
+if($("dataLoginBtn"))$("dataLoginBtn").addEventListener("click",dataLoginSubmit);
+if($("dataLoginPass"))$("dataLoginPass").addEventListener("keydown",function(e){if(e.key==="Enter")dataLoginSubmit();});
 $("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
 $("pinInput2").addEventListener("keydown",function(e){if(e.key==="Enter")pinSubmit();});
 $("pinForgotBtn").addEventListener("click",function(){
@@ -2869,7 +2938,7 @@ function refreshAnalytics(){
   function setStatus(txt,color){if(status){status.textContent=txt;status.style.color=color||"";}}
   if(analyticsRefreshing)return;
   if(!db||!isAdminUser(authUser)){
-    analyticsRefreshError="Refresh nahi ho paya — is browser mein owner Google session nahi hai, analytics data nahi aayega.";
+    analyticsRefreshError="Refresh nahi ho paya — is browser mein owner login nahi hai, analytics data nahi aayega.";
     setStatus("⚠️ "+analyticsRefreshError,"#c62828");renderAnalytics();return;
   }
   analyticsRefreshing=true;
@@ -2893,7 +2962,7 @@ function refreshAnalytics(){
   }).catch(function(e){
     analyticsRefreshing=false;
     analyticsRefreshError=(e&&e.code==="permission-denied")
-      ?"Refresh nahi ho paya — analytics padhne ki permission nahi mili (owner Google session nahi hai). Neeche wale numbers purane hain."
+      ?"Refresh nahi ho paya — analytics padhne ki permission nahi mili (owner login nahi hai). Neeche wale numbers purane hain."
       :"Refresh nahi ho paya — internet check karke dobara dabao. Neeche wale numbers purane hain, naye nahi.";
     if(btn){btn.disabled=false;btn.textContent="🔄 Analytics Refresh Karo";}
     setStatus("⚠️ "+analyticsRefreshError,"#c62828");
@@ -3193,7 +3262,7 @@ function fbStatus(txt,live){
   if(live){
     n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin aapke PIN se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("⚠️")===0){
-    n.innerHTML="⚠️ <b>Firebase abhi nahi jud paya</b> (internet ya connection ki dikkat). Data abhi <b>isi browser mein save</b> ho raha hai — internet aate hi page dobara kholo, phir orders aur changes live sync honge. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
+    n.innerHTML="⚠️ <b>Data abhi live nahi aa raha.</b> Neeche <b>📊 data login</b> wale hisse mein ek baar apna password daalkar <b>Login Karo</b> — phir login yaad rahega aur orders/analytics live aayenge. Tab tak changes <b>isi browser mein save</b> ho rahe hain. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }
 }
 function cleanForFb(obj){var out={};Object.keys(obj||{}).forEach(function(k){if(k.charAt(0)!=="_"&&obj[k]!==undefined)out[k]=obj[k];});return out;}
@@ -3232,7 +3301,7 @@ function fbDeleteProduct(p){
   if(!db)return Promise.resolve({ok:false,msg:"Firebase nahi juda hai — internet check karke page dobara kholo"});
   if(!isAdminUser(authUser)){
     fbStatus("⚠️ Owner Google session nahi hai — delete live nahi gaya");
-    return Promise.resolve({ok:false,msg:"owner Google session nahi hai — delete live nahi gaya"});
+    return Promise.resolve({ok:false,msg:"owner login nahi hai — delete live nahi gaya"});
   }
   var docIds=[];
   [p._docId,p.id].forEach(function(v){
@@ -3330,7 +3399,7 @@ var analyticsLastRefresh=null,analyticsRefreshing=false,analyticsRefreshError=""
 function fbListenerError(e){
   if(e&&e.code==="permission-denied"){
     stopAdminListeners();
-    fbStatus("⚠️ Orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
+    fbStatus("⚠️ Orders/analytics ke liye is browser mein owner login nahi hai — data live nahi aayega");
   }else fbStatus("⚠️ Firebase sync ruka — internet check karke page dobara kholo");
 }
 function stopAdminListeners(){
@@ -3358,7 +3427,7 @@ function startAdminListeners(){
   },function(e){
     analyticsLive=false;
     analyticsError=(e&&e.code==="permission-denied")
-      ? "Analytics data padhne ki permission nahi mili — is browser mein owner Google session nahi hai."
+      ? "Analytics data padhne ki permission nahi mili — is browser mein owner login nahi hai."
       : "Analytics live data abhi nahi aa raha — internet check karke page dobara kholo.";
     if($("admin").style.display==="block")renderAnalytics();
   }));
@@ -3457,7 +3526,7 @@ function handleAuthUser(user){
   /* Background check sirf data ke liye hai — panel PIN se khulta hai.
      Owner Google session bacha ho to orders/analytics live aayenge,
      na ho to panel khulega par data nahi aayega (Firebase niyam). */
-  authReady=true;authUser=user||null;updateAdminEmail();
+  authReady=true;authUser=user||null;updateAdminEmail();updateDataLoginBox();
   if(isAdminUser(user)){
     if(pinUnlocked){
       if($("admin").style.display!=="block")tryOpenAdmin();
@@ -3466,8 +3535,9 @@ function handleAuthUser(user){
     return;
   }
   stopAdminListeners();
+  updateDataLoginBox();
   if(pinUnlocked&&$("admin").style.display==="block"){
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin orders/analytics ke liye is browser mein owner Google session nahi hai — data live nahi aayega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche password daalkar Login Karo, phir yaad rahega");
   }
 }
 function initFirebase(){
@@ -3476,7 +3546,7 @@ function initFirebase(){
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     db=firebase.firestore();
   }catch(e){
-    db=null;authReady=true;
+    db=null;authReady=true;updateDataLoginBox();
     fbStatus("⚠️ Internet nahi — panel PIN se khulega, lekin data live nahi aayega");
     return;
   }
@@ -3484,7 +3554,7 @@ function initFirebase(){
      mat karo, refresh par wahi atka raha tha aur data nahi aata tha.
      Default persistence LOCAL hai, login yaad rehta hai. */
   firebase.auth().onAuthStateChanged(handleAuthUser,function(){
-    authReady=true;
+    authReady=true;updateDataLoginBox();
     if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
       fbStatus("⚠️ Login check nahi ho paya — internet check karke page dobara kholo, data tab aayega");
   });
@@ -3495,9 +3565,9 @@ function initFirebase(){
     var u=null;
     try{u=firebase.auth().currentUser;}catch(e){}
     if(u){handleAuthUser(u);return;}
-    authReady=true;
+    authReady=true;updateDataLoginBox();
     if(pinUnlocked&&$("admin").style.display==="block")
-      fbStatus("⚠️ Login check mein der ho rahi hai — internet check karke page dobara kholo, data tab aayega");
+      fbStatus("⚠️ Login check mein der ho rahi hai — neeche password daalkar Login Karo, data tab aayega");
   },8000);
 }
 initFirebase();
