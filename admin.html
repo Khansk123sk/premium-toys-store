@@ -341,17 +341,7 @@ textarea.t{min-height:96px;resize:vertical}
       <span class="ai-quick-arrow">›</span>
     </button>
 
-    <button class="ai-quick link-quick" id="linkQuickBtn" type="button">
-      <span class="ai-quick-ic">🔗</span>
-      <span><span class="ai-quick-t">Link Se Product Fetch Karo</span><span class="ai-quick-s">Flipkart / Amazon ka product link daalo — naam, photo, price, MRP, description sab automatic aa jayega.</span></span>
-      <span class="ai-quick-arrow">›</span>
-    </button>
 
-    <button class="ai-quick aff-quick" id="affQuickBtn" type="button">
-      <span class="ai-quick-ic">🛍️</span>
-      <span><span class="ai-quick-t">Affiliate Product Add Karo — Meesho Link Se</span><span class="ai-quick-s">Meesho ka affiliate link daalo — naam, photo, price, saari detail apne aap aa jayegi aur product user panel par upload ho jayega. Customer Buy Now dabayega to seedha Meesho khulega.</span></span>
-      <span class="ai-quick-arrow">›</span>
-    </button>
 
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
@@ -388,54 +378,9 @@ textarea.t{min-height:96px;resize:vertical}
 
     <section class="panel" id="panel-products">
       <div class="card">
-        <div class="aff-box" id="affBox">
-          <h3>🛍️ Affiliate Product Add Karo (Meesho Link Se)</h3>
-          <p class="help">Ye <b>alag section</b> sirf affiliate products ke liye hai. Meesho app mein product kholo → <b>Share / Affiliate link copy</b> karo → yahan paste karo. <b>Naam, photo, price, MRP, description</b> — full detail apne aap neeche aa jayegi. Detail dekh-badal kar <b>✅ User Panel Par Upload Karo</b> dabao, product customer website par turant dikhega aur <b>Meesho Par Kharido</b> dabane par seedha Meesho khulega.</p>
-          <label class="f" for="aLink">Meesho ka affiliate link paste karo</label>
-          <input class="t" id="aLink" type="url" inputmode="url" autocomplete="off" placeholder="Jaise: https://www.meesho.com/... (paste karte hi detail fetch hogi)">
-          <button class="btn btn-aff" id="affFetchBtn" type="button">🛍️ Link Se Full Detail Fetch Karo</button>
-          <div class="ai-status" id="affStatus" role="status" aria-live="polite"></div>
-          <div class="aff-preview" id="affPreview">
-            <img id="affPreviewImg" alt="">
-            <div><div class="aff-pname" id="affPreviewName"></div><div class="aff-pprice" id="affPreviewPrice"></div>
-            <p class="help" style="margin:4px 0 0">Neeche detail check karke badal sakte ho, phir Upload dabao.</p></div>
-          </div>
-          <label class="f" for="aName">Product ka naam *</label>
-          <input class="t" id="aName" placeholder="Link se apne aap aayega — na aaye to haath se likho">
-          <div class="row2">
-            <div><label class="f" for="aPrice">Price (₹) *</label><input class="t" id="aPrice" type="number" min="0" inputmode="numeric" placeholder="Meesho wali price"></div>
-            <div><label class="f" for="aMrp">MRP (₹) — kata hua price</label><input class="t" id="aMrp" type="number" min="0" inputmode="numeric" placeholder="Optional"></div>
-          </div>
-          <div class="row2">
-            <div><label class="f" for="aCat">Category</label><input class="t" id="aCat" list="catList" placeholder="Jaise: Kitchen Play"></div>
-            <div><label class="f" for="aAge">Age group</label><input class="t" id="aAge" placeholder="Jaise: 3+ saal"></div>
-          </div>
-          <label class="f" for="aImgUrl">Product photo ka link</label>
-          <input class="t" id="aImgUrl" type="url" inputmode="url" autocomplete="off" placeholder="Link se apne aap aayega — na aaye to photo ka link yahan daalo">
-          <label class="f" for="aDesc">Description</label>
-          <textarea class="t" id="aDesc" placeholder="Product ke baare mein 2-3 line..."></textarea>
-          <label class="f" for="aFeatures">Features / Highlights (har line mein ek)</label>
-          <textarea class="t" id="aFeatures" placeholder="Har line mein ek feature..."></textarea>
-          <button class="btn btn-aff-upload" id="affUploadBtn" type="button">✅ User Panel Par Upload Karo</button>
-          <p class="help" style="margin:10px 0 0">Upload hote hi product customer website par <b>🛍️ Ye toy Meesho par milega</b> line aur <b>Meesho Par Kharido</b> button ke saath dikhega. Order, payment aur delivery Meesho se hogi — commission Meesho panel mein aayega, ye order admin ke Orders mein nahi aayega.</p>
-        </div>
-      </div>
-      <div class="card">
         <h2 id="formTitle">Naya Product Add Karo</h2>
-        <p class="help">Do aasan tareeke: <b>🔗 Flipkart / Amazon ka link daalo</b> — saari detail price ke saath automatic aa jayegi. Ya <b>📷 photo do</b> — AI detail bhar dega, aur ek product ki <b>multiple photo</b> bhi ek saath laga sakte ho, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
+        <p class="help"><b>📷 Photo do</b> — AI detail bhar dega, aur ek product ki <b>multiple photo</b> bhi ek saath laga sakte ho, price aap bharna. Price khaali chhoda to website par &ldquo;Price on Request&rdquo; dikhega.</p>
         <input type="hidden" id="fId">
-        <div class="link-box" id="linkBox">
-          <h3>🔗 Link Se Product Fetch Karo — Flipkart / Amazon</h3>
-          <p class="help">Product ka link yahan paste karo — <b>paste karte hi fetch shuru ho jayega</b> (ya neeche wala button dabao). <b>Naam, photo, price, MRP, description, highlights</b> — sab apne aap neeche bhar jayega. Price link wali aayegi, aap chaaho to badal lena. Save se pehle ek baar dekh lena.</p>
-          <div>
-            <span class="link-src">🛒 Flipkart</span><span class="link-src amz">📦 Amazon</span><span class="link-src">🔗 Koi bhi product link</span>
-          </div>
-          <label class="f" for="fLinkUrl" style="margin-top:6px">Product ka link paste karo</label>
-          <input class="t" id="fLinkUrl" type="url" inputmode="url" autocomplete="off" placeholder="Jaise: https://www.flipkart.com/... ya https://amzn.in/d/...">
-          <p class="help" style="margin:8px 0 0">Share wala poora message paste kar doge to bhi chalega — link hum khud nikaal lenge. Chhote link (amzn.in, dl.flipkart.com) bhi chalte hain. Sach ye hai ki <b>Amazon / Flipkart kabhi-kabhi fetch rok dete hain</b> — tab neeche wala photo + AI wala tareeka use kar lena.</p>
-          <button class="btn btn-link" id="linkFetchBtn" type="button">🔗 Link Se Saari Detail Fetch Karo</button>
-          <div class="ai-status" id="linkStatus" role="status" aria-live="polite"></div>
-        </div>
         <div class="ai-box" id="aiBox">
           <h3>🤖 AI Se Product Fetch Karo — Photo Se Detail Bharo</h3>
           <p class="help">Neeche product ki photo lagao, phir AI wala button dabao. Naam, description, category, age group, features — sab apne aap bhar jayega. <b>Sirf price khaali rahega</b>, woh aap bharna. Save karne se pehle detail aur photo ek baar dekh lena.</p>
@@ -1404,7 +1349,7 @@ function renderProducts(){
 var _prodSearchEl=$("prodSearch");
 if(_prodSearchEl)_prodSearchEl.addEventListener("input",renderProducts);
 function resetForm(){
-  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fAffiliateLink","fDesc","fFeatures","fImgUrl","fLinkUrl"].forEach(function(id){$(id).value="";});
+  ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fAffiliateLink","fDesc","fFeatures","fImgUrl"].forEach(function(id){$(id).value="";});
   $("fImgFile").value="";
   $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
   formImages=[];formMainIndex=0;previewIndex=0;
@@ -1419,7 +1364,7 @@ function startEdit(id){
   $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fAffiliateLink").value=p.affiliateLink||"";$("fDesc").value=p.description||"";
   $("fFeatures").value=Array.isArray(p.features)?p.features.join("\n"):"";
   $("fStock").value=(p.stock==null?"":p.stock);$("fAge").value=p.age||"";
-  $("fImgUrl").value="";$("fImgFile").value="";$("fLinkUrl").value="";
+  $("fImgUrl").value="";$("fImgFile").value="";
   $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
   setFormPhotos(p.images||[],p.imageLabels||[]);
   $("formTitle").textContent="Product Edit Karo";$("saveProdBtn").textContent="Changes Save Karo ✅";$("cancelEditBtn").style.display="";
