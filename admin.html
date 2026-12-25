@@ -425,6 +425,10 @@ textarea.t{min-height:96px;resize:vertical}
         </div>
         <label class="f" for="fBadge">Badge (chhota label)</label>
         <input class="t" id="fBadge" placeholder="Jaise: Bestseller">
+        <label class="f" for="fTrending" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:12px 14px;margin-top:12px">
+          <input type="checkbox" id="fTrending" style="width:26px;height:26px;accent-color:#ea580c;flex:none">
+          <span>🔥 <b>Trending</b> — ON karne par ye product website ki <b>pahli line mein sabse pahle</b> dikhega</span>
+        </label>
         <label class="f" for="fAffiliateLink">🔗 Affiliate Link (Meesho/Amazon) — Buy Now par yahi khulega</label>
         <input class="t" id="fAffiliateLink" type="url" inputmode="url" autocomplete="off" placeholder="https://www.meesho.com/... (optional — khaali chhoda to apni website par checkout hoga)">
         <p class="help" style="margin:6px 0 0">Ye link bhara to customer <b>Buy Now / Meesho Par Kharido</b> dabate hi seedha Meesho app/link par jayega aur wahi se kharidega. Khaali chhoda to product pehle ki tarah apni website par UPI se bikega.</p>
@@ -1326,7 +1330,15 @@ function renderProducts(){
   if(countEl)countEl.textContent="Kul "+products.length+" products hain — customer website par "+visibleCount+" dikh rahe hain"
     +(products.length-visibleCount>0?", "+(products.length-visibleCount)+" hidden hain (neeche badge ke saath)":"");
   if(!products.length){list.innerHTML='<div class="empty">Abhi koi product nahi hai.<br>Upar wale form se pehla product add karo 🧸</div>';return;}
-  var shown=products.filter(function(p){
+  var shown=products.slice().sort(function(x,y){
+    var rx=x.trending===true?0:(x.trending===false?2:1);
+    var ry=y.trending===true?0:(y.trending===false?2:1);
+    if(rx!==ry)return rx-ry;
+    if(rx===0&&(Number(y.trendingAt)||0)!==(Number(x.trendingAt)||0))return (Number(y.trendingAt)||0)-(Number(x.trendingAt)||0);
+    var tx=Number(x.createdAt)>100000000000?Number(x.createdAt):0;
+    var ty=Number(y.createdAt)>100000000000?Number(y.createdAt):0;
+    return ty-tx;
+  }).filter(function(p){
     if(!q)return true;
     return String(p.name||"").toLowerCase().indexOf(q)>-1
       ||String(p.category||"").toLowerCase().indexOf(q)>-1;
@@ -1344,6 +1356,7 @@ function renderProducts(){
     else chips+='<span class="chip">📦 Stock: nahi bhara</span>';
     if(p.age)chips+='<span class="chip">👶 '+esc(p.age)+"</span>";
     if(p.affiliateLink)chips+='<span class="chip" style="background:#f1eaff;color:#7c3aed">🔗 Affiliate — Buy Now Meesho par khulega</span>';
+    if(p.trending===true)chips+='<span class="chip" style="background:#ffedd5;color:#c2410c">🔥 Trending ON — website par sabse upar</span>';
     if(p.images&&p.images.length>1){
       var lbls=(p.imageLabels||[]).filter(Boolean);
       chips+='<span class="chip">📷 '+p.images.length+' photos'+(lbls.length?" • "+esc(lbls.join(", ")):"")+"</span>";
@@ -1352,10 +1365,31 @@ function renderProducts(){
       +'<div class="info"><div class="name">'+(idx+1)+'. '+esc(p.name)+'</div>'
       +'<div class="meta">'+esc(p.category||"Toys")+(p.badge?" • "+esc(p.badge):"")+'</div>'
       +'<div class="meta">'+priceHtml(p)+"</div>"+(chips?"<div>"+chips+"</div>":"")+"</div>"
-      +'<div class="acts"><button type="button" style="background:#f1eaff;color:#7c3aed" data-edit="'+esc(p.id)+'">✏️ Edit</button>'
+      +'<div class="acts"><button type="button" data-trending="'+esc(p.id)+'" aria-pressed="'+(p.trending===true)+'" style="background:'+(p.trending===true?'#ea580c':'#fff7ed')+';color:'+(p.trending===true?'#fff':'#c2410c')+';border:2px solid #ea580c;font-weight:900">🔥 Trending '+(p.trending===true?'ON ✓':'OFF')+'</button>'
+      +'<button type="button" style="background:#f1eaff;color:#7c3aed" data-edit="'+esc(p.id)+'">✏️ Edit</button>'
       +'<button type="button" style="background:#ffe9f0;color:#e0245e" data-del="'+esc(p.id)+'" aria-label="'+esc(p.name||"Product")+' delete karo">🗑 Delete Karo</button></div></div>';
   }).join("");
   Array.prototype.forEach.call(list.querySelectorAll("[data-edit]"),function(b){b.addEventListener("click",function(){startEdit(b.getAttribute("data-edit"));});});
+  Array.prototype.forEach.call(list.querySelectorAll("[data-trending]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-trending");
+      var p=products.filter(function(x){return x.id===id;})[0];if(!p||b.disabled)return;
+      var turnOn=p.trending!==true;
+      b.disabled=true;b.textContent="Save ho raha hai…";
+      p.trending=turnOn;
+      p.trendingAt=turnOn?Date.now():0;
+      lsSet(LS.products,products);
+      fbPushProduct(p).then(function(ok){
+        if(ok){
+          toast(turnOn?("🔥 “"+(p.name||"Product")+"” Trending ON — website ki pahli line mein sabse pahle dikhega")
+                      :("“"+(p.name||"Product")+"” Trending OFF — website par neeche chala gaya"));
+        }else{
+          toast("❌ Trending live save nahi hua — owner Google login check karke dobara try karo");
+        }
+        renderAll();
+      });
+    });
+  });
   Array.prototype.forEach.call(list.querySelectorAll("[data-del]"),function(b){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-del");
@@ -1395,6 +1429,7 @@ if(_prodSearchEl)_prodSearchEl.addEventListener("input",renderProducts);
 function resetForm(){
   ["fId","fName","fTagline","fPrice","fMrp","fCat","fStock","fAge","fBadge","fAffiliateLink","fDesc","fFeatures","fImgUrl"].forEach(function(id){$(id).value="";});
   $("fImgFile").value="";
+  var ft=$("fTrending");if(ft){ft.checked=false;ft.removeAttribute("data-was");}
   $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
   formImages=[];formMainIndex=0;previewIndex=0;
   $("formTitle").textContent="Naya Product Add Karo";$("saveProdBtn").textContent="Save Karo ✅";$("cancelEditBtn").style.display="none";
@@ -1408,6 +1443,7 @@ function startEdit(id){
   $("fCat").value=p.category||"";$("fBadge").value=p.badge||"";$("fAffiliateLink").value=p.affiliateLink||"";$("fDesc").value=p.description||"";
   $("fFeatures").value=Array.isArray(p.features)?p.features.join("\n"):"";
   $("fStock").value=(p.stock==null?"":p.stock);$("fAge").value=p.age||"";
+  var ft2=$("fTrending");if(ft2){ft2.checked=(p.trending===true);ft2.setAttribute("data-was",p.trending===true?"1":"0");}
   $("fImgUrl").value="";$("fImgFile").value="";
   $("fPrice").classList.remove("price-glow");aiStatus("","");linkStatus("","");photoStatus("","");
   setFormPhotos(p.images||[],p.imageLabels||[]);
@@ -1475,11 +1511,18 @@ var savingProduct=false;
         saved.category=$("fCat").value.trim()||"Toys";saved.badge=$("fBadge").value.trim();saved.affiliateLink=affiliateLink;saved.description=$("fDesc").value.trim();
         saved.tagline=$("fTagline").value.trim();saved.features=features;
         saved.images=finalImages;saved.imageLabels=finalLabels;
+        var ftE=$("fTrending");
+        if(ftE&&ftE.getAttribute("data-was")!=null&&(ftE.checked?"1":"0")!==ftE.getAttribute("data-was")){
+          saved.trending=ftE.checked;
+          saved.trendingAt=ftE.checked?Date.now():0;
+        }
       }
     }
     if(!saved){
       isNew=true;
       saved={id:"prod-"+Date.now().toString(36),createdAt:Date.now(),name:name,tagline:$("fTagline").value.trim(),description:$("fDesc").value.trim(),features:features,category:$("fCat").value.trim()||"Toys",price:price,mrp:mrp,stock:stock,age:$("fAge").value.trim(),badge:$("fBadge").value.trim(),affiliateLink:affiliateLink,images:finalImages,imageLabels:finalLabels,active:true};
+      var ftN=$("fTrending");
+      if(ftN&&ftN.checked){saved.trending=true;saved.trendingAt=Date.now();}
       products.unshift(saved);
     }
     lsSet(LS.products,products);

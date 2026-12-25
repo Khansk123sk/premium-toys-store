@@ -1858,7 +1858,23 @@ function productCreatedMs(p){
   }
   return 0;
 }
+function trendingRank(p){
+  /* 🔥 Trending ON = sabse upar (pahli line). Kabhi toggle na hua
+     product beech mein (naye-se-purane). Trending OFF kiya hua
+     product list ke aakhir ki taraf chala jata hai. */
+  if(p && p.trending === true) return 0;
+  if(p && p.trending === false) return 2;
+  return 1;
+}
 function compareNewestFirst(a, b){
+  var ra = trendingRank(a), rb = trendingRank(b);
+  if(ra !== rb) return ra - rb;
+  if(ra === 0){
+    /* Trending walon mein jo sabse haal mein ON kiya, woh sabse pahle —
+       3 ya usse zyada ON hon to pahli line mein pehle 3 trending. */
+    var ga = Number(a && a.trendingAt) || 0, gb = Number(b && b.trendingAt) || 0;
+    if(ga !== gb) return gb - ga;
+  }
   var ta = productCreatedMs(a), tb = productCreatedMs(b);
   /* Jiske paas asli add-time hai woh bina-time wale purane product se
      hamesha upar; dono ke paas ho to sabse naya pehle. */
@@ -3458,6 +3474,7 @@ function renderGrid(){
       + (img ? '<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async" data-gallery-id="'+esc(p.id)+'">'
              : '<span class="card-noimg">'+icon("blocks",56)+'</span>')
       + (photoCount > 1 ? '<span class="card-photo-count">📷 '+photoCount+' photos</span>' : '')
+      + (p.trending === true ? '<span class="badge">🔥 Trending</span>' : '')
       + (offPct ? '<span class="badge badge-off">'+offPct+'% OFF</span>'
                  : (p.badge ? '<span class="badge">🔥 '+esc({ "Bestseller":"Hot Deal", "Kids Love It":"Kids Love" }[p.badge] || p.badge)+'</span>' : ''))
       + (out ? '<span class="stock-out-tag">Out of Stock</span>' : '')
