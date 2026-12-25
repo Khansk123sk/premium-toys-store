@@ -301,6 +301,82 @@ textarea.t{min-height:96px;resize:vertical}
 .pv-empty{background:#faf8ff;border:2px dashed var(--line);border-radius:14px;padding:14px;color:var(--dim);font-weight:800;line-height:1.55;font-size:14.5px}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}#toast{transition:none}.price-glow{animation:none}.ai-box.flash,.link-box.flash{animation:none}}
 </style>
+
+<style id="refThemeV1">
+/* Reference look: purple header, white cards, bottom nav (GadgetHubIndia.shop) */
+:root{--purple:#6d00e8;--purple2:#8b2bff;--ink:#1d1033;--dim:#7a7390;--line:#ece6fb;--pink:#6d00e8;--grad:linear-gradient(92deg,#6d00e8,#9b30ff)}
+body{background:#f5f2ff!important;color:var(--ink)}
+.wrap{max-width:600px;padding:14px 14px 110px}
+#pinGate{background:linear-gradient(160deg,#6d00e8,#3b0080)}
+.pin-lock{background:var(--grad)!important;box-shadow:0 14px 30px rgba(109,0,232,.4)!important}
+.pin-open-btn{background:var(--grad)!important;box-shadow:0 12px 26px rgba(109,0,232,.35)!important}
+.ref-header{position:sticky;top:0;z-index:60;background:linear-gradient(92deg,#5b00d6,#8b2bff);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px;box-shadow:0 6px 20px rgba(91,0,214,.35)}
+.ref-header .rh-ic{font-size:22px;background:none;border:none;color:#fff;min-height:40px;padding:4px}
+.ref-header .rh-title{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref-bell{position:relative}
+.ref-bell .dot{position:absolute;top:0;right:0;background:#ff2d55;color:#fff;font-size:11px;font-weight:900;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.top{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(60,0,140,.08);margin-bottom:14px}
+.top h1{color:var(--ink)!important;font-size:23px}
+.top p{color:var(--dim)!important}
+.top-logo{background:var(--grad)!important;box-shadow:0 10px 22px rgba(109,0,232,.35)!important}
+.fb-status{background:#f1eaff;color:var(--purple)}
+.fb-status.live{background:#e8f8f1;color:#0b7a52}
+.logout-btn{border:2px solid #ffd3dd;background:#fff0f4;color:#e0245e}
+.stats{grid-template-columns:repeat(2,1fr)!important;gap:12px}
+.stat{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:18px;box-shadow:0 8px 22px rgba(60,0,140,.07);color:var(--ink)!important;padding:16px 10px}
+.stat .n{color:#160a33;font-size:28px}
+.stat .l{color:var(--dim)!important}
+.stat.alert{border-color:#ffb3c8!important;background:#fff7fa!important}
+.stat.upi-stat{grid-column:span 2}
+.tabs{display:none!important}
+.card{border-radius:20px;box-shadow:0 10px 28px rgba(60,0,140,.08);border:1.5px solid var(--line);padding:18px 16px}
+.card h2{font-size:22px}
+.btn-main{background:var(--grad)!important;box-shadow:0 10px 24px rgba(109,0,232,.3)!important;border-radius:14px}
+.btn-soft{background:#f1eaff;color:var(--purple)}
+input.t,select.t,textarea.t,.search{background:#faf9ff;border-color:var(--line);border-radius:13px}
+input.t:focus,textarea.t:focus,.search:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(109,0,232,.14)}
+.fchip.on{background:var(--purple);border-color:var(--purple)}
+.price{color:var(--purple)}
+.prod,.order{border-color:var(--line);border-radius:16px;background:#fff}
+.ai-quick{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:none;border-radius:20px;padding:18px;background:linear-gradient(92deg,#6d00e8,#c026d3);color:#fff;box-shadow:0 14px 30px rgba(109,0,232,.35);margin-bottom:16px;cursor:pointer}
+.ai-quick-ic{font-size:34px}
+.ai-quick-t{display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px}
+.ai-quick-s{display:block;font-size:13.5px;font-weight:700;opacity:.92;line-height:1.45;margin-top:2px}
+.ai-quick-arrow{margin-left:auto;font-size:30px;font-weight:900}
+.ref-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1.5px solid var(--line);display:flex;box-shadow:0 -8px 26px rgba(60,0,140,.12);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ref-nav button{flex:1;background:none;border:none;padding:9px 2px 7px;font-weight:900;font-size:12.5px;color:#8a84a3;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+.ref-nav button .ni{font-size:21px;line-height:1}
+.ref-nav button.on{color:var(--purple)}
+.ref-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ref-dcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 22px rgba(60,0,140,.07)}
+.ref-dcard .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:8px}
+.ref-dcard .num{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1}
+.ref-dcard .lab{color:var(--dim);font-weight:900;font-size:13px;margin-top:3px}
+.ref-live{display:flex;align-items:center;gap:12px}
+.ref-live .big{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800}
+.live-pill{margin-left:auto;background:#e8f8f1;color:#0b7a52;font-weight:900;border-radius:999px;padding:4px 12px;font-size:12.5px}
+.ref-bars{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:12px}
+.ref-bars .bar{flex:1;background:linear-gradient(180deg,#9b30ff,#6d00e8);border-radius:7px 7px 3px 3px;min-height:5px;position:relative}
+.ref-bar-labs{display:flex;gap:8px;margin-top:5px}
+.ref-bar-labs span{flex:1;text-align:center;font-size:11px;font-weight:900;color:var(--dim)}
+.ref-qa{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.ref-qa button{border:1.5px solid var(--line);background:#fff;border-radius:17px;padding:16px 6px;font-weight:900;font-size:13.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 8px 20px rgba(60,0,140,.06)}
+.ref-qa button .qi{font-size:25px}
+.ref-qa button.main{background:var(--grad);color:#fff;border:none}
+.ref-menu-row{width:100%;display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:11px;font-weight:900;font-size:16px;color:var(--ink);text-align:left;box-shadow:0 6px 18px rgba(60,0,140,.05)}
+.ref-menu-row .mi{width:42px;height:42px;border-radius:12px;background:#f1eaff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.ref-menu-row .arr{margin-left:auto;color:#b7b0cf;font-size:20px}
+.ref-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1.5px solid var(--line);font-weight:800}
+.ref-row:last-child{border-bottom:none}
+.ref-row .sub{color:var(--dim);font-size:13px;font-weight:700}
+.ref-row .right{margin-left:auto;font-weight:900;color:var(--purple);text-align:right}
+.ref-success{position:fixed;inset:0;z-index:200;background:rgba(29,8,64,.55);display:none;align-items:center;justify-content:center;padding:22px}
+.ref-success.show{display:flex}
+.ref-success .box{background:#fff;border-radius:26px;padding:34px 26px;text-align:center;max-width:380px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.ref-success .tick{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;background:#22c55e;color:#fff;font-size:52px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.ref-success h2{margin:0 0 8px;font-size:25px}
+.ref-success p{color:var(--dim);font-weight:700;margin:0 0 20px;line-height:1.55}
+</style>
 </head>
 <body>
 
@@ -316,11 +392,18 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v12 — login fix</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v13 — naya look</small></div>
   </div>
 </div>
 
 <div id="admin">
+<div class="ref-header">
+  <button class="rh-ic" id="refMenuBtn" type="button" aria-label="Menu">☰</button>
+  <span style="font-size:23px">🛍️</span>
+  <span class="rh-title">gadgethubindia.shop</span>
+  <button class="rh-ic ref-bell" id="refBellBtn" type="button" aria-label="Notifications">🔔<span class="dot" id="refBellDot" style="display:none">0</span></button>
+</div>
+
   <div class="wrap">
     <div class="top">
       <div class="top-logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
@@ -372,7 +455,30 @@ textarea.t{min-height:96px;resize:vertical}
       <button class="tab" data-tab="data" type="button">💾 Export / Import</button>
     </div>
 
-    <section class="panel on" id="panel-orders">
+    
+    <section class="panel" id="panel-dashboard">
+      <div class="card" style="padding-bottom:8px"><h2>🏠 Dashboard</h2><p class="help">Sab number asli hain — Firebase se live aate hain.</p>
+        <div class="ref-dash-grid" id="refDashCards"></div>
+      </div>
+      <div class="card"><div class="ref-live"><div><div style="font-weight:900">🟢 Live Visitors</div><div class="big" id="refLiveNum">0</div><div class="help" style="margin:0">Abhi website par hain</div></div><span class="live-pill">● Live</span></div></div>
+      <div class="card"><h2>Sales Overview</h2><p class="help" style="margin-bottom:2px">Pichhle 7 din ki kamaai</p><div style="font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:800" id="refSalesTotal">₹0</div><div class="ref-bars" id="refSalesBars"></div><div class="ref-bar-labs" id="refSalesLabs"></div></div>
+      <div class="card"><h2>⚡ Quick Actions</h2>
+        <div class="ref-qa">
+          <button class="main" id="refQaAdd" type="button"><span class="qi">📦</span>Add Product</button>
+          <button id="refQaOrders" type="button"><span class="qi">🛒</span>View Orders</button>
+          <button id="refQaReports" type="button"><span class="qi">📊</span>View Reports</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-more">
+      <div class="card"><h2>☰ More</h2><p class="help">Baaki saare hisse yahan hain.</p><div id="refMoreMenu"></div></div>
+    </section>
+
+    <section class="panel" id="panel-extra">
+      <div class="card"><button class="btn btn-soft" id="refExtraBack" type="button" style="margin-bottom:12px">← Wapas</button><h2 id="refExtraTitle">—</h2><div id="refExtraBody"></div></div>
+    </section>
+<section class="panel" id="panel-orders">
       <div class="card">
         <h2>Orders</h2>
         <p class="help">Naya order aaye to <b>✅ Approve</b> ya <b>❌ Cancel</b> karo. Customer khud bhi toy bhejne se pehle order cancel kar sakta hai — aise order par wajah ke saath Cancel dikhega, aur UPI payment hua ho to bada <b>💸 REFUND BAAKI</b> badge aayega; paisa wapas karke <b>Refund Bhej Diya ✓</b> dabana. Phir jaise-jaise product aage badhe, status badlo: Confirm → Bhej Diya → Delivery ke liye Nikla → Mil Gaya. Customer ko apne Orders page par yahi safar dikhta hai. <b>📱 UPI QR</b> wale order par neeche bada neela badge dikhega — usmein customer ka <b>UTR number</b> hoga. Pehle apne PhonePe / bank mein woh paisa check karo, tabhi Approve karo.</p>
@@ -561,6 +667,15 @@ textarea.t{min-height:96px;resize:vertical}
   </div>
 </div>
 
+
+<nav class="ref-nav" id="refNav" style="display:none">
+  <button data-nav="dashboard" type="button"><span class="ni">🏠</span>Home</button>
+  <button data-nav="analytics" type="button"><span class="ni">📊</span>Analytics</button>
+  <button data-nav="orders" type="button"><span class="ni">🧾</span>Orders</button>
+  <button data-nav="products" type="button"><span class="ni">📦</span>Products</button>
+  <button data-nav="more" type="button"><span class="ni">☰</span>More</button>
+</nav>
+<div class="ref-success" id="refSuccess"><div class="box"><div class="tick">✓</div><h2>Product Added Successfully!</h2><p>Your product has been added to the website.<br>Website par sabse upar dikhega.</p><button class="btn btn-main" id="refSuccessGo" type="button" style="width:100%">Go to Products →</button></div></div>
 <div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3747,6 +3862,144 @@ window.addEventListener("pageshow",recheckAuthSession);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)recheckAuthSession();});
 
 function renderAll(){renderStats();renderOrders();renderProducts();renderReviews();renderCoupons();renderAnalytics();renderSettings();renderCustomerPreview();}
+</script>
+
+<script>
+/* Reference-look navigation layer — purana saara kaam (PIN/Google/Firebase/AI/Trending) waisa hi */
+(function(){
+function R(id){return document.getElementById(id);}
+function escH(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN");}
+function evs(){try{return (typeof cloudAnalytics!=="undefined"&&cloudAnalytics)||[];}catch(e){return[];}}
+function ords(){try{return (typeof orders!=="undefined"&&orders)||[];}catch(e){return[];}}
+function prods(){try{return (typeof products!=="undefined"&&products)||[];}catch(e){return[];}}
+function oTotal(o){try{return orderTotal(o);}catch(e){return Number(o&&o.total)||0;}}
+function oDate(o){try{return orderDate(o);}catch(e){return o&&o.createdAt?new Date(o.createdAt):null;}}
+function onlineNow(){var now=Date.now(),set={};evs().forEach(function(e){if(e.type==="heartbeat"&&e.visitorId&&(now-new Date(e.ts).getTime())<120000)set[e.visitorId]=1;});return Object.keys(set).length;}
+function visitorsTotal(){var set={};evs().forEach(function(e){if(e.visitorId&&(e.type==="page_view"||e.type==="heartbeat"))set[e.visitorId]=1;});return Object.keys(set).length;}
+function showPanel(name){
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
+  var p=R("panel-"+name);if(p)p.classList.add("on");
+  document.querySelectorAll("#refNav button").forEach(function(b){
+    var n=b.getAttribute("data-nav");
+    b.classList.toggle("on",n===name||(name==="extra"&&n==="more"));
+  });
+  window.scrollTo(0,0);
+}
+function goTab(name){
+  if(name==="dashboard"||name==="more"||name==="extra"){showPanel(name);if(name==="dashboard")renderDash();return;}
+  var tab=document.querySelector('.tab[data-tab="'+name+'"]');
+  if(tab){tab.click();}
+  document.querySelectorAll("#refNav button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-nav")===name);});
+  window.scrollTo(0,0);
+}
+function renderDash(){
+  var ev=evs(),od=ords();
+  var likes=ev.filter(function(e){return e.type==="wishlist_add";}).length;
+  var cart=ev.filter(function(e){return e.type==="add_to_cart";}).length;
+  var sales=od.reduce(function(s,o){return o.status==="Cancelled"?s:s+oTotal(o);},0);
+  var cards=[
+    ["👥","#e3ecff",visitorsTotal().toLocaleString("en-IN"),"Visitors"],
+    ["🛒","#e8f8f1",od.length.toLocaleString("en-IN"),"Orders"],
+    ["❤️","#ffe9f0",likes.toLocaleString("en-IN"),"Likes (Wishlist)"],
+    ["₹","#fff4e0",money(sales),"Sales"]
+  ];
+  var dc=R("refDashCards");
+  if(dc)dc.innerHTML=cards.map(function(c){return '<div class="ref-dcard"><div class="ic" style="background:'+c[1]+'">'+c[0]+'</div><div class="num">'+escH(c[2])+'</div><div class="lab">'+escH(c[3])+'</div></div>';}).join("");
+  var ln=R("refLiveNum");if(ln)ln.textContent=onlineNow();
+  var days=[],labs=[];
+  for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5);var key=d.toDateString();var sum=0;
+    od.forEach(function(o){var od2=oDate(o);if(od2&&od2.toDateString()===key&&o.status!=="Cancelled")sum+=oTotal(o);});
+    days.push(sum);labs.push(d.toLocaleDateString("en-IN",{weekday:"short"}).slice(0,2));}
+  var max=Math.max.apply(null,days.concat([1]));
+  var bars=R("refSalesBars");if(bars)bars.innerHTML=days.map(function(v){return '<div class="bar" style="height:'+Math.max(6,Math.round(v/max*100))+'%" title="'+money(v)+'"></div>';}).join("");
+  var lb=R("refSalesLabs");if(lb)lb.innerHTML=labs.map(function(l){return "<span>"+escH(l)+"</span>";}).join("");
+  var st=R("refSalesTotal");if(st)st.textContent=money(days.reduce(function(a,b){return a+b;},0))+" (7 din)";
+  var pend=od.filter(function(o){return o.status==="New";}).length;
+  var dot=R("refBellDot");if(dot){dot.textContent=pend;dot.style.display=pend?"block":"none";}
+}
+var MORE=[
+  ["🟢","Live Visitors","live"],["🕘","Visitors History","history"],["🗂️","Categories","categories"],
+  ["👥","Customers","customers"],["🎟️","Coupons","coupons"],["📈","Reports","reports"],
+  ["⭐","Reviews","reviews"],["📣","Marketing","marketing"],["⚙️","Settings","settings"],
+  ["🔔","Notifications","notifications"],["👤","Admin Users","adminusers"],["💾","Export / Import","data"]
+];
+function renderMore(){
+  var m=R("refMoreMenu");if(!m)return;
+  m.innerHTML=MORE.map(function(x){return '<button class="ref-menu-row" data-more="'+x[2]+'" type="button"><span class="mi">'+x[0]+'</span>'+escH(x[1])+'<span class="arr">›</span></button>';}).join("")
+   +'<button class="ref-menu-row" data-more="logout" type="button"><span class="mi">🚪</span>Logout<span class="arr">›</span></button>';
+  m.querySelectorAll("[data-more]").forEach(function(b){b.addEventListener("click",function(){openMore(b.getAttribute("data-more"));});});
+}
+function extra(title,html){var t=R("refExtraTitle"),b=R("refExtraBody");if(t)t.textContent=title;if(b)b.innerHTML=html;showPanel("extra");}
+function empty(t){return '<p class="help">'+escH(t)+'</p>';}
+function openMore(k){
+  if(k==="coupons"||k==="reviews"||k==="settings"||k==="data"){goTab(k);return;}
+  if(k==="logout"){if(confirm("Are you sure? You want to logout from admin panel?")){var lb=R("logoutBtn");if(lb)lb.click();}return;}
+  var ev=evs(),od=ords(),pr=prods();
+  if(k==="live"){
+    var now=Date.now(),seen={};
+    ev.slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts);}).forEach(function(e){
+      if(e.visitorId&&!seen[e.visitorId]&&(now-new Date(e.ts).getTime())<120000)seen[e.visitorId]=e;});
+    var rows=Object.keys(seen).map(function(id){var e=seen[id];
+      return '<div class="ref-row"><span>🌍</span><span>'+escH(e.country||"India")+(e.city?" — "+escH(e.city):"")+'<div class="sub">'+escH(e.type||"")+(e.productName?" • "+escH(e.productName):"")+'</div></span><span class="right">abhi</span></div>';}).join("");
+    extra("🟢 Live Visitors",'<div class="ref-live"><div><div class="big">'+onlineNow()+'</div><div class="help" style="margin:0">Online Now</div></div><span class="live-pill">● Live</span></div>'+(rows||empty("Abhi koi visitor online nahi hai. Customer website kholega to yahan live dikhega.")));
+  }
+  else if(k==="history"){
+    var rows2=ev.filter(function(e){return e.type==="page_view";}).slice(-30).reverse().map(function(e){
+      return '<div class="ref-row"><span>🌍</span><span>'+escH(e.country||"India")+(e.city?" — "+escH(e.city):"")+'<div class="sub">'+escH(e.source||"Direct")+'</div></span><span class="right">'+escH(new Date(e.ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}))+'</span></div>';}).join("");
+    extra("🕘 Visitors History",rows2||empty("Abhi visitor history nahi hai — Google login ke baad asal data aayega."));
+  }
+  else if(k==="categories"){
+    var cats={};pr.forEach(function(p){var c=p.category||"Toys";cats[c]=(cats[c]||0)+1;});
+    var rows3=Object.keys(cats).map(function(c){return '<div class="ref-row"><span>🧸</span><span>'+escH(c)+'<div class="sub">'+cats[c]+' Products</div></span><span class="right">›</span></div>';}).join("");
+    extra("🗂️ Categories",(rows3||empty("Abhi koi category nahi hai."))+'<p class="help">Nayi category product add karte waqt Category wale khane mein likh do — apne aap ban jayegi.</p>');
+  }
+  else if(k==="customers"){
+    var cust={};od.forEach(function(o){var key=(o.mobile||o.phone||o.email||o.name||"?");cust[key]=cust[key]||{name:o.name||"Customer",sub:key,n:0,total:0};cust[key].n++;if(o.status!=="Cancelled")cust[key].total+=oTotal(o);});
+    var rows4=Object.keys(cust).map(function(key){var c=cust[key];return '<div class="ref-row"><span>👤</span><span>'+escH(c.name)+'<div class="sub">'+escH(c.sub)+' • '+c.n+' Orders</div></span><span class="right">'+money(c.total)+'</span></div>';}).join("");
+    extra("👥 Customers",rows4||empty("Abhi koi customer order nahi aaya hai."));
+  }
+  else if(k==="reports"){
+    var sales=od.reduce(function(s,o){return o.status==="Cancelled"?s:s+oTotal(o);},0);
+    extra("📈 Reports",'<div class="ref-dash-grid"><div class="ref-dcard"><div class="num">'+money(sales)+'</div><div class="lab">Total Sales</div></div><div class="ref-dcard"><div class="num">'+od.length+'</div><div class="lab">Total Orders</div></div><div class="ref-dcard"><div class="num">'+visitorsTotal()+'</div><div class="lab">Total Visitors</div></div><div class="ref-dcard"><div class="num">'+pr.length+'</div><div class="lab">Products</div></div></div><button class="btn btn-main" id="refExportBtn" type="button">⬇️ Export Report (JSON)</button>');
+    var eb=R("refExportBtn");if(eb)eb.addEventListener("click",function(){var x=R("exportBtn");if(x)x.click();});
+  }
+  else if(k==="notifications"){
+    var rows5=od.slice().sort(function(a,b){return (oDate(b)||0)-(oDate(a)||0);}).slice(0,20).map(function(o){
+      return '<div class="ref-row"><span>🧾</span><span>Order '+escH(o.id||"")+'<div class="sub">'+escH(o.name||"")+' • '+escH(o.status||"")+'</div></span><span class="right">'+money(oTotal(o))+'</span></div>';}).join("");
+    extra("🔔 Notifications",rows5||empty("Abhi koi naya order nahi aaya hai."));
+  }
+  else if(k==="marketing"){
+    extra("📣 Marketing",'<button class="ref-menu-row" id="refMktWa" type="button"><span class="mi">💬</span>WhatsApp par shop share karo<span class="arr">›</span></button><button class="ref-menu-row" id="refMktIg" type="button"><span class="mi">📸</span>Instagram @gadgethubindia99<span class="arr">›</span></button><p class="help">Email campaign / referral abhi nahi hai — jhootha vaada nahi karenge. WhatsApp aur Instagram se hi abhi customers aate hain.</p>');
+    var w=R("refMktWa");if(w)w.addEventListener("click",function(){window.open("https://wa.me/?text="+encodeURIComponent("🛍️ GadgetHubIndia.shop — bacchon ke toys, FREE delivery poore India mein! https://gadgethubindia.shop/"),"_blank");});
+    var ig=R("refMktIg");if(ig)ig.addEventListener("click",function(){window.open("https://www.instagram.com/gadgethubindia99/","_blank");});
+  }
+  else if(k==="adminusers"){
+    var em="";try{em=(typeof ADMIN_EMAIL!=="undefined")?ADMIN_EMAIL:"";}catch(e){}
+    extra("👤 Admin Users",'<div class="ref-row"><span>👑</span><span>Owner (Super Admin)<div class="sub">'+escH(em)+'</div></span><span class="right">Active</span></div><p class="help">Abhi sirf ek hi admin hai — aap. Staff add karne ka option abhi nahi hai.</p>');
+  }
+}
+document.querySelectorAll("#refNav button").forEach(function(b){b.addEventListener("click",function(){goTab(b.getAttribute("data-nav"));});});
+var mb=R("refMenuBtn");if(mb)mb.addEventListener("click",function(){goTab("more");});
+var bb=R("refBellBtn");if(bb)bb.addEventListener("click",function(){openMore("notifications");});
+var qa=R("refQaAdd");if(qa)qa.addEventListener("click",function(){goTab("products");var f=R("fName");if(f)setTimeout(function(){f.scrollIntoView({behavior:"smooth",block:"center"});},80);});
+var qo=R("refQaOrders");if(qo)qo.addEventListener("click",function(){goTab("orders");});
+var qr=R("refQaReports");if(qr)qr.addEventListener("click",function(){openMore("reports");});
+var eb2=R("refExtraBack");if(eb2)eb2.addEventListener("click",function(){goTab("more");});
+var sg=R("refSuccessGo");if(sg)sg.addEventListener("click",function(){var x=R("refSuccess");if(x)x.classList.remove("show");goTab("products");var l=R("prodList");if(l)setTimeout(function(){l.scrollIntoView({behavior:"smooth"});},80);});
+/* Product save success par reference wala success screen */
+var toastEl=R("toast");
+if(toastEl&&window.MutationObserver){
+  new MutationObserver(function(){
+    var t=toastEl.textContent||"";
+    if(/Product save ho gaya|Naya product add ho gaya/.test(t)){var x=R("refSuccess");if(x)x.classList.add("show");}
+  }).observe(toastEl,{childList:true,characterData:true,subtree:true});
+}
+renderMore();renderDash();showPanel("dashboard");
+function syncNav(){var a=R("admin"),n=R("refNav");if(n)n.style.display=(a&&a.style.display!=="none"&&a.offsetParent!==null)?"flex":"none";}
+syncNav();setInterval(syncNav,800);
+setInterval(function(){var d=R("panel-dashboard");if(d&&d.classList.contains("on"))renderDash();},15000);
+})();
 </script>
 </body>
 </html>
