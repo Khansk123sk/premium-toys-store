@@ -1490,7 +1490,7 @@ var savingProduct=false;
     }
     if(!saved){
       isNew=true;
-      saved={id:"prod-"+Date.now().toString(36),name:name,tagline:$("fTagline").value.trim(),description:$("fDesc").value.trim(),features:features,category:$("fCat").value.trim()||"Toys",price:price,mrp:mrp,stock:stock,age:$("fAge").value.trim(),badge:$("fBadge").value.trim(),affiliateLink:affiliateLink,images:finalImages,imageLabels:finalLabels,active:true};
+      saved={id:"prod-"+Date.now().toString(36),createdAt:Date.now(),name:name,tagline:$("fTagline").value.trim(),description:$("fDesc").value.trim(),features:features,category:$("fCat").value.trim()||"Toys",price:price,mrp:mrp,stock:stock,age:$("fAge").value.trim(),badge:$("fBadge").value.trim(),affiliateLink:affiliateLink,images:finalImages,imageLabels:finalLabels,active:true};
       products.unshift(saved);
     }
     lsSet(LS.products,products);
@@ -2877,7 +2877,7 @@ var affUploading=false,affNoPhotoArmed=false;
   }
   affNoPhotoArmed=false;
   var features=$("aFeatures").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
-  var saved={id:"prod-"+Date.now().toString(36),name:name,tagline:"",description:$("aDesc").value.trim(),
+  var saved={id:"prod-"+Date.now().toString(36),createdAt:Date.now(),name:name,tagline:"",description:$("aDesc").value.trim(),
     features:features,category:$("aCat").value.trim()||"Toys",price:price,mrp:mrp,stock:null,
     age:$("aAge").value.trim(),badge:"",affiliateLink:link,
     images:image?[image]:[],imageLabels:image?[""]:[],active:true};
@@ -3531,13 +3531,14 @@ function startAdminListeners(){
         }
         return;
       }
+      if(!(Number(p.createdAt)>100000000000)){var _it=/^(?:prod|p)-([0-9a-z]+)$/i.exec(String(p.id||""));var _pt=_it?parseInt(_it[1],36):0;if(_pt>100000000000&&_pt<4102444800000)p.createdAt=_pt;}
       if(p.active===undefined)p.active=true;if(!Array.isArray(p.images))p.images=p.image?[p.image]:[];
       if(!Array.isArray(p.imageLabels))p.imageLabels=[];
       if(p.stock===undefined)p.stock=null;if(p.age===undefined)p.age="";
       products.push(p);
     });
     var order={"cube-track-51":0,"pink-mini-fridge":1,"mini-steel-kitchen-set":2};
-    products.sort(function(a,b){var oa=order[a.id]!=null?order[a.id]:99,ob=order[b.id]!=null?order[b.id]:99;return oa-ob||String(a.name||"").localeCompare(String(b.name||""));});
+    products.sort(function(a,b){var ta=Number(a.createdAt)>100000000000?Number(a.createdAt):0,tb=Number(b.createdAt)>100000000000?Number(b.createdAt):0;if(ta||tb)return tb-ta;var oa=order[a.id]!=null?order[a.id]:99,ob=order[b.id]!=null?order[b.id]:99;return oa-ob||String(a.name||"").localeCompare(String(b.name||""));}); /* sabse naya product admin list mein bhi sabse upar */
     lsSet(LS.products,products);
     if($("admin").style.display==="block")renderProducts();
     maybeSeedMissingExtras();

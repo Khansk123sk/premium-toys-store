@@ -1831,6 +1831,24 @@ function extraProductPresent(list, extra){
     return n === name;
   });
 }
+/* Naya product sabse upar: admin se add hote waqt createdAt (asli
+   timestamp) save hota hai. Default list mein sabse naya pehle, phir
+   usse purana — affiliate (Meesho) products par bhi yahi niyam.
+   Purane products jinke paas asli createdAt nahi hai (normalize unhein
+   chhota index number deta hai) woh naye ke baad apne purane order
+   (sortOrder, phir list ka order) mein rehte hain — gayab nahi hote. */
+function productCreatedMs(p){
+  var t = Number(p && p.createdAt);
+  return (isFinite(t) && t > 100000000000) ? t : 0;
+}
+function compareNewestFirst(a, b){
+  var ta = productCreatedMs(a), tb = productCreatedMs(b);
+  if(ta || tb){ if(ta !== tb) return tb - ta; }
+  var sa = (a && a.sortOrder != null) ? Number(a.sortOrder) : null;
+  var sb = (b && b.sortOrder != null) ? Number(b.sortOrder) : null;
+  if(sa != null && sb != null && isFinite(sa) && isFinite(sb) && sa !== sb) return sa - sb;
+  return 0; /* stable sort: baaki purana order jaisa hai waisa */
+}
 function mergeCatalogue(list){
   var deleted = deletedProductIdSet();
   var out = withoutDemoProducts(list).filter(function(p){
@@ -1863,7 +1881,7 @@ function mergeCatalogue(list){
     clone.images = productImages(clone);
     extras.push(fixProductText(clone));
   });
-  return extras.concat(out);
+  return extras.concat(out).sort(compareNewestFirst);
 }
 /* Product gallery: images[] mein jitni photos hain (AI HD wali kam se kam 3,
    ya purani single photo) — sab yahin se saaf hokar aati hain. Entry string
@@ -3393,8 +3411,10 @@ function renderGrid(){
     });
   } else if(sortBy === "rating"){
     list.sort(function(a,b){ return avgRating(b) - avgRating(a); });
-  } else if(sortBy === "newest"){
-    list.sort(function(a,b){ return (Number(b.createdAt)||0) - (Number(a.createdAt)||0); });
+  } else {
+    /* Default (featured) aur 'newest' dono mein sabse naya product
+       pahli line mein first — price/rating sort user chune tabhi badlega. */
+    list.sort(compareNewestFirst);
   }
   if(!list.length){
     root.innerHTML = '<div class="empty">' + icon("package",40)
@@ -5866,7 +5886,7 @@ function adminProducts(){
       createdAt: Date.now(),
       images: image ? [image] : [], active: true
     };
-    products.push(newProduct);
+    products.unshift(newProduct); /* naya product sabse upar */
     saveProducts(newProduct); renderAdmin(); toast("✅ Naya product store par add ho gaya!");
   });
 }
@@ -6447,6 +6467,15 @@ function normalizeProduct(p, i){
   if(!Array.isArray(p.features)) p.features = [];
   if(p.price === "") p.price = null;
   if(p.mrp === "") p.mrp = null;
+  /* Purane admin products mein createdAt save nahi hua tha, lekin unki
+     id (prod-… / p-…) mein add hone ka time base36 mein chhupa hai —
+     wahi nikaal lo, taaki woh bhi naye-se-purane order mein sahi jagah
+     par aayein. */
+  if(!(Number(p.createdAt) > 100000000000)){
+    var idTime = /^(?:prod|p)-([0-9a-z]+)$/i.exec(String(p.id || ""));
+    var parsedTime = idTime ? parseInt(idTime[1], 36) : 0;
+    if(parsedTime > 100000000000 && parsedTime < 4102444800000) p.createdAt = parsedTime;
+  }
   if(p.createdAt == null) p.createdAt = i || 0;
   if(p.sortOrder == null) p.sortOrder = (typeof p.createdAt === "number" && p.createdAt < 100000) ? p.createdAt : 1000 + (i || 0);
   return p;
@@ -7128,7 +7157,7 @@ function initFirebase(){
     cloudDemoProductIds = list.filter(function(p){ return isDemoProduct(p); })
       .map(function(p){ return p.id; });
     list = withoutDemoProducts(list);
-    list.sort(function(a, b){ return (a.sortOrder || 0) - (b.sortOrder || 0); });
+    list.sort(compareNewestFirst); /* sabse naya product sabse upar */
     /* Snapshot hi sach hai: owner ne jo delete kiya woh is list mein nahi
        hai, to website/cache se bhi turant gayab. Khaali list ka faisla
        (delete vs kabhi-seed-nahi) applyCloudProducts karta hai. */
