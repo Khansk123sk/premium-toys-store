@@ -316,7 +316,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v11 — data login upar</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v12 — login fix</small></div>
   </div>
 </div>
 
@@ -798,16 +798,17 @@ function updateDataLoginBox(){
 }
 function dataLoginErrorText(e){
   var code=e&&e.code?String(e.code):"";
+  var suffix=code?" ("+code+")":"";
   if(code.indexOf("user-not-found")>-1)
-    return "❌ Is email ka password-account nahi mila. Pehle Firebase mein owner email ka password account banana hoga, phir yahan login hoga.";
+    return "❌ Is email ka password-account nahi mila. Pehle Firebase mein owner email ka password account banana hoga, phir yahan login hoga."+suffix;
   if(code.indexOf("wrong-password")>-1||code.indexOf("invalid-credential")>-1||code.indexOf("invalid-login-credentials")>-1)
-    return "❌ Password galat hai — ya is email ka password-account bana hi nahi hai. Sahi password daalo; account na bana ho to pehle Firebase mein owner email ka password account banana hoga.";
+    return "❌ Password galat hai — ya is email ka password-account bana hi nahi hai. Sahi password daalo; account na bana ho to pehle Firebase mein owner email ka password account banana hoga."+suffix;
   if(code.indexOf("too-many-requests")>-1)
-    return "⚠️ Bahut baar galat try ho gaya — thodi der ruk kar phir try karo.";
+    return "⚠️ Bahut baar galat try ho gaya — thodi der ruk kar phir try karo."+suffix;
   if(code.indexOf("network")>-1)
-    return "⚠️ Internet nahi chal raha — connection check karke phir try karo.";
+    return "⚠️ Internet nahi chal raha — connection check karke phir try karo."+suffix;
   if(code.indexOf("operation-not-allowed")>-1)
-    return "❌ Email/password login Firebase mein band hai — pehle use chalu karna hoga.";
+    return "❌ Email/password login Firebase mein band hai — pehle use chalu karna hoga."+suffix;
   return "❌ Login nahi ho paya — password check karke phir try karo."+(code?" ("+code+")":"");
 }
 function dataLoginSubmit(){
@@ -815,8 +816,17 @@ function dataLoginSubmit(){
   var st=$("dataLoginStatus"),btn=$("dataLoginBtn");
   function say(msg,err){if(st){st.textContent=msg;st.className="data-login-status"+(err?" err":"");}}
   if(!pass){say("⚠️ Password daalo.",true);return;}
-  if(typeof firebase==="undefined"||!firebase.auth||!firebase.apps||!firebase.apps.length){
-    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo.",true);return;
+  if(typeof firebase==="undefined"||!firebase.auth||!firebase.firestore){
+    say("⏳ Firebase jud raha hai — ek pal ruko…");
+    loadFirebaseSdk(function(ok){
+      if(!ok){say("⚠️ Internet/Firebase jud nahi paya — connection check karke dobara try karo. (sdk-load-failed)",true);return;}
+      dataLoginSubmit();
+    });
+    return;
+  }
+  if(!firebase.apps||!firebase.apps.length){try{initFirebase();}catch(e){}}
+  if(!firebase.apps||!firebase.apps.length){
+    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo. (app-init-failed)",true);return;
   }
   if(btn)btn.disabled=true;
   say("Login ho raha hai…");
@@ -903,21 +913,37 @@ function pinSubmit(){
 
 function googleLoginErrorText(e){
   var code=e&&e.code?String(e.code):"";
+  var suffix=code?" ("+code+")":"";
   if(code.indexOf("popup-closed")>-1||code.indexOf("cancelled-popup")>-1)
-    return "⚠️ Google login wali window band ho gayi — dobara Google se Login dabao aur owner wala account chuno.";
+    return "⚠️ Google login wali window band ho gayi — dobara Google se Login dabao aur owner wala account chuno."+suffix;
   if(code.indexOf("popup-blocked")>-1)
-    return "⚠️ Browser ne Google login window rok di — popup allow karke dobara try karo, ya PIN se panel kholo.";
+    return "⚠️ Browser ne Google login window rok di — popup allow karke dobara try karo, ya PIN se panel kholo."+suffix;
   if(code.indexOf("unauthorized-domain")>-1)
-    return "⚠️ Is website address par Google login allowed nahi hai — Muse ko batao.";
+    return "⚠️ Is website address par Google login allowed nahi hai — Muse ko batao."+suffix;
   if(code.indexOf("network")>-1)
-    return "⚠️ Internet nahi chal raha — connection check karke dobara try karo.";
+    return "⚠️ Internet nahi chal raha — connection check karke dobara try karo."+suffix;
   if(code.indexOf("operation-not-supported")>-1)
-    return "⚠️ Is browser mein Google login window nahi khulti — Chrome mein kholo ya PIN se panel kholo.";
-  return "❌ Google login nahi ho paya — dobara try karo."+(code?" ("+code+")":"");
+    return "⚠️ Is browser mein Google login window nahi khulti — Chrome mein kholo ya PIN se panel kholo."+suffix;
+  return "❌ Google login nahi ho paya — dobara try karo."+suffix;
 }
 function googleLoginAdmin(say,btn){
-  if(typeof firebase==="undefined"||!firebase.auth||!firebase.apps||!firebase.apps.length){
-    say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo.",true);return;
+  if(typeof firebase==="undefined"||!firebase.auth||!firebase.firestore){
+    /* SDK CDN se load nahi hua (slow/blocked network) — dobara load
+       karke phir login try karo, seedha haar mat maano. */
+    say("⏳ Firebase jud raha hai — ek pal ruko, login khul raha hai…");
+    loadFirebaseSdk(function(ok){
+      if(!ok){say("⚠️ Internet/Firebase jud nahi paya — connection check karke dobara try karo. (sdk-load-failed)",true);return;}
+      googleLoginAdmin(say,btn);
+    });
+    return;
+  }
+  if(!firebase.apps||!firebase.apps.length){
+    /* SDK hai lekin app init nahi hua — tap ke andar hi sync init
+       karo taaki popup ka user-gesture na toote. */
+    try{initFirebase();}catch(e){}
+    if(!firebase.apps||!firebase.apps.length){
+      say("⚠️ Internet/Firebase jud nahi paya — page dobara kholkar try karo. (app-init-failed)",true);return;
+    }
   }
   if(btn)btn.disabled=true;
   say("Google ki window khul rahi hai — owner wala Google account chuno…");
@@ -941,6 +967,17 @@ function googleLoginAdmin(say,btn){
     if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
     startAdminListeners();
   }).catch(function(e){
+    var code=e&&e.code?String(e.code):"";
+    /* Phone par popup aksar fail hota hai — in haalaton mein khud
+       redirect login par chale jao, user ko atka mat chhodo. */
+    if(code.indexOf("popup-blocked")>-1||code.indexOf("operation-not-supported")>-1||code.indexOf("web-storage-unsupported")>-1){
+      say("⏳ Popup nahi khula — ab isi page se Google login khul raha hai, owner wala account chunna…");
+      firebase.auth().signInWithRedirect(provider).catch(function(e2){
+        if(btn)btn.disabled=false;
+        say(googleLoginErrorText(e2),true);
+      });
+      return;
+    }
     if(btn)btn.disabled=false;
     say(googleLoginErrorText(e),true);
   });
@@ -2716,6 +2753,7 @@ function affShowDuplicate(existing){
   if(b)b.addEventListener("click",function(){startEdit(existing.id);});
 }
 function affRenderPreview(){
+  if(!$("aName")||!$("affPreview"))return;
   var name=$("aName").value.trim(),price=$("aPrice").value.trim(),img=$("aImgUrl").value.trim();
   var box=$("affPreview");
   if(!name&&!img){box.classList.remove("show");return;}
@@ -2725,7 +2763,7 @@ function affRenderPreview(){
   $("affPreviewName").textContent=name||"Product";
   $("affPreviewPrice").textContent=price?inr(Number(price)||0):"Price bharna baaki hai";
 }
-["aName","aPrice","aImgUrl"].forEach(function(id){$(id).addEventListener("input",affRenderPreview);});
+["aName","aPrice","aImgUrl"].forEach(function(id){var _el=$(id);if(_el)_el.addEventListener("input",affRenderPreview);});
 var affFetching=false,affFetchedImageData="";
 function runAffFetch(){
   if(affFetching)return;
@@ -3560,14 +3598,49 @@ function handleAuthUser(user){
     fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — upar bade Google button par tap karo, phir yaad rahega");
   }
 }
+var fbSdkLoading=false,fbSdkCallbacks=[],fbInitDone=false;
+function loadFirebaseSdk(cb){
+  if(typeof firebase!=="undefined"&&firebase.auth&&firebase.firestore){cb(true);return;}
+  fbSdkCallbacks.push(cb);
+  if(fbSdkLoading)return;
+  fbSdkLoading=true;
+  var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"];
+  var bases=["https://www.gstatic.com/firebasejs/10.12.2/","https://cdn.jsdelivr.net/npm/firebase@10.12.2/"];
+  function done(ok){
+    fbSdkLoading=false;
+    var cbs=fbSdkCallbacks;fbSdkCallbacks=[];
+    cbs.forEach(function(f){try{f(ok);}catch(e){}});
+  }
+  function loadOne(idx){
+    if(idx>=files.length){done(typeof firebase!=="undefined"&&!!firebase.auth&&!!firebase.firestore);return;}
+    var baseIdx=0;
+    function attempt(){
+      if(baseIdx>=bases.length){done(false);return;}
+      var sc=document.createElement("script");
+      sc.src=bases[baseIdx]+files[idx];
+      sc.onload=function(){loadOne(idx+1);};
+      sc.onerror=function(){baseIdx++;attempt();};
+      document.head.appendChild(sc);
+    }
+    attempt();
+  }
+  loadOne(0);
+}
 function initFirebase(){
+  if(fbInitDone)return;
   try{
     if(typeof firebase==="undefined"||!firebase.firestore||!firebase.auth)throw new Error("sdk");
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     db=firebase.firestore();
+    fbInitDone=true;
   }catch(e){
-    db=null;authReady=true;updateDataLoginBox();
-    fbStatus("⚠️ Internet nahi — panel PIN se khulega, lekin data live nahi aayega");
+    db=null;
+    /* SDK load nahi hua — ek baar dobara load karke init try karo. */
+    loadFirebaseSdk(function(ok){
+      if(ok){initFirebase();return;}
+      authReady=true;updateDataLoginBox();
+      fbStatus("⚠️ Internet/Firebase jud nahi paya (sdk-load-failed) — panel PIN se khulega, lekin data live nahi aayega. Connection check karke page dobara kholo.");
+    });
     return;
   }
   /* Persistence LOCAL pakka karo taaki ek baar ka Google login is
@@ -3577,8 +3650,18 @@ function initFirebase(){
   /* Agar kabhi redirect login adhoora reh gaya ho to uska result
      yahan pakdo, warna woh login kho jata hai. */
   try{firebase.auth().getRedirectResult().then(function(r){
-    if(r&&r.user&&isAdminUser(r.user))handleAuthUser(r.user);
-  }).catch(function(){});}catch(e){}
+    if(r&&r.user){
+      if(isAdminUser(r.user))handleAuthUser(r.user);
+      else{
+        firebase.auth().signOut().catch(function(){});
+        fbStatus("⛔ Ye owner account nahi hai — owner wala Google account chuno.");
+      }
+    }
+  }).catch(function(e){
+    fbStatus(googleLoginErrorText(e));
+    var st=$("dataLoginStatus");
+    if(st){st.textContent=googleLoginErrorText(e);st.className="data-login-status err";}
+  });}catch(e){}
   /* Auth listener TURANT lagao — kisi promise ka intezaar mat karo. */
   firebase.auth().onAuthStateChanged(handleAuthUser,function(){
     authReady=true;updateDataLoginBox();
