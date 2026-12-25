@@ -57,7 +57,10 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 .stat .n{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1;word-break:break-word}
 .stat .l{font-size:12px;font-weight:900;color:#cdbcf2;margin-top:5px;letter-spacing:.3px}
 .notice{background:#fff4e0;border:2px solid #ffd88a;color:#7a5200;border-radius:16px;padding:14px 16px;font-weight:800;font-size:14.5px;line-height:1.55;margin-bottom:16px}
-.data-login{background:#fff;border:2px solid #ffd88a;border-radius:16px;padding:16px;margin-bottom:16px}
+.data-login{background:#fff;border:3px solid #ffb020;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 10px 26px rgba(255,176,32,.25)}
+.data-login .google-btn{font-size:20px;padding:16px;border-color:#ffb020}
+.data-login details{margin-top:12px}
+.data-login summary{font-weight:800;color:var(--dim);cursor:pointer;font-size:14.5px;padding:6px 0}
 .data-login h3{margin:0 0 6px;font-size:18px}
 .data-login p{margin:0 0 12px;color:var(--dim);font-weight:700;font-size:14.5px;line-height:1.55}
 .data-login input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-weight:700;margin-bottom:10px;outline:none;box-sizing:border-box}
@@ -313,7 +316,7 @@ textarea.t{min-height:96px;resize:vertical}
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v10</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v11 — data login upar</small></div>
   </div>
 </div>
 
@@ -325,6 +328,19 @@ textarea.t{min-height:96px;resize:vertical}
       <div class="top-actions">
         <button class="logout-btn" id="logoutBtn" type="button">Logout 🚪</button>
       </div>
+    </div>
+
+    <div class="data-login" id="dataLoginBox" style="display:none">
+      <h3>👆 Data laane ke liye ek baar Google se Login karo</h3>
+      <p>Panel PIN se khul gaya hai. Orders, kamaai aur analytics ka live data suraksha ke liye owner ke Google account se aata hai. <b>Neeche wale bade button par ek tap karo</b> aur apna owner wala Google account chuno — sirf <b>ek baar</b> karna hai, phir login is phone mein yaad rahega aur har baar data apne aap aa jayega.</p>
+      <button class="google-btn" id="dataGoogleBtn" type="button"><span style="font-weight:900;font-size:22px"><span style="color:#4285F4">G</span></span> Google se Login Karo — Data Lao</button>
+      <div class="data-login-status" id="dataLoginStatus" role="status" aria-live="polite"></div>
+      <details>
+        <summary>Google login na chale to password wala tareeka</summary>
+        <input id="dataLoginEmail" type="email" autocomplete="username" readonly aria-label="Owner email" style="margin-top:10px">
+        <input id="dataLoginPass" type="password" autocomplete="current-password" placeholder="Apna password daalo" aria-label="Owner password">
+        <button class="data-login-btn" id="dataLoginBtn" type="button">Password se Login Karo</button>
+      </details>
     </div>
 
     <div class="stats">
@@ -345,15 +361,6 @@ textarea.t{min-height:96px;resize:vertical}
 
     <div class="notice" id="fbNotice">🔥 <b>Firebase jud raha hai…</b> Customer website se order karega to order <b>seedha yahan admin mein aayega</b>. Yahan <b>✅ Approve / ❌ Cancel</b> aur status (Bhej Diya → Delivery Nikla → Mil Gaya) badloge to customer ko uske phone par <b>live dikhega</b>. Product, price, settings, coupon, review — jo yahan badloge woh sab customers ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai — ek tap mein order ki confirmation customer ke number par chali jayegi. Admin wala link customers ko <b>kabhi mat bhejna</b>.</div>
 
-    <div class="data-login" id="dataLoginBox">
-      <h3>📊 Orders/Analytics data ke liye ek baar login karo — phir yaad rahega</h3>
-      <p>Panel PIN se khul gaya hai, lekin orders, analytics aur product changes ka live data suraksha ke liye owner account maangta hai. Neeche <b>Google se Login</b> karo ya password daalo — sirf <b>ek baar</b>, phir login yaad rahega aur data apne aap live aayega.</p>
-      <button class="google-btn" id="dataGoogleBtn" type="button" style="margin-bottom:12px"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
-      <input id="dataLoginEmail" type="email" autocomplete="username" readonly aria-label="Owner email">
-      <input id="dataLoginPass" type="password" autocomplete="current-password" placeholder="Apna password daalo" aria-label="Owner password">
-      <button class="data-login-btn" id="dataLoginBtn" type="button">Login Karo</button>
-      <div class="data-login-status" id="dataLoginStatus" role="status" aria-live="polite"></div>
-    </div>
 
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="orders" type="button">📦 Orders<span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -558,7 +565,7 @@ textarea.t{min-height:96px;resize:vertical}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 window.__jsErrors=[];
-window.onerror=function(msg,src,line){try{window.__jsErrors.push(String(msg)+" (line "+line+")");var n=document.getElementById("fbNotice");if(n)n.innerHTML="⚠️ Page mein error aaya: <b>"+String(msg).replace(/</g,"&lt;")+"</b> (line "+line+") — data ke liye neeche Google se Login karo. Ye error Muse ko bata dena.";}catch(e){}return false;};
+window.onerror=function(msg,src,line){try{window.__jsErrors.push(String(msg)+" (line "+line+")");var n=document.getElementById("fbNotice");if(n)n.innerHTML="⚠️ Page mein error aaya: <b>"+String(msg).replace(/</g,"&lt;")+"</b> (line "+line+") — data ke liye upar bade Google button se Login karo. Ye error Muse ko bata dena.";}catch(e){}return false;};
 </script>
 <script>
 var LS={products:"toysStore.products.v1",settings:"toysStore.settings.v1",orders:"toysStore.orders.v1",pin:"toysStore.pinHash.v1",reviews:"toysStore.reviews.v1",coupons:"toysStore.coupons.v1",analytics:"toysStore.analytics.v1",geminiKey:"toysStore.geminiKey.v1",deletedProducts:"toysStore.deletedProducts.v1"};
@@ -844,7 +851,7 @@ function tryOpenAdmin(){
   window.__dataBannerTimer=setTimeout(function(){
     if(pinUnlocked&&$("admin")&&$("admin").style.display==="block"&&!isAdminUser(authUser)){
       updateDataLoginBox();
-      fbStatus("⚠️ Data ke liye neeche Google se Login karo — ek baar login, phir yaad rahega aur orders/analytics live aayenge");
+      fbStatus("⚠️ Data ke liye upar bade Google button se Login karo — ek baar login, phir yaad rahega aur orders/analytics live aayenge");
     }
   },5000);
   updateDataLoginBox();
@@ -857,7 +864,7 @@ function tryOpenAdmin(){
        handleAuthUser owner milte hi listeners shuru kar dega. */
     fbStatus("🔥 Firebase jud raha hai — login check ho raha hai, data aa raha hai…");
   }else{
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — upar bade Google button par tap karo, phir yaad rahega");
   }
   updateDataLoginBox();
   return true;
@@ -916,11 +923,11 @@ function googleLoginAdmin(say,btn){
   say("Google ki window khul rahi hai — owner wala Google account chuno…");
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account",login_hint:ADMIN_EMAIL});
-  /* Popup se login — desktop check mein yahi chala tha. Redirect
-     phone par fail hua tha, woh nahi lagana. */
-  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){
-    return firebase.auth().signInWithPopup(provider);
-  }).then(function(cred){
+  /* Popup SEEDHA tap par kholo — pehle koi await/promise mat lagao,
+     warna phone browser (Chrome/Safari) popup ko rok deta hai aur
+     login adhoora reh jata hai (yahi phone par baar-baar hua).
+     Persistence LOCAL initFirebase mein pehle se set hai. */
+  firebase.auth().signInWithPopup(provider).then(function(cred){
     if(btn)btn.disabled=false;
     if(!isAdminUser(cred&&cred.user)){
       firebase.auth().signOut().catch(function(){});
@@ -3272,9 +3279,9 @@ function fbStatus(txt,live){
   if(live){
     n.innerHTML="🔒 <b>Suraksha ON hai:</b> Ye admin aapke PIN se khulta hai — koi aur orders nahi dekh sakta, product/price nahi badal sakta. 🔥 <b>Firebase LIVE hai:</b> Customer order karega to order <b>seedha yahan aayega</b>; <b>✅ Approve / ❌ Deny</b> aur status badloge to customer ko live dikhega. Har order par <b>📲 Customer ko WhatsApp Karo</b> button hai. Kaam ho jaye to <b>Logout</b> zaroor karna, aur admin link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("🔥")===0){
-    n.innerHTML="🔥 <b>Firebase jud raha hai…</b> Login check ho raha hai, data aa raha hai. Kuch second mein data na aaye to neeche <b>📊 data login</b> wala hissa dikhega — wahan ek tap mein Google se Login karke data la sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
+    n.innerHTML="🔥 <b>Firebase jud raha hai…</b> Login check ho raha hai, data aa raha hai. Kuch second mein data na aaye to upar bada <b>Google se Login Karo — Data Lao</b> button dikhega — ek tap mein data aa jayega. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }else if(txt.indexOf("⚠️")===0){
-    n.innerHTML="⚠️ <b>Data abhi live nahi aa raha.</b> Neeche <b>📊 data login</b> wale hisse mein ek baar apna password daalkar <b>Login Karo</b> — phir login yaad rahega aur orders/analytics live aayenge. Tab tak changes <b>isi browser mein save</b> ho rahe hain. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
+    n.innerHTML="⚠️ <b>Data abhi live nahi aa raha.</b> Upar bade <b>Google se Login Karo — Data Lao</b> button par ek tap karke owner wala Google account chuno — sirf ek baar, phir login yaad rahega aur orders/analytics live aayenge. Tab tak changes <b>isi browser mein save</b> ho rahe hain. Har order par <b>📲 Customer ko WhatsApp Karo</b> button se customer ke number par order ka message bhej sakte ho. Admin wala link customers ko <b>kabhi mat bhejna</b>.";
   }
 }
 function cleanForFb(obj){var out={};Object.keys(obj||{}).forEach(function(k){if(k.charAt(0)!=="_"&&obj[k]!==undefined)out[k]=obj[k];});return out;}
@@ -3550,7 +3557,7 @@ function handleAuthUser(user){
   stopAdminListeners();
   updateDataLoginBox();
   if(pinUnlocked&&$("admin").style.display==="block"){
-    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
+    fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — upar bade Google button par tap karo, phir yaad rahega");
   }
 }
 function initFirebase(){
@@ -3563,9 +3570,16 @@ function initFirebase(){
     fbStatus("⚠️ Internet nahi — panel PIN se khulega, lekin data live nahi aayega");
     return;
   }
-  /* Auth listener TURANT lagao — setPersistence ke promise ka intezaar
-     mat karo, refresh par wahi atka raha tha aur data nahi aata tha.
-     Default persistence LOCAL hai, login yaad rehta hai. */
+  /* Persistence LOCAL pakka karo taaki ek baar ka Google login is
+     phone/browser mein yaad rahe — refresh, browser band karke
+     kholna, sab par session bacha rahe, dobara login na maange. */
+  try{firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});}catch(e){}
+  /* Agar kabhi redirect login adhoora reh gaya ho to uska result
+     yahan pakdo, warna woh login kho jata hai. */
+  try{firebase.auth().getRedirectResult().then(function(r){
+    if(r&&r.user&&isAdminUser(r.user))handleAuthUser(r.user);
+  }).catch(function(){});}catch(e){}
+  /* Auth listener TURANT lagao — kisi promise ka intezaar mat karo. */
   firebase.auth().onAuthStateChanged(handleAuthUser,function(){
     authReady=true;updateDataLoginBox();
     if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
@@ -3587,12 +3601,24 @@ function initFirebase(){
       if(delay>=9000){
         authTimedOut=true;authReady=true;updateDataLoginBox();
         if(pinUnlocked&&$("admin").style.display==="block"&&!isAdminUser(authUser))
-          fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — neeche Google se Login karo, phir yaad rahega");
+          fbStatus("⚠️ Panel PIN se khul gaya, lekin data ke liye ek baar login baaki hai — upar bade Google button par tap karo, phir yaad rahega");
       }
     },delay);
   });
 }
 initFirebase();
+/* Phone par browser back/forward cache se page wapas aaye ya tab
+   dobara dikhe to session phir check karo — owner session ho to
+   data listeners khud shuru ho jayein, bina dobara login maange. */
+function recheckAuthSession(){
+  if(isAdminUser(authUser)){if(pinUnlocked)startAdminListeners();return;}
+  try{
+    var u=(typeof firebase!=="undefined"&&firebase.auth&&firebase.apps&&firebase.apps.length)?firebase.auth().currentUser:null;
+    if(isAdminUser(u))handleAuthUser(u);
+  }catch(e){}
+}
+window.addEventListener("pageshow",recheckAuthSession);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)recheckAuthSession();});
 
 function renderAll(){renderStats();renderOrders();renderProducts();renderReviews();renderCoupons();renderAnalytics();renderSettings();renderCustomerPreview();}
 </script>
