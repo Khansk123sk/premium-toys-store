@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5e00d6">
 <meta name="description" content="Premium quality toys for kids — free delivery across India, Cash on Delivery aur UPI QR payment.">
 <link rel="icon" href="data:,">
@@ -1838,12 +1839,30 @@ function extraProductPresent(list, extra){
    chhota index number deta hai) woh naye ke baad apne purane order
    (sortOrder, phir list ka order) mein rehte hain — gayab nahi hote. */
 function productCreatedMs(p){
-  var t = Number(p && p.createdAt);
-  return (isFinite(t) && t > 100000000000) ? t : 0;
+  if(!p) return 0;
+  var t = Number(p.createdAt);
+  if(isFinite(t) && t > 100000000000) return t;
+  /* createdAt string/ISO date mein ho to wahan se bhi time nikalo */
+  if(typeof p.createdAt === "string" && p.createdAt){
+    var parsed = Date.parse(p.createdAt);
+    if(isFinite(parsed) && parsed > 100000000000) return parsed;
+  }
+  /* Purane admin products mein createdAt save nahi hua tha, lekin unki
+     id (prod-… / p-…) mein add hone ka time base36 mein chhupa hai.
+     Comparator khud ye time nikaalta hai — normalize chala ho ya na
+     chala ho, naya product hamesha sabse upar rahega. */
+  var m = /^(?:prod|p)-([0-9a-z]+)$/i.exec(String(p.id || ""));
+  if(m){
+    var idTime = parseInt(m[1], 36);
+    if(idTime > 100000000000 && idTime < 4102444800000) return idTime;
+  }
+  return 0;
 }
 function compareNewestFirst(a, b){
   var ta = productCreatedMs(a), tb = productCreatedMs(b);
-  if(ta || tb){ if(ta !== tb) return tb - ta; }
+  /* Jiske paas asli add-time hai woh bina-time wale purane product se
+     hamesha upar; dono ke paas ho to sabse naya pehle. */
+  if(ta !== tb) return tb - ta;
   var sa = (a && a.sortOrder != null) ? Number(a.sortOrder) : null;
   var sb = (b && b.sortOrder != null) ? Number(b.sortOrder) : null;
   if(sa != null && sb != null && isFinite(sa) && isFinite(sb) && sa !== sb) return sa - sb;
@@ -1874,14 +1893,18 @@ function mergeCatalogue(list){
   });
   out = deduped;
   var extras = [];
-  DEFAULT_PRODUCTS.forEach(function(extra){
+  DEFAULT_PRODUCTS.forEach(function(extra, extraIdx){
     if(deleted[String(extra.id)]) return;
     if(extraProductPresent(out, extra)) return;
     var clone = JSON.parse(JSON.stringify(extra));
     clone.images = productImages(clone);
+    /* Reel wale purane 3 products: inka koi add-time nahi hai, isliye
+       ye hamesha admin ke naye products ke BAAD aayenge, pehle kabhi nahi. */
+    clone.createdAt = 0;
+    clone.sortOrder = 9000 + extraIdx;
     extras.push(fixProductText(clone));
   });
-  return extras.concat(out).sort(compareNewestFirst);
+  return out.concat(extras).sort(compareNewestFirst);
 }
 /* Product gallery: images[] mein jitni photos hain (AI HD wali kam se kam 3,
    ya purani single photo) — sab yahin se saaf hokar aati hain. Entry string
@@ -3359,7 +3382,7 @@ function renderCats(){
       + '<span class="cat-label">'+esc(c)+'</span></button>';
   });
   /* Reference jaise 6 tiles: categories ke baad apne toys ke shortcut tiles. */
-  activeProducts().forEach(function(p){
+  activeProducts().slice().sort(compareNewestFirst).forEach(function(p){
     if(tiles.length >= 6) return;
     var img = productMainImage(p);
     var label = shortNames[p.id] || String(p.name || "Toy").split("—")[0].trim();
