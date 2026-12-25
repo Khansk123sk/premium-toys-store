@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Toys Store Admin Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,6 +57,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 .stat .n{font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1;word-break:break-word}
 .stat .l{font-size:12px;font-weight:900;color:#cdbcf2;margin-top:5px;letter-spacing:.3px}
 .notice{background:#fff4e0;border:2px solid #ffd88a;color:#7a5200;border-radius:16px;padding:14px 16px;font-weight:800;font-size:14.5px;line-height:1.55;margin-bottom:16px}
+#panel-products .row3{display:none}
 .data-login{background:#fff;border:3px solid #ffb020;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 10px 26px rgba(255,176,32,.25)}
 .data-login .google-btn{font-size:20px;padding:16px;border-color:#ffb020}
 .data-login details{margin-top:12px}
@@ -377,6 +378,153 @@ input.t:focus,textarea.t:focus,.search:focus{border-color:var(--purple);box-shad
 .ref-success h2{margin:0 0 8px;font-size:25px}
 .ref-success p{color:var(--dim);font-weight:700;margin:0 0 20px;line-height:1.55}
 </style>
+
+<style id="refThemeV2">
+/* ===== Screen-app look hubahu reference (GadgetHubIndia.shop) ===== */
+:root{--purple:#6200ea;--purple2:#7c1fff;--ink:#1b1035;--dim:#7d7594;--line:#ece5ff}
+html{background:#f3f0ff}
+body{background:#f3f0ff!important;color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+.wrap{max-width:480px!important;margin:0 auto;padding:16px 14px 104px!important}
+/* purani ek-page wali screen gayab */
+.top,.stats,.tabs{display:none!important}
+.ref-header{position:sticky;top:0;z-index:80;height:62px;background:linear-gradient(92deg,#5600d8,#7c1fff);color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;box-shadow:0 4px 18px rgba(86,0,216,.35)}
+.ref-header .rh-ic{font-size:23px;background:none;border:none;color:#fff;min-height:44px;padding:2px 4px;position:relative}
+.ref-header .rh-title{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;flex:1;white-space:nowrap;overflow:hidden}
+.ref-bell .dot{position:absolute;top:2px;right:-2px;background:#ff2d55;color:#fff;font-size:11px;font-weight:900;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.panel{display:none}.panel.on{display:block;animation:scrIn .18s ease}
+@keyframes scrIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 16px rgba(80,0,180,.06);padding:18px 16px;margin-bottom:14px}
+.card h2{font-family:'Baloo 2',sans-serif;font-size:24px;margin:0 0 4px;color:var(--ink)}
+.help{color:var(--dim);font-size:13.5px;font-weight:700;line-height:1.5}
+.scr-head{display:flex;align-items:center;gap:10px;margin:2px 2px 14px}
+.scr-head h2{font-family:'Baloo 2',sans-serif;font-size:26px;margin:0;flex:1}
+.scr-head .back{background:none;border:none;font-size:24px;font-weight:900;color:var(--ink);min-height:44px;padding:0 6px 0 0}
+.add-prod-btn{background:var(--purple);color:#fff;border:none;border-radius:12px;padding:11px 16px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15.5px;box-shadow:0 8px 20px rgba(98,0,234,.35);white-space:nowrap}
+/* Dashboard */
+.dash-plain{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
+.dash-plain>h2{font-size:26px;margin:2px 2px 14px}
+.ref-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ref-dcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 14px;box-shadow:0 4px 14px rgba(80,0,180,.05);display:flex;gap:11px;align-items:center;min-width:0}
+.ref-dcard .ic{width:47px;height:47px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+.ref-dcard .num{font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800;line-height:1.05;color:#150a30;white-space:nowrap}
+.ref-dcard .lab{color:var(--dim);font-weight:800;font-size:12.5px;margin-top:2px;white-space:nowrap}
+.pct{display:inline-block;background:#e7f8ee;color:#079455;font-weight:900;font-size:11.5px;border-radius:999px;padding:2px 8px;margin-top:4px}
+.pct.down{background:#ffeef2;color:#e0245e}
+.live-card{background:linear-gradient(160deg,#f0eaff,#f7f3ff)!important}
+.ref-live{display:flex;align-items:center;gap:12px}
+.ref-live .big{font-family:'Baloo 2',sans-serif;font-size:36px;font-weight:800;line-height:1}
+.live-pill{margin-left:auto;background:#e7f8ee;color:#079455;font-weight:900;border-radius:999px;padding:5px 13px;font-size:13px;white-space:nowrap}
+.live-graph{flex:1;min-width:110px;height:64px}
+.ref-bars{display:flex;align-items:flex-end;gap:9px;height:92px;margin-top:12px}
+.ref-bars .bar{flex:1;background:linear-gradient(180deg,#8b2bff,#6200ea);border-radius:7px 7px 3px 3px;min-height:5px}
+.ref-bar-labs{display:flex;gap:9px;margin-top:5px}
+.ref-bar-labs span{flex:1;text-align:center;font-size:11px;font-weight:900;color:var(--dim)}
+.ref-qa{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.ref-qa button{border:1.5px solid var(--line);background:#fff;border-radius:17px;padding:16px 4px;font-weight:900;font-size:13.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 4px 12px rgba(80,0,180,.05)}
+.ref-qa button .qi{font-size:25px}
+.ref-qa button.main{background:linear-gradient(160deg,#7c1fff,#5600d8);color:#fff;border:none;box-shadow:0 10px 22px rgba(98,0,234,.35)}
+.ai-quick{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:none;border-radius:19px;padding:17px 18px;margin:0 0 14px;background:linear-gradient(92deg,#6200ea,#c026d3);color:#fff;box-shadow:0 12px 26px rgba(98,0,234,.32)}
+.ai-quick-ic{font-size:33px}.ai-quick-t{display:block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px}
+.ai-quick-s{display:block;font-size:13px;font-weight:700;opacity:.93;line-height:1.45;margin-top:2px}
+.ai-quick-arrow{margin-left:auto;font-size:28px;font-weight:900}
+#fbNotice{font-size:13px!important;padding:11px 14px!important;border-radius:14px;margin-bottom:14px}
+/* Bottom nav */
+.ref-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1.5px solid var(--line);display:flex;box-shadow:0 -6px 22px rgba(80,0,180,.10);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ref-nav button{flex:1;background:none;border:none;padding:8px 2px 7px;font-weight:800;font-size:12.5px;color:#8a84a3;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px}
+.ref-nav button .ni{font-size:22px;line-height:1}
+.ref-nav button.on{color:var(--purple);font-weight:900}
+/* Search + chips */
+.search{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:13px;background:#f8f6ff;color:var(--ink);font-weight:700;min-height:50px;margin-bottom:12px;outline:none}
+.search:focus{border-color:var(--purple);background:#fff}
+.filters,.pay-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fchip{border:none;background:#f0ebff;color:#4a3f6b;border-radius:999px;padding:9px 17px;font-weight:900;font-size:13.5px;min-height:40px}
+.fchip.on{background:var(--purple);color:#fff;box-shadow:0 6px 16px rgba(98,0,234,.3)}
+/* Orders */
+.order{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;background:#fff;box-shadow:0 4px 14px rgba(80,0,180,.05)}
+.order.pending{border-color:#ffe1a8;background:#fffdf6}
+.oid{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px}
+.st{margin-left:auto;padding:5px 13px;border-radius:999px;font-weight:900;font-size:12.5px;flex:none}
+.st-New{background:#fff3d6;color:#b77900}.st-Confirmed{background:#e3ecff;color:#2456c8}
+.st-Shipped{background:#e7f8ee;color:#079455}.st-Out{background:#ffe9f2;color:#c2185b}
+.st-Delivered{background:#e7f8ee;color:#079455}.st-Cancelled{background:#f0ebff;color:#7d7594}
+/* Products */
+.prod{display:grid;grid-template-columns:88px 1fr;gap:13px;align-items:start;border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:13px;background:#fff;position:relative;box-shadow:0 4px 14px rgba(80,0,180,.05)}
+.prod img{width:88px;height:88px;object-fit:cover;border-radius:14px;background:#f0ebff}
+.prod .info{min-width:0;padding-right:58px}
+.prod .name{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16.5px;line-height:1.2}
+.prod .meta{color:var(--dim);font-weight:800;font-size:13px;margin-top:2px}
+.price{color:var(--ink);font-weight:900;font-size:16px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:900;margin:4px 4px 0 0;background:#f0ebff;color:var(--purple)}
+.prod .acts{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+.prod .acts button{border:none;border-radius:11px;padding:9px 17px;font-weight:900;font-size:13.5px;min-height:42px}
+/* Trending = hara ON/OFF switch dahine upar (reference jaisa) */
+.prod .acts button[data-trending]{position:absolute;top:14px;right:13px;width:54px;height:31px;min-height:31px;border-radius:999px;padding:0;font-size:0!important;background:#cfc8e3!important;border:none!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
+.prod .acts button[data-trending]::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .18s}
+.prod .acts button[data-trending][aria-pressed="true"]{background:#22c55e!important}
+.prod .acts button[data-trending][aria-pressed="true"]::after{left:26px}
+.prod .acts button[data-trending]:disabled{opacity:.55}
+.trend-lab{position:absolute;top:48px;right:8px;font-size:10.5px;font-weight:900;color:#c2410c;text-align:center;width:64px}
+/* Add Product form */
+label.f{display:block;font-weight:900;font-size:14.5px;margin:16px 0 7px;color:var(--ink)}
+input.t,select.t,textarea.t{width:100%;padding:13px 14px;border:1.5px solid #ddd3f5;border-radius:12px;outline:none;background:#fff;color:var(--ink);font-weight:700;min-height:50px}
+input.t:focus,textarea.t:focus,select.t:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(98,0,234,.13)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ai-box{background:linear-gradient(160deg,#f3eaff,#ffe9f2);border:2px solid #d9c6ff;border-radius:18px;padding:16px;margin:6px 0 4px}
+.photo-box{background:rgba(255,255,255,.8);border:none;border-radius:14px;padding:4px 0;margin-top:8px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.photo-item{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.photo-item img{width:100%;height:92px;object-fit:cover;display:block}
+.add-photo-tile{border:2px dashed #b79cff;border-radius:14px;min-height:92px;background:#faf8ff;color:var(--purple);font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;width:100%}
+.photo-upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;margin:12px auto 0;padding:11px 26px;background:var(--purple);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15.5px;border-radius:12px;cursor:pointer;box-shadow:0 8px 20px rgba(98,0,234,.3)}
+.btn-ai{background:linear-gradient(92deg,#6200ea,#c026d3);color:#fff;width:100%;font-size:17px;padding:14px 16px;margin-top:14px;border:none;border-radius:14px;font-family:'Baloo 2',sans-serif;font-weight:800;box-shadow:0 10px 24px rgba(98,0,234,.3)}
+#saveProdBtn{flex:1;background:linear-gradient(92deg,#7c1fff,#5600d8)!important;color:#fff;border:none;border-radius:999px;padding:16px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;box-shadow:0 12px 26px rgba(98,0,234,.35)}
+.btn-main{background:linear-gradient(92deg,#7c1fff,#5600d8)!important;color:#fff;border:none;border-radius:13px;padding:13px 20px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16px;box-shadow:0 10px 22px rgba(98,0,234,.28)}
+.btn-soft{background:#f0ebff;color:var(--purple);border:none;border-radius:13px;padding:12px 18px;font-weight:900}
+details.more-det{margin-top:18px;border:1.5px dashed #d9c6ff;border-radius:14px;padding:12px 14px}
+details.more-det summary{font-weight:900;color:var(--purple);cursor:pointer}
+/* Analytics */
+.range-sel{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:900;color:var(--ink);min-height:46px}
+.trend-svg{width:100%;height:150px;display:block}
+.donut{width:104px;height:104px;border-radius:50%;flex:none;position:relative}
+.donut::after{content:"";position:absolute;inset:24px;background:#fff;border-radius:50%}
+.geo-row{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;padding:4px 0}
+.geo-row .pc{margin-left:auto;font-weight:900}
+.geo-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.two-col{grid-template-columns:1fr}}
+/* More / extra screens */
+.ref-menu-row{width:100%;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:11px;font-weight:900;font-size:16px;color:var(--ink);text-align:left;box-shadow:0 4px 12px rgba(80,0,180,.05)}
+.ref-menu-row .mi{width:43px;height:43px;border-radius:12px;background:#f0ebff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.ref-menu-row .arr{margin-left:auto;color:#b7b0cf;font-size:20px}
+.ref-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1.5px solid var(--line);font-weight:800}
+.ref-row:last-child{border-bottom:none}
+.ref-row .sub{color:var(--dim);font-size:13px;font-weight:700}
+.ref-row .right{margin-left:auto;font-weight:900;color:var(--purple);text-align:right}
+.coupon{border:2px dashed #c9b8f2;border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fcfaff}
+.coupon .code{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:var(--purple);letter-spacing:1px}
+/* Success + logout modal */
+.ref-success{position:fixed;inset:0;z-index:200;background:#f3f0ff;display:none;align-items:center;justify-content:center;padding:22px}
+.ref-success.show{display:flex}
+.ref-success .box{background:#fff;border-radius:26px;padding:38px 26px;text-align:center;max-width:380px;width:100%;box-shadow:0 24px 60px rgba(80,0,180,.18);
+background-image:radial-gradient(circle at 12% 18%,#ff4d7e 3px,transparent 4px),radial-gradient(circle at 86% 14%,#22c55e 3px,transparent 4px),radial-gradient(circle at 78% 30%,#f59e0b 3px,transparent 4px),radial-gradient(circle at 20% 34%,#3b82f6 3px,transparent 4px),radial-gradient(circle at 92% 42%,#c026d3 3px,transparent 4px),radial-gradient(circle at 6% 46%,#f59e0b 3px,transparent 4px)}
+.ref-success .tick{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:#22c55e;color:#fff;font-size:54px;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 14px 30px rgba(34,197,94,.4)}
+.ref-success h2{margin:0 0 8px;font-size:25px;font-family:'Baloo 2',sans-serif}
+.ref-success p{color:var(--dim);font-weight:700;margin:0 0 22px;line-height:1.55}
+#refSuccessGo{background:linear-gradient(92deg,#7c1fff,#5600d8);color:#fff;border:none;border-radius:999px;padding:15px 34px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px}
+.logout-modal{position:fixed;inset:0;z-index:210;background:rgba(27,8,64,.5);display:none;align-items:center;justify-content:center;padding:22px}
+.logout-modal.show{display:flex}
+.logout-modal .box{background:#fff;border-radius:24px;padding:32px 24px;text-align:center;max-width:360px;width:100%}
+.logout-modal .tick{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:var(--purple);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.logout-modal h2{font-family:'Baloo 2',sans-serif;margin:0 0 6px;font-size:23px}
+.logout-modal p{color:var(--dim);font-weight:700;margin:0 0 22px}
+.logout-modal .row{display:flex;gap:12px}
+.logout-modal .row button{flex:1;border-radius:13px;padding:14px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:16.5px}
+#logoutCancel{background:#fff;border:2px solid #d9c6ff;color:var(--purple)}
+#logoutYes{background:#f43f3f;border:none;color:#fff}
+.data-login{background:#fff;border:3px solid #ffb020;border-radius:18px;padding:16px;margin-bottom:14px}
+#toast{bottom:92px!important;z-index:220}
+@media(prefers-reduced-motion:reduce){.panel.on{animation:none}}
+</style>
 </head>
 <body>
 
@@ -392,7 +540,7 @@ input.t:focus,textarea.t:focus,.search:focus{border-color:var(--purple);box-shad
     <button class="google-btn" id="gateGoogleBtn" type="button"><span style="font-weight:900;font-size:20px"><span style="color:#4285F4">G</span></span> Google se Login Karo</button>
     <div class="auth-status" id="authStatus" role="status" aria-live="polite">🔐 Apna PIN daalo.</div>
     <button class="pin-forgot" id="pinForgotBtn" type="button" style="display:none">PIN bhool gaye?</button>
-        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v13 — naya look</small></div>
+        <div class="pin-note">Ye page sirf seller ke liye hai.<br>Customers ko ye link mat bhejna.<br><small>pin + google login v14 — screen app</small></div>
   </div>
 </div>
 
@@ -3999,6 +4147,269 @@ renderMore();renderDash();showPanel("dashboard");
 function syncNav(){var a=R("admin"),n=R("refNav");if(n)n.style.display=(a&&a.style.display!=="none"&&a.offsetParent!==null)?"flex":"none";}
 syncNav();setInterval(syncNav,800);
 setInterval(function(){var d=R("panel-dashboard");if(d&&d.classList.contains("on"))renderDash();},15000);
+})();
+</script>
+
+<script>
+/* ===== Screen-app layer v2: har panel = alag screen, reference hubahu ===== */
+(function(){
+function R(id){return document.getElementById(id);}
+function escH(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN");}
+function evs(){try{return (typeof cloudAnalytics!=="undefined"&&cloudAnalytics)||[];}catch(e){return[];}}
+function ords(){try{return (typeof orders!=="undefined"&&orders)||[];}catch(e){return[];}}
+function prods(){try{return (typeof products!=="undefined"&&products)||[];}catch(e){return[];}}
+function oTotal(o){try{return orderTotal(o);}catch(e){return Number(o&&o.total)||0;}}
+function oDate(o){try{return orderDate(o);}catch(e){return o&&o.createdAt?new Date(o.createdAt):null;}}
+function onlineNow(){var now=Date.now(),set={};evs().forEach(function(e){if(e.type==="heartbeat"&&e.visitorId&&(now-new Date(e.ts).getTime())<120000)set[e.visitorId]=1;});return Object.keys(set).length;}
+function pctChip(now,prev){
+  if(!prev)return now?'<span class="pct">↑ naya</span>':'<span class="pct">—</span>';
+  var p=Math.round((now-prev)/prev*100);
+  return '<span class="pct'+(p<0?' down':'')+'">'+(p<0?'↓ ':'↑ +')+p+'%</span>';
+}
+function dayStart(off){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-off*864e5;}
+function uniqVisitors(from,to){var set={};evs().forEach(function(e){var t=new Date(e.ts).getTime();if(e.visitorId&&t>=from&&t<to&&(e.type==="page_view"||e.type==="heartbeat"))set[e.visitorId]=1;});return Object.keys(set).length;}
+function evCount(type,from,to){return evs().filter(function(e){var t=new Date(e.ts).getTime();return e.type===type&&t>=from&&t<to;}).length;}
+function ordIn(from,to){return ords().filter(function(o){var d=oDate(o);return d&&d.getTime()>=from&&d.getTime()<to;});}
+function salesIn(from,to){return ordIn(from,to).reduce(function(s,o){return o.status==="Cancelled"?s:s+oTotal(o);},0);}
+function sparkPoints(vals,w,h){
+  var max=Math.max.apply(null,vals.concat([1]));
+  return vals.map(function(v,i){return (i/(vals.length-1)*w).toFixed(1)+","+(h-4-(v/max)*(h-10)).toFixed(1);}).join(" ");
+}
+function hourlyViews(){var vals=new Array(24).fill(0),t0=dayStart(0);
+  evs().forEach(function(e){if(e.type!=="page_view")return;var t=new Date(e.ts).getTime();if(t>=t0)vals[Math.min(23,Math.floor((t-t0)/36e5))]++;});
+  return vals;}
+
+/* --- purane hisse sahi screen mein bhejo --- */
+var dash=R("panel-dashboard");
+if(dash){
+  var firstCard=dash.querySelector(".card");
+  if(firstCard){firstCard.classList.add("dash-plain");
+    var h=firstCard.querySelector("h2");if(h)h.textContent="🏠 Dashboard";
+    var hp=firstCard.querySelector(".help");if(hp)hp.remove();}
+  var notice=R("fbNotice");if(notice)dash.insertBefore(notice,dash.firstChild);
+  var ai=R("aiQuickBtn");if(ai)dash.appendChild(ai);
+  var liveCard=dash.querySelectorAll(".card")[1];
+  if(liveCard){liveCard.classList.add("live-card");
+    var lr=liveCard.querySelector(".ref-live");
+    if(lr&&!R("refLiveGraph")){var g=document.createElement("div");g.className="live-graph";g.id="refLiveGraph";lr.insertBefore(g,lr.querySelector(".live-pill"));}
+  }
+}
+var moreCard=R("panel-more")&&R("panel-more").querySelector(".card");
+if(moreCard){var mh=moreCard.querySelector("h2");if(mh)mh.textContent="☰ More";
+  var mp=moreCard.querySelector(".help");if(mp)mp.remove();
+  var lo=R("logoutBtn");if(lo){lo.style.cssText="width:100%;margin-top:6px;border:2px solid #ffd3dd;background:#fff0f4;color:#e0245e;border-radius:16px;padding:15px;font-weight:900;font-size:16px";moreCard.appendChild(lo);}
+}
+
+/* --- Dashboard cards % chip + live graph ke saath --- */
+var lastDashHtml="";
+function renderDash2(){
+  var dc=R("refDashCards");if(!dc)return;
+  var t0=dayStart(0),y0=dayStart(1),now=Date.now();
+  var cards=[
+    ["👥","#e3ecff",uniqVisitors(0,now),uniqVisitors(t0,now),uniqVisitors(y0,t0),"Visitors"],
+    ["🛒","#e8f8f1",ords().length,ordIn(t0,now).length,ordIn(y0,t0).length,"Orders"],
+    ["❤️","#ffe9f0",evCount("wishlist_add",0,now),evCount("wishlist_add",t0,now),evCount("wishlist_add",y0,t0),"Likes"],
+    ["₹","#fff4e0",salesIn(0,now),salesIn(t0,now),salesIn(y0,t0),"Sales"]
+  ];
+  var html=cards.map(function(c){
+    var num=c[5]==="Sales"?money(c[2]):Number(c[2]).toLocaleString("en-IN");
+    return '<div class="ref-dcard"><div class="ic" style="background:'+c[1]+'">'+c[0]+'</div><div><div class="num">'+escH(num)+'</div><div class="lab">'+c[5]+'</div>'+pctChip(c[3],c[4])+'</div></div>';
+  }).join("");
+  if(html!==lastDashHtml){dc.innerHTML=html;lastDashHtml=html;}
+  var ln=R("refLiveNum");if(ln)ln.textContent=onlineNow().toLocaleString("en-IN");
+  var g=R("refLiveGraph");
+  if(g){var vals=hourlyViews();
+    g.innerHTML='<svg viewBox="0 0 160 64" preserveAspectRatio="none" style="width:100%;height:100%"><polyline points="'+sparkPoints(vals,160,64)+'" fill="none" stroke="#16b364" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
+}
+
+/* --- Orders screen heading --- */
+var ordPanel=R("panel-orders");
+if(ordPanel){var oh=ordPanel.querySelector("h2");if(oh)oh.textContent="🧾 Orders";
+  var os=R("orderSearch");if(os)os.placeholder="🔍 Search Order...";
+  var op=ordPanel.querySelector(".help");if(op)op.remove();}
+
+/* --- Products: list screen alag, Add Product screen alag --- */
+var prodPanel=R("panel-products");
+var formCard=null,listCard=null;
+if(prodPanel){
+  var cards=prodPanel.querySelectorAll(":scope > .card");
+  formCard=cards[0];listCard=cards[1];
+  if(listCard&&formCard){
+    prodPanel.insertBefore(listCard,formCard);
+    formCard.id="prodFormCard";listCard.id="prodListCard";
+    formCard.style.display="none";
+    var lh=listCard.querySelector("h2");
+    if(lh){var head=document.createElement("div");head.className="scr-head";
+      head.innerHTML='<h2>📦 Products</h2><button class="add-prod-btn" id="scrAddProd" type="button">+ Add Product</button>';
+      lh.replaceWith(head);}
+    var lp=listCard.querySelector(".help");if(lp)lp.remove();
+    var ps=R("prodSearch");if(ps)ps.placeholder="🔍 Search Product...";
+    var chips=document.createElement("div");chips.className="filters";chips.id="prodChips";
+    listCard.insertBefore(chips,ps);
+    var fh=R("formTitle");
+    if(fh){var fhead=document.createElement("div");fhead.className="scr-head";
+      fhead.innerHTML='<button class="back" id="scrFormBack" type="button" aria-label="Wapas">←</button>';
+      fh.parentNode.insertBefore(fhead,fh);fhead.appendChild(fh);fh.textContent="Add Product";}
+    var fp=formCard.querySelector(".help");if(fp)fp.remove();
+  }
+}
+function prodChipsRender(){
+  var c=R("prodChips");if(!c)return;
+  var pr=prods(),pub=pr.filter(function(p){return p.active!==false;}).length;
+  var cur=c.getAttribute("data-cur")||"all";
+  c.innerHTML=[["all","All ("+pr.length+")"],["pub","Published ("+pub+")"],["draft","Draft ("+(pr.length-pub)+")"]]
+    .map(function(x){return '<button type="button" class="fchip'+(cur===x[0]?" on":"")+'" data-pchip="'+x[0]+'">'+x[1]+'</button>';}).join("");
+  c.querySelectorAll("[data-pchip]").forEach(function(b){b.addEventListener("click",function(){
+    c.setAttribute("data-cur",b.getAttribute("data-pchip"));prodChipsRender();applyProdFilter();});});
+}
+function applyProdFilter(){
+  var c=R("prodChips");if(!c)return;var cur=c.getAttribute("data-cur")||"all";
+  var list=R("prodList");if(!list)return;
+  var pr=prods().slice().sort(function(x,y){
+    var rx=x.trending===true?0:(x.trending===false?2:1),ry=y.trending===true?0:(y.trending===false?2:1);
+    if(rx!==ry)return rx-ry;
+    if(rx===0&&(Number(y.trendingAt)||0)!==(Number(x.trendingAt)||0))return (Number(y.trendingAt)||0)-(Number(x.trendingAt)||0);
+    return (Number(y.createdAt)>1e11?Number(y.createdAt):0)-(Number(x.createdAt)>1e11?Number(x.createdAt):0);});
+  list.querySelectorAll(".prod").forEach(function(el,i){
+    var p=pr[i];if(!p){el.style.display="";return;}
+    el.style.display=(cur==="all"||(cur==="pub"&&p.active!==false)||(cur==="draft"&&p.active===false))?"":"none";
+    if(!el.querySelector(".trend-lab")){var t=document.createElement("span");t.className="trend-lab";t.textContent="🔥 Trending";el.appendChild(t);}
+  });
+}
+function showProdForm(){if(formCard)formCard.style.display="";if(listCard)listCard.style.display="none";window.scrollTo(0,0);}
+function showProdList(){if(formCard)formCard.style.display="none";if(listCard)listCard.style.display="";prodChipsRender();applyProdFilter();window.scrollTo(0,0);}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#scrAddProd")){var rb=R("fId");if(rb&&rb.value){var ce=R("cancelEditBtn");if(ce)ce.click();}showProdForm();}
+  else if(e.target.closest("#scrFormBack")||e.target.closest("#cancelEditBtn")){showProdList();}
+  else if(e.target.closest("[data-edit]")){setTimeout(showProdForm,30);}
+  else if(e.target.closest("#refQaAdd")||e.target.closest("#aiQuickBtn")){setTimeout(showProdForm,60);}
+  else if(e.target.closest("#refSuccessGo")){setTimeout(showProdList,60);}
+  else if(e.target.closest('#refNav button[data-nav="products"]')){setTimeout(showProdList,60);}
+});
+/* form labels reference jaise */
+function setLabel(forId,txt){var l=document.querySelector('label[for="'+forId+'"]');if(l&&l.id!=="")l.firstChild&&(l.childNodes[0].textContent=txt);}
+[["fName","Product Name *"],["fDesc","Description *"],["fCat","Category *"],["fMrp","Original Price ₹"],["fPrice","Selling Price ₹"],["fStock","Stock Quantity"]].forEach(function(x){
+  var l=document.querySelector('label[for="'+x[0]+'"]');if(l)l.textContent=x[1];});
+var saveBtn=R("saveProdBtn");if(saveBtn&&/Save Karo/.test(saveBtn.textContent))saveBtn.textContent="💾 Save Product";
+setInterval(function(){var b=R("saveProdBtn");if(b&&b.textContent==="Save Karo ✅")b.textContent="💾 Save Product";
+  var t=R("formTitle");if(t&&t.textContent==="Naya Product Add Karo")t.textContent="Add Product";},900);
+/* price row: Original pehle, Selling baad mein; discount auto */
+var priceInput=R("fPrice"),mrpInput=R("fMrp");
+if(priceInput&&mrpInput){
+  var row=priceInput.closest(".row2");
+  if(row)row.insertBefore(mrpInput.parentNode,priceInput.parentNode);
+  var disc=document.createElement("div");disc.className="row2";
+  disc.innerHTML='<div><label class="f">Discount (%)</label><input class="t" id="scrDiscount" readonly placeholder="0"></div>';
+  if(row)row.after(disc);
+  var stockInput=R("fStock");
+  if(stockInput)disc.appendChild(stockInput.parentNode);
+  function updDisc(){var p=Number(priceInput.value)||0,m=Number(mrpInput.value)||0;
+    var d=R("scrDiscount");if(d)d.value=(m>p&&p>0)?Math.round((m-p)/m*100):"";}
+  priceInput.addEventListener("input",updDisc);mrpInput.addEventListener("input",updDisc);setInterval(updDisc,1500);
+}
+/* category full width price se pehle */
+var catInput=R("fCat");
+if(catInput&&priceInput){var prow=priceInput.closest(".row2");if(prow)prow.before(catInput.parentNode);}
+/* free delivery + featured */
+var trendLabel=document.querySelector('label[for="fTrending"]');
+if(trendLabel){trendLabel.querySelector("span").innerHTML="⭐ <b>Mark as Featured</b> — 🔥 Trending ON, website ki pahli line mein sabse pahle";
+  var fd=document.createElement("label");fd.className="f";
+  fd.style.cssText="display:flex;align-items:center;gap:10px;cursor:pointer;background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:12px 14px;margin-top:12px";
+  fd.innerHTML='<input type="checkbox" checked style="width:26px;height:26px;accent-color:#16a34a;flex:none"><span>✅ <b>Free Delivery</b> — poore India mein</span>';
+  trendLabel.before(fd);}
+/* baaki extra fields details mein */
+if(formCard){
+  var det=document.createElement("details");det.className="more-det";
+  det.innerHTML="<summary>Aur details (tagline, age, badge, features, preview)</summary>";
+  ["fTagline","fAge","fBadge","fAffiliateLink","fFeatures"].forEach(function(id){
+    var el=R(id);if(!el)return;var lab=document.querySelector('label[for="'+id+'"]');
+    if(lab)det.appendChild(lab);det.appendChild(el);
+    var nxt=el.nextElementSibling;if(nxt&&nxt.classList&&nxt.classList.contains("help"))det.appendChild(nxt);});
+  var pv=R("customerPreview");if(pv)det.appendChild(pv);
+  if(saveBtn)saveBtn.parentNode.before(det);
+  var ph=R("photoGrid");
+  if(ph&&!R("scrAddTile")){var tile=document.createElement("button");tile.type="button";tile.id="scrAddTile";tile.className="add-photo-tile";tile.textContent="+";
+    tile.addEventListener("click",function(){var f=R("fImgFile");if(f)f.click();});
+    ph.after(tile);}
+  var up=R("photoUploadBtn");if(up)up.textContent="Upload Images";
+}
+
+/* --- Analytics screen reference jaisi --- */
+var anaPanel=R("panel-analytics");
+var anaRange=1;
+if(anaPanel){
+  var card=anaPanel.querySelector(".card");
+  var ah=card.querySelector("h2");
+  if(ah){var ahead=document.createElement("div");ahead.className="scr-head";
+    ahead.innerHTML='<h2>📊 Analytics</h2><select class="range-sel" id="anaRange"><option value="1">Last 24 Hours</option><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option></select>';
+    ah.replaceWith(ahead);
+    R("anaRange").addEventListener("change",function(){anaRange=Number(this.value)||1;renderAna();});}
+  var ap=card.querySelector(".help");if(ap)ap.remove();
+  var sum=document.createElement("div");sum.id="anaSummary";
+  var body=R("analyticsBody");
+  if(body){card.insertBefore(sum,body);
+    var det2=document.createElement("details");det2.className="more-det";
+    det2.innerHTML="<summary>Poori live detail (top toys, live feed)</summary>";
+    body.before(det2);det2.appendChild(body);}
+}
+var GEO_COLORS=["#3b82f6","#22c55e","#f59e0b","#ef4444","#8b5cf6","#06b6d4"];
+function geoList(key){
+  var m={},tot=0;
+  evs().forEach(function(e){if(e.type!=="page_view")return;var v=e[key]||(key==="country"?"India":"");if(!v)return;m[v]=(m[v]||0)+1;tot++;});
+  return Object.keys(m).map(function(k){return [k,m[k],tot?Math.round(m[k]/tot*1000)/10:0];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+}
+var lastAnaHtml="";
+function renderAna(){
+  var sum=R("anaSummary");if(!sum)return;
+  var now=Date.now(),from=now-anaRange*864e5,prevFrom=from-anaRange*864e5;
+  var cards=[
+    ["👥","#e3ecff",uniqVisitors(from,now),uniqVisitors(prevFrom,from),"Total Visitors"],
+    ["🛒","#e8f8f1",ordIn(from,now).length,ordIn(prevFrom,from).length,"Total Orders"],
+    ["❤️","#ffe9f0",evCount("wishlist_add",from,now),evCount("wishlist_add",prevFrom,from),"Product Likes"],
+    ["➕","#fff4e0",evCount("add_to_cart",from,now),evCount("add_to_cart",prevFrom,from),"Added to Cart"]
+  ];
+  var vals=anaRange===1?hourlyViews():(function(){var v=[];for(var i=anaRange-1;i>=0;i--){var f=dayStart(i);v.push(uniqVisitors(f,f+864e5));}return v;})();
+  var countries=geoList("country"),cities=geoList("city");
+  var donutBg=countries.length?(function(){var acc=0,parts=[];
+    countries.forEach(function(c,i){var start=acc;acc+=c[2];parts.push(GEO_COLORS[i%6]+" "+start+"% "+acc+"%");});
+    if(acc<100)parts.push("#e5e0f5 "+acc+"% 100%");
+    return "conic-gradient("+parts.join(",")+")";})():"#e5e0f5";
+  var html='<div class="ref-dash-grid">'+cards.map(function(c){
+      return '<div class="ref-dcard"><div class="ic" style="background:'+c[1]+'">'+c[0]+'</div><div><div class="num">'+Number(c[2]).toLocaleString("en-IN")+'</div>'+pctChip(c[2],c[3])+'<div class="lab">'+c[4]+'</div></div></div>';}).join("")+"</div>"
+    +'<div class="card live-card"><div class="ref-live"><div><div style="font-weight:900">🟣 Live Visitors</div><div class="big">'+onlineNow().toLocaleString("en-IN")+'</div><div class="help" style="margin:0">Right Now</div></div>'
+    +'<div class="live-graph"><svg viewBox="0 0 160 64" preserveAspectRatio="none" style="width:100%;height:100%"><polyline points="'+sparkPoints(hourlyViews(),160,64)+'" fill="none" stroke="#16b364" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span class="live-pill">● Live</span></div></div>'
+    +'<div class="card"><div class="scr-head" style="margin-bottom:6px"><h2 style="font-size:21px">Visitors Trend</h2><span class="fchip on">'+(anaRange===1?"24h":anaRange+"d")+'</span></div>'
+    +'<svg class="trend-svg" viewBox="0 0 320 150" preserveAspectRatio="none"><polyline points="'+sparkPoints(vals,320,150)+'" fill="rgba(124,31,255,.14)" stroke="#7c1fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+    +'<div style="display:flex;justify-content:space-between;color:var(--dim);font-weight:800;font-size:12px"><span>'+(anaRange===1?"12AM":"Pehle")+'</span><span>'+(anaRange===1?"6AM":"")+'</span><span>'+(anaRange===1?"12PM":"Beech")+'</span><span>'+(anaRange===1?"6PM":"")+'</span><span>'+(anaRange===1?"12AM":"Abhi")+'</span></div></div>'
+    +'<div class="two-col"><div class="card"><h2 style="font-size:19px">🌐 Top Countries</h2><div style="display:flex;gap:14px;align-items:center;margin-top:10px"><div class="donut" style="background:'+donutBg+'"></div><div style="flex:1">'
+    +(countries.length?countries.map(function(c,i){return '<div class="geo-row"><span class="geo-dot" style="background:'+GEO_COLORS[i%6]+'"></span>'+escH(c[0])+'<span class="pc">'+c[2]+'%</span></div>';}).join(""):'<p class="help">Data aate hi dikhega</p>')
+    +'</div></div></div><div class="card"><h2 style="font-size:19px">📍 Top Cities</h2><div style="margin-top:8px">'
+    +(cities.length?cities.map(function(c,i){return '<div class="geo-row"><span class="geo-dot" style="background:'+GEO_COLORS[i%6]+'"></span>'+escH(c[0])+'<span class="pc">'+c[2]+'%</span></div>';}).join(""):'<p class="help">Data aate hi dikhega</p>')
+    +'</div></div></div>';
+  if(html!==lastAnaHtml){sum.innerHTML=html;lastAnaHtml=html;}
+}
+
+/* --- Logout confirm reference jaisa modal --- */
+var lm=document.createElement("div");lm.className="logout-modal";lm.id="logoutModal";
+lm.innerHTML='<div class="box"><div class="tick">✓</div><h2>Are you sure?</h2><p>You want to logout from admin panel?</p><div class="row"><button id="logoutCancel" type="button">Cancel</button><button id="logoutYes" type="button">Logout</button></div></div>';
+document.body.appendChild(lm);
+document.addEventListener("click",function(e){
+  var b=e.target.closest('[data-more="logout"]');
+  if(b){e.preventDefault();e.stopPropagation();lm.classList.add("show");}
+},true);
+R("logoutCancel").addEventListener("click",function(){lm.classList.remove("show");});
+R("logoutYes").addEventListener("click",function(){lm.classList.remove("show");var lo=R("logoutBtn");if(lo)lo.click();});
+
+/* --- extra screen back button --- */
+var eb=R("refExtraBack");if(eb)eb.textContent="← Wapas";
+
+renderDash2();renderAna();prodChipsRender();applyProdFilter();
+setInterval(function(){
+  var d=R("panel-dashboard");if(d&&d.classList.contains("on"))renderDash2();
+  var a=R("panel-analytics");if(a&&a.classList.contains("on"))renderAna();
+  var pp=R("panel-products");if(pp&&pp.classList.contains("on")&&listCard&&listCard.style.display!=="none"){prodChipsRender();applyProdFilter();}
+},4000);
 })();
 </script>
 </body>
