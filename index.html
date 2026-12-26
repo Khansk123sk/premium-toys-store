@@ -3354,7 +3354,13 @@ function footerHtml(){
     + '<button id="footerSettings">⚙️ Settings — Theme Aur Address</button>'
     + '<button data-scroll="faq">❓ Sawaal-Jawaab (FAQ)</button>'
     + '<button data-scroll="contact">💬 Contact Karo</button>'
-    + '<button data-scroll="privacy">🔒 Privacy Policy</button>'
+    + '<a href="about.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">🧸 Hamare Baare Mein</a>'
+    + '<a href="guides.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">📚 Toy Guides</a>'
+    + '<a href="privacy.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">🔒 Privacy Policy</a>'
+    + '<a href="terms.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">📄 Terms</a>'
+    + '<a href="return-refund.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">↩️ Return / Refund</a>'
+    + '<a href="shipping.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">🚚 Delivery Jaankari</a>'
+    + '<a href="contact.html" style="text-align:left;color:rgba(255,255,255,.85);text-decoration:none;padding:6px 0">💬 Contact Page</a>'
     + '<button id="footerWish">❤️ Meri Wishlist</button>'
     + '<button id="footerCart">Mera Cart</button>'
     + '</div></div>'
@@ -6278,6 +6284,8 @@ function openMenu(){
     + menuItemHtml("track","truck","Order Track Karo","Sirf Order ID se status dekho", "")
     + menuItemHtml("faq","help","Sawaal-Jawaab (FAQ)","Delivery, payment, return", "")
     + menuItemHtml("contact","msg","Contact Karo","Koi sawaal ho to baat karo", "")
+    + menuItemHtml("page:guides.html","sparkles","Toy Guides 📚","Umar ke hisaab se toy, screen time aur salah", "")
+    + menuItemHtml("page:about.html","store","Hamare Baare Mein","Premium Toys Store ki jaankari", "")
     + menuItemHtml("privacy","help","Privacy Policy","Aapki jaankari kaise surakshit hai", "")
     + '</div>'
     + '<div class="menu-foot">🚚 Free Delivery — Poore India &nbsp;•&nbsp; 💵 Cash on Delivery</div>'
@@ -6292,6 +6300,7 @@ function openMenu(){
       else if(a === "settings") openSettings();
       else if(a === "wishlist") openWishlist();
       else if(a === "cart") openCart();
+      else if(a.indexOf("page:") === 0){ window.location.href = a.slice(5); }
       else { closeOverlay(); scrollToId(a); }
     });
   });
