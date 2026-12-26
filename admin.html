@@ -1222,7 +1222,7 @@ function tryOpenAdmin(){
 function unlockWithPin(){
   pinUnlocked=true;
   try{localStorage.setItem(PIN_UNLOCKED_KEY,"1");}catch(e){}
-  if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
+  tryOpenAdmin();
 }
 function pinSubmit(){
   var pin=String($("pinInput").value||"").trim();
@@ -1304,7 +1304,7 @@ function googleLoginAdmin(say,btn){
     pinUnlocked=true;
     try{localStorage.setItem(PIN_UNLOCKED_KEY,"1");}catch(e){}
     say("✅ Google login ho gaya — panel khul raha hai, data live aa raha hai…");
-    if(tryOpenAdmin())toast("Welcome Jone! Seller Area khul gaya ✅");
+    tryOpenAdmin();
     startAdminListeners();
   }).catch(function(e){
     var code=e&&e.code?String(e.code):"";
