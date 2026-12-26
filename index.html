@@ -3306,7 +3306,37 @@ function contactHtml(){
     + (btns ? '<div class="contact-btns">'+btns+'</div>'
             : '<p style="margin-top:14px;font-weight:800">📞 Contact details jald yahan add hongi. '
               + 'Tab tak order kar do — hum call karke confirm karenge.</p>')
+    + '<p class="contact-addr">📱 WhatsApp / Call: <a href="https://wa.me/919970400154" target="_blank" rel="noreferrer" style="color:inherit;font-weight:900">9970400154</a>'
+    + '<br>🌐 Website: <a href="https://gadgethubindia.shop/" style="color:inherit;font-weight:900">gadgethubindia.shop</a>'
+    + '<br>🕐 Samay: WhatsApp par kabhi bhi message kar do — hum jald se jald jawab denge.</p>'
     + (settings.address ? '<p class="contact-addr">'+icon("pin",16)+' '+esc(settings.address)+'</p>' : '')
+    + '</div></section>';
+}
+function privacyHtml(){
+  var wa = waNumber() || "919970400154";
+  var h = function(t){ return '<h3 class="font-display" style="margin:20px 0 6px;font-size:18px">'+t+'</h3>'; };
+  var para = function(t){ return '<p style="font-weight:600;color:var(--dim);line-height:1.7;margin:0 0 8px">'+t+'</p>'; };
+  return '<section class="wrap section" id="privacy"><p class="eyebrow">Privacy Policy</p>'
+    + '<h2 class="sec-h2 font-display">Aapki jaankari, aapke paas surakshit 🔒</h2>'
+    + '<div class="contact-card">'
+    + para('Ye Privacy Policy <b>gadgethubindia.shop</b> (Premium Toys Store) ke liye hai. Aakhri update: 26 December 2026.')
+    + h('1. Hum kya jaankari lete hain')
+    + para('Order karne par hum aapka <b>naam, delivery ka pata, mobile number</b> aur order ki detail (kaunsa toy, kitne ka) lete hain — sirf isliye taaki toy aapke ghar tak pahunch sake aur hum call/WhatsApp par order confirm kar sakein. Login karne par aapka <b>email</b> account ke liye rakha jaata hai. UPI payment par aap jo <b>UTR number</b> dete hain, woh payment check karne ke liye rakha jaata hai. Card ya bank ki jaankari hum kabhi nahi lete.')
+    + h('2. Jaankari ka istemal')
+    + para('Aapki jaankari sirf order pura karne, delivery karne, order ki haalat batane aur aapke sawaalon ka jawab dene mein hoti hai. <b>Hum aapki jaankari kisi ko bechte nahi hain</b> aur bina wajah kisi teesri party ko nahi dete. Order aur account ki jaankari hamare database (Google Firebase) mein surakshit rakhi jaati hai.')
+    + h('3. Cookies aur browser storage')
+    + para('Website aapke browser mein cart, wishlist, theme color aur login yaad rakhne ke liye local storage/cookies ka istemal karti hai, taaki dobara aane par aapko sab phir se na bharna pade. Aap chaaho to browser settings se ye kabhi bhi saaf kar sakte ho.')
+    + h('4. Analytics')
+    + para('Kitne log website par aaye, kaunse toys zyada dekhe gaye — ye samajhne ke liye hum bina naam-phone wali ginati (analytics) rakhte hain. Ismein aapka naam, mobile ya pata kabhi nahi jaata.')
+    + h('5. Vigyapan (Ads) aur Google cookies')
+    + para('Is website par Google AdSense jaise vigyapan network ke ad dikh sakte hain. Google aur uske partner aapki is aur dusri websiteon ki visit ke aadhar par ad dikhane ke liye <b>cookies</b> ka istemal kar sakte hain. Aap Google ki <a href="https://adssettings.google.com" target="_blank" rel="noreferrer" style="color:inherit;font-weight:900">Ads Settings</a> par jaakar personalised ad band kar sakte ho, aur <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer" style="color:inherit;font-weight:900">Google ki policy</a> mein padh sakte ho ki woh data kaise istemal karta hai.')
+    + h('6. Bacchon ke liye')
+    + para('Ye website bacchon ke toys bechti hai, lekin order aur payment sirf bade (maa-baap/guardian) hi karein. Hum jaan-bujhkar bacchon se koi jaankari nahi lete.')
+    + h('7. Aapke haq')
+    + para('Aap chaaho to apni jaankari dekhne, sudharne ya hatwane ke liye hamein WhatsApp kar sakte ho. Order se judi jaankari order pura hone tak rakhna zaroori hota hai.')
+    + h('8. Sampark')
+    + para('Privacy se juda koi sawaal ho to WhatsApp karo: <a href="https://wa.me/'+wa+'" target="_blank" rel="noreferrer" style="color:inherit;font-weight:900">9970400154</a> — ya upar diye <b>Contact</b> hisse se baat karo. Website: <b>gadgethubindia.shop</b>')
+    + para('Is policy mein badlav ho to woh isi page par dikhega.')
     + '</div></section>';
 }
 function footerHtml(){
@@ -3324,6 +3354,7 @@ function footerHtml(){
     + '<button id="footerSettings">⚙️ Settings — Theme Aur Address</button>'
     + '<button data-scroll="faq">❓ Sawaal-Jawaab (FAQ)</button>'
     + '<button data-scroll="contact">💬 Contact Karo</button>'
+    + '<button data-scroll="privacy">🔒 Privacy Policy</button>'
     + '<button id="footerWish">❤️ Meri Wishlist</button>'
     + '<button id="footerCart">Mera Cart</button>'
     + '</div></div>'
@@ -3333,7 +3364,7 @@ function footerHtml(){
 function renderHome(){
   checkoutStartTracked = false;
   document.getElementById("viewRoot").innerHTML =
-    '<main id="top" class="home">' + heroHtml() + shopHtml() + recentHtml() + marqueeHtml() + trustHtml() + pinHtml() + giveawayHtml() + whyHtml() + reviewsHtml() + trackHtml() + faqHtml() + contactHtml() + adSlotHtml("footer") + footerHtml() + '</main>';
+    '<main id="top" class="home">' + heroHtml() + shopHtml() + recentHtml() + marqueeHtml() + trustHtml() + pinHtml() + giveawayHtml() + whyHtml() + reviewsHtml() + trackHtml() + faqHtml() + contactHtml() + privacyHtml() + adSlotHtml("footer") + footerHtml() + '</main>';
   renderAds();
   Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-scroll")); });
@@ -6247,6 +6278,7 @@ function openMenu(){
     + menuItemHtml("track","truck","Order Track Karo","Sirf Order ID se status dekho", "")
     + menuItemHtml("faq","help","Sawaal-Jawaab (FAQ)","Delivery, payment, return", "")
     + menuItemHtml("contact","msg","Contact Karo","Koi sawaal ho to baat karo", "")
+    + menuItemHtml("privacy","help","Privacy Policy","Aapki jaankari kaise surakshit hai", "")
     + '</div>'
     + '<div class="menu-foot">🚚 Free Delivery — Poore India &nbsp;•&nbsp; 💵 Cash on Delivery</div>'
     + '</div>');
