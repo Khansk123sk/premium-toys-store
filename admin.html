@@ -76,6 +76,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px}button{min-heigh
 .tab.on{background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(255,77,126,.35)}
 .tab .badge{display:inline-block;min-width:22px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#ff2d55;color:#fff;font-size:12.5px;font-weight:900;vertical-align:2px}
 .panel{display:none}.panel.on{display:block}
+.ad-box{border:2px solid #e9d5ff;border-radius:16px;padding:16px;margin-top:16px;background:#fdfaff}.ad-box-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ad-box-head h3{margin:0;font-size:17px}.ad-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:120px}.ad-switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900}.ad-switch input{display:none}.ad-track{width:52px;height:30px;border-radius:999px;background:#cbd5e1;position:relative;transition:.2s;flex:none}.ad-track:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}.ad-switch input:checked+.ad-track{background:#16b364}.ad-switch input:checked+.ad-track:after{left:25px}
 .card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .card h2{margin:0 0 6px;font-size:23px}
 .help{color:var(--dim);font-weight:700;font-size:14px;line-height:1.5;margin:0 0 14px}
@@ -601,6 +602,7 @@ background-image:radial-gradient(circle at 12% 18%,#ff4d7e 3px,transparent 4px),
       <button class="tab" data-tab="coupons" type="button">🎟 Coupons</button>
       <button class="tab" data-tab="analytics" type="button">📊 Analytics</button>
       <button class="tab" data-tab="settings" type="button">🏪 Shop Settings</button>
+      <button class="tab" data-tab="ads" type="button">📢 Ads Code</button>
       <button class="tab" data-tab="data" type="button">💾 Export / Import</button>
     </div>
 
@@ -799,7 +801,62 @@ background-image:radial-gradient(circle at 12% 18%,#ff4d7e 3px,transparent 4px),
       </div>
 </section>
 
-    <section class="panel" id="panel-data">
+        <section class="panel" id="panel-ads">
+      <div class="card">
+        <h2>📢 Ads Code</h2>
+        <p class="help">Blogger ki tarah yahan apna <b>ad code</b> (AdSense ya koi bhi HTML/JS ad code) paste karo, <b>ON</b> karo aur <b>Save</b> dabao — ad customer website par usi jagah live dikhega. Box khaali ya OFF rakha to website par kuch nahi dikhega, khaali jagah bhi nahi. Save sirf <b>owner Google login</b> se hoga.</p>
+        <div class="ad-box">
+          <div class="ad-box-head"><h3>1️⃣ Upar — Header ke neeche</h3>
+            <label class="ad-switch"><input type="checkbox" id="adOn-header"><span class="ad-track"></span><span class="ad-onoff" id="adOnOff-header">OFF</span></label>
+          </div>
+          <p class="help">Website khulte hi sabse upar, logo wali patti ke neeche dikhega.</p>
+          <label class="f" for="adCode-header">Ads Code yahan paste karo</label>
+          <textarea class="t ad-code" id="adCode-header" rows="6" spellcheck="false" placeholder="&lt;script&gt;... apna ad code yahan paste karo ...&lt;/script&gt;"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+            <button class="btn btn-main" type="button" data-ad-save="header">💾 Ads Save Karo</button>
+            <span class="help" id="adStatus-header" role="status" style="margin:0"></span>
+          </div>
+        </div>
+        <div class="ad-box">
+          <div class="ad-box-head"><h3>2️⃣ Products ke beech mein</h3>
+            <label class="ad-switch"><input type="checkbox" id="adOn-products"><span class="ad-track"></span><span class="ad-onoff" id="adOnOff-products">OFF</span></label>
+          </div>
+          <p class="help">Trending Toys ke products ke neeche, homepage ke beech mein dikhega.</p>
+          <label class="f" for="adCode-products">Ads Code yahan paste karo</label>
+          <textarea class="t ad-code" id="adCode-products" rows="6" spellcheck="false" placeholder="&lt;script&gt;... apna ad code yahan paste karo ...&lt;/script&gt;"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+            <button class="btn btn-main" type="button" data-ad-save="products">💾 Ads Save Karo</button>
+            <span class="help" id="adStatus-products" role="status" style="margin:0"></span>
+          </div>
+        </div>
+        <div class="ad-box">
+          <div class="ad-box-head"><h3>3️⃣ Product page par</h3>
+            <label class="ad-switch"><input type="checkbox" id="adOn-product"><span class="ad-track"></span><span class="ad-onoff" id="adOnOff-product">OFF</span></label>
+          </div>
+          <p class="help">Har toy ke page par Buy Now ke neeche, reviews se pehle dikhega.</p>
+          <label class="f" for="adCode-product">Ads Code yahan paste karo</label>
+          <textarea class="t ad-code" id="adCode-product" rows="6" spellcheck="false" placeholder="&lt;script&gt;... apna ad code yahan paste karo ...&lt;/script&gt;"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+            <button class="btn btn-main" type="button" data-ad-save="product">💾 Ads Save Karo</button>
+            <span class="help" id="adStatus-product" role="status" style="margin:0"></span>
+          </div>
+        </div>
+        <div class="ad-box">
+          <div class="ad-box-head"><h3>4️⃣ Neeche — Footer ke upar</h3>
+            <label class="ad-switch"><input type="checkbox" id="adOn-footer"><span class="ad-track"></span><span class="ad-onoff" id="adOnOff-footer">OFF</span></label>
+          </div>
+          <p class="help">Homepage ke sabse neeche, footer se pehle dikhega.</p>
+          <label class="f" for="adCode-footer">Ads Code yahan paste karo</label>
+          <textarea class="t ad-code" id="adCode-footer" rows="6" spellcheck="false" placeholder="&lt;script&gt;... apna ad code yahan paste karo ...&lt;/script&gt;"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+            <button class="btn btn-main" type="button" data-ad-save="footer">💾 Ads Save Karo</button>
+            <span class="help" id="adStatus-footer" role="status" style="margin:0"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<section class="panel" id="panel-data">
       <div class="card">
         <h2>Export JSON</h2>
         <p class="help">Products, settings, orders, reviews aur coupons ki file download hogi. Backup ke liye ye file sambhal kar rakho. (Live update ab Firebase se apne aap hota hai.)</p>
@@ -3927,6 +3984,7 @@ function startAdminListeners(){
       fbSet("settings","main",{deletedProductIds:deletedProductIds.slice()});
     }
     if(!editing)renderSettings();
+    if(typeof renderAdsAdmin==="function")renderAdsAdmin();
     maybeSeedProducts();
     maybeSeedMissingExtras();
   },fbListenerError));
@@ -4054,7 +4112,7 @@ function recheckAuthSession(){
 window.addEventListener("pageshow",recheckAuthSession);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)recheckAuthSession();});
 
-function renderAll(){renderStats();renderOrders();renderProducts();renderReviews();renderCoupons();renderAnalytics();renderSettings();renderCustomerPreview();}
+function renderAll(){renderStats();renderOrders();renderProducts();renderReviews();renderCoupons();renderAnalytics();renderSettings();renderCustomerPreview();if(typeof renderAdsAdmin==="function")renderAdsAdmin();}
 </script>
 
 <script>
@@ -4114,7 +4172,7 @@ function renderDash(){
 var MORE=[
   ["🟢","Live Visitors","live"],["🕘","Visitors History","history"],["🗂️","Categories","categories"],
   ["👥","Customers","customers"],["🎟️","Coupons","coupons"],["📈","Reports","reports"],
-  ["⭐","Reviews","reviews"],["📣","Marketing","marketing"],["⚙️","Settings","settings"],
+  ["⭐","Reviews","reviews"],["📣","Marketing","marketing"],["📢","Ads Code","ads"],["⚙️","Settings","settings"],
   ["🔔","Notifications","notifications"],["👤","Admin Users","adminusers"],["💾","Export / Import","data"]
 ];
 function renderMore(){
@@ -4126,7 +4184,7 @@ function renderMore(){
 function extra(title,html){var t=R("refExtraTitle"),b=R("refExtraBody");if(t)t.textContent=title;if(b)b.innerHTML=html;showPanel("extra");}
 function empty(t){return '<p class="help">'+escH(t)+'</p>';}
 function openMore(k){
-  if(k==="coupons"||k==="reviews"||k==="settings"||k==="data"){goTab(k);return;}
+  if(k==="coupons"||k==="reviews"||k==="settings"||k==="data"||k==="ads"){goTab(k);if(k==="ads"&&window.renderAdsAdmin)window.renderAdsAdmin();return;}
   if(k==="logout"){if(confirm("Are you sure? You want to logout from admin panel?")){var lb=R("logoutBtn");if(lb)lb.click();}return;}
   var ev=evs(),od=ords(),pr=prods();
   if(k==="live"){
@@ -4459,3 +4517,62 @@ setInterval(function(){
 </script>
 </body>
 </html>
+<script>
+/* ===== Ads Code boxes (Blogger jaise 4 box) ===== */
+(function(){
+var AD_KEYS=["header","products","product","footer"];
+function adEl(id){return document.getElementById(id);}
+function adsFromSettings(){
+  var a=(typeof settings!=="undefined"&&settings&&settings.ads)||{};
+  var out={};
+  AD_KEYS.forEach(function(k){var v=a[k]||{};out[k]={code:String(v.code||""),on:v.on===true};});
+  return out;
+}
+window.renderAdsAdmin=function(){
+  var ads=adsFromSettings();
+  AD_KEYS.forEach(function(k){
+    var ta=adEl("adCode-"+k),sw=adEl("adOn-"+k),lab=adEl("adOnOff-"+k);
+    if(!ta||!sw)return;
+    /* jo box abhi likh rahe ho use snapshot se mat badlo */
+    if(document.activeElement!==ta)ta.value=ads[k].code;
+    if(document.activeElement!==sw)sw.checked=ads[k].on;
+    if(lab)lab.textContent=sw.checked?"ON":"OFF";
+  });
+};
+AD_KEYS.forEach(function(k){
+  var sw=adEl("adOn-"+k);
+  if(sw)sw.addEventListener("change",function(){
+    var lab=adEl("adOnOff-"+k);if(lab)lab.textContent=sw.checked?"ON":"OFF";
+  });
+});
+document.querySelectorAll("[data-ad-save]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var key=btn.getAttribute("data-ad-save");
+    var st=adEl("adStatus-"+key);
+    function say(t){if(st)st.textContent=t;}
+    if(typeof isAdminUser!=="function"||!isAdminUser(typeof authUser!=="undefined"?authUser:null)){
+      say("⚠️ Pehle upar bade Google button se owner login karo — bina owner login ads live nahi honge.");
+      if(typeof toast==="function")toast("Ads save ke liye owner Google login chahiye ⚠️");
+      return;
+    }
+    var ads={};
+    AD_KEYS.forEach(function(k){
+      var ta=adEl("adCode-"+k),sw=adEl("adOn-"+k);
+      ads[k]={code:ta?ta.value:"",on:!!(sw&&sw.checked)};
+    });
+    btn.disabled=true;say("Save ho raha hai…");
+    fbSet("settings","main",{ads:ads}).then(function(ok){
+      btn.disabled=false;
+      if(ok){
+        if(typeof settings!=="undefined"&&settings)settings.ads=ads;
+        say("✅ Save ho gaya — website par live hai.");
+        if(typeof toast==="function")toast("Ads Code save ho gaya — website par live ✅");
+      }else{
+        say("⚠️ Save nahi hua — owner Google login / internet check karke dobara try karo.");
+      }
+    });
+  });
+});
+window.renderAdsAdmin();
+})();
+</script>
