@@ -194,24 +194,6 @@ header.site{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--borde
   font-weight:900;color:#fff;box-shadow:0 10px 15px -3px rgba(236,72,153,.25);transition:transform .15s}
 .add-btn:active{transform:scale(.97)}
 
-/* giveaway */
-.giveaway{padding-top:56px;scroll-margin-top:96px}
-.giveaway-box{position:relative;overflow:hidden;border-radius:32px;color:#fff;
-  background:linear-gradient(to bottom right,var(--grad-a),var(--grad-mid),var(--grad-c));
-  padding:36px 20px;box-shadow:0 25px 50px -12px rgba(219,39,119,.25)}
-@media (min-width:640px){.giveaway-box{padding:48px 40px}}
-.giveaway-box .wm{position:absolute;right:-24px;bottom:-32px;transform:rotate(12deg);color:rgba(255,255,255,.15)}
-.giveaway .eyebrow{color:rgba(255,255,255,.85)}
-.giveaway h2{margin-top:8px;max-width:42rem;font-size:30px;line-height:1.25;font-weight:800}
-@media (min-width:640px){.giveaway h2{font-size:36px}}
-.giveaway .sub{margin-top:8px;max-width:36rem;font-size:18px;font-weight:600;color:rgba(255,255,255,.9)}
-.steps{position:relative;margin-top:28px;display:grid;gap:12px;list-style:none;padding:0}
-@media (min-width:640px){.steps{grid-template-columns:repeat(3,1fr)}}
-.step{border-radius:24px;background:rgba(255,255,255,.14);padding:20px;backdrop-filter:blur(4px)}
-.step-num{display:flex;height:40px;width:40px;align-items:center;justify-content:center;border-radius:999px;
-  background:var(--amber);font-size:18px;font-weight:800;color:#2a1454}
-.step .t{margin-top:12px;font-size:20px;font-weight:800}
-.step .s{margin-top:4px;font-weight:600;color:rgba(255,255,255,.85)}
 
 /* why us */
 .why{padding-top:56px}
@@ -630,13 +612,8 @@ textarea.json{width:100%;min-height:130px;border-radius:16px;border:1px solid va
 .recent-card img{height:64px;width:64px;border-radius:14px;object-fit:cover;flex-shrink:0}
 .recent-card .n{font-weight:800;line-height:1.3}
 .recent-card .p{font-weight:900;color:var(--accent);font-size:14px}
-.giveaway-actions{position:relative;margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn-white{border-radius:999px;background:#fff;color:#2a1454;padding:13px 26px;font-weight:900;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
 .btn-white[aria-disabled="true"]{opacity:.55;pointer-events:none}
-.spots{flex:1;min-width:min(320px,100%)}
-.spots .lab{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
-.spots-bar{margin-top:8px;height:12px;border-radius:999px;background:rgba(255,255,255,.3);overflow:hidden}
-.spots-fill{height:100%;border-radius:999px;background:var(--amber);min-width:0}
 .faq-list{margin-top:24px;display:grid;gap:12px}
 .faq-item{border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:4px 20px;box-shadow:0 1px 2px rgba(36,18,67,.06)}
 .faq-item summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -1042,7 +1019,6 @@ header.site{background:color-mix(in srgb,var(--surface) 94%,transparent);
 .banner h1{margin-top:12px;font-size:42px;line-height:1.06;font-weight:800}
 .banner h1 span{color:#ffe600;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .banner-free{margin-top:14px;font-size:18px;font-weight:900}
-.banner-give{margin-top:4px;font-size:15px;font-weight:700;color:rgba(255,255,255,.93)}
 .banner-btn{margin-top:18px;border-radius:14px;background:#ffe600;color:#2a1454;
   padding:13px 26px;font-size:16px;font-weight:900;box-shadow:0 14px 26px -12px rgba(0,0,0,.5);
   transition:transform .15s}
@@ -1062,8 +1038,7 @@ header.site{background:color-mix(in srgb,var(--surface) 94%,transparent);
   .banner-kicker{font-size:11px;padding:4px 10px}
   .banner h1{font-size:26px;margin-top:9px}
   .banner-free{font-size:14.5px;margin-top:10px}
-  .banner-give{font-size:12.5px}
-  .banner-btn{margin-top:13px;padding:11px 18px;font-size:14.5px}
+    .banner-btn{margin-top:13px;padding:11px 18px;font-size:14.5px}
   .banner-media{min-height:218px;padding:7px;gap:5px}
   .banner-media img{border-radius:12px;border-width:2px}
   .banner-tag{left:13px;bottom:13px;font-size:11px;padding:5px 10px}
@@ -1138,7 +1113,6 @@ header.site{background:color-mix(in srgb,var(--surface) 94%,transparent);
 .trust-item,.why-card,.review-card,.faq-item,.policy-card,.contact-card,.track-card,
 .pin-check,.recent-card{border-radius:20px;box-shadow:0 12px 28px -24px rgba(94,0,214,.5)}
 .trust-ico{color:var(--grad-c);border-radius:16px}
-.giveaway-box{border-radius:26px}
 .marquee-bar{background:var(--grad-c)}
 footer.site{background:linear-gradient(135deg,var(--ink),var(--grad-c));
   border-radius:28px 28px 0 0;overflow:hidden}
@@ -1306,7 +1280,6 @@ header.site{border-bottom:0;background:linear-gradient(180deg,#f6f1ff,#fdfcff);
 .banner-offer .free-word{color:#ff1f3d;font-size:1.28em;letter-spacing:.01em;
   -webkit-text-stroke:2px #fff;paint-order:stroke fill;
   text-shadow:0 3px 0 rgba(0,40,120,.25)}
-.banner-give{margin-top:8px;font-size:16.5px;font-weight:800;color:#fff}
 .banner-btn{margin-top:20px;border-radius:999px;background:#ffe600;color:#1d1038;
   padding:14px 34px;font-size:18px;font-weight:900;
   box-shadow:0 14px 26px -12px rgba(0,0,0,.55)}
@@ -1317,8 +1290,7 @@ header.site{border-bottom:0;background:linear-gradient(180deg,#f6f1ff,#fdfcff);
     text-shadow:0 1px 8px rgba(0,60,180,.55)}
   .banner h1{font-size:31px}
   .banner-offer{margin-top:9px;font-size:16.5px}
-  .banner-give{margin-top:5px;font-size:12px;line-height:1.35}
-  .banner-btn{margin-top:12px;padding:10px 22px;font-size:15px}
+    .banner-btn{margin-top:12px;padding:10px 22px;font-size:15px}
   .banner::before{top:16px;left:47%;font-size:19px}
   .banner::after{display:none}
 }
@@ -1654,7 +1626,6 @@ document.documentElement.setAttribute("data-theme",
         <button data-hnav="top">Home</button>
         <button data-hnav="shop">Toys</button>
         <button id="hnavOrders">Orders</button>
-        <button data-hnav="giveaway">Giveaway</button>
         <button data-hnav="reviews">Reviews</button>
         <button data-hnav="contact">Contact</button>
       </nav>
@@ -1754,12 +1725,10 @@ var DEFAULT_FAQS = [
   { q:"Delivery kitne din mein hogi aur charge kitna hai?", a:"Delivery bilkul FREE hai, poore India mein — koi extra charge nahi. Aaj order karne par toy aam taur par 3-5 din mein aapke ghar pahunch jayega. Product page par apna PIN code daalkar exact delivery date bhi dekh sakte hain." },
   { q:"Order ke baad kya hoga?", a:"Order karne ke baad hum aapko call karke address aur order confirm karenge, phir toy bhej denge." },
   { q:"Price on Request ka matlab kya hai?", a:"Kuch toys ka price abhi website par set nahi hai. Order karne par hum call karke price confirm karenge — price pasand aaye tabhi toy bheja jayega, pehle koi paisa nahi dena." },
-  { q:"Order cancel kaise karun? Refund kaise milega?", a:"Toy bhejne se pehle aap khud order cancel kar sakte hain — website par Mere Orders kholo, apne order par laal 'Order Cancel Karo' button dabao, wajah chuno aur 'Pakka Cancel Karo' dabao. Order bhej diya gaya ho to website se cancel nahi hoga, tab WhatsApp par batao. UPI se payment kiya tha to cancel hote hi aapke paise refund ke liye note ho jayenge aur dukaan wala jald UPI par wapas bhej dega — refund ho jane par Mere Orders mein dikh bhi jayega." },
-  { q:"Giveaway mein free toy kaise milega?", a:"Page ko follow karo aur video par comment mein LINK likho. Pehle 300 followers ko toy bilkul free milega, free delivery ke saath." }
+  { q:"Order cancel kaise karun? Refund kaise milega?", a:"Toy bhejne se pehle aap khud order cancel kar sakte hain — website par Mere Orders kholo, apne order par laal 'Order Cancel Karo' button dabao, wajah chuno aur 'Pakka Cancel Karo' dabao. Order bhej diya gaya ho to website se cancel nahi hoga, tab WhatsApp par batao. UPI se payment kiya tha to cancel hote hi aapke paise refund ke liye note ho jayenge aur dukaan wala jald UPI par wapas bhej dega — refund ho jane par Mere Orders mein dikh bhi jayega." }
 ];
 var DEFAULT_SETTINGS = { shopName:"Premium Toys Store", tagline:"Bacchon ke liye premium quality toys — Free Delivery poore India mein",
-  whatsapp:"9970400154", callNumber:"9970400154", upiId:"9970400154-2@ybl", email:"", address:"", followUrl:"https://www.instagram.com/gadgethubindia99/", giveawayVideoUrl:"",
-  giveawayClaimed:0, giveawayTotal:300,
+  whatsapp:"9970400154", callNumber:"9970400154", upiId:"9970400154-2@ybl", email:"", address:"", followUrl:"https://www.instagram.com/gadgethubindia99/",
   deliveryMinDays:3, deliveryMaxDays:5,
   deliveryText:"Aaj order karo — toy 3-5 din mein ghar pahunch jayega. Delivery poore India mein bilkul FREE hai.",
   returnText:"Return ya replacement ke baare mein jaankari order confirmation call par di jayegi.",
@@ -2039,11 +2008,14 @@ if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(settings.upiId||"").trim())) settin
 else settings.upiId = String(settings.upiId).trim();
 if(!settings.followUrl && settings.followLink) settings.followUrl = settings.followLink;
 if(!settings.followUrl) settings.followUrl = DEFAULT_SETTINGS.followUrl;
-if(!settings.giveawayVideoUrl && settings.giveawayLink) settings.giveawayVideoUrl = settings.giveawayLink;
 if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = JSON.parse(JSON.stringify(DEFAULT_FAQS));
+/* Giveaway band ho gaya hai — purane settings mein pada giveaway sawaal
+   customer ko kabhi na dikhe. */
+settings.faqs = settings.faqs.filter(function(f){ return !/giveaway|pehle\s*300/i.test(String((f&&f.q)||"") + " " + String((f&&f.a)||"")); });
+if(!settings.faqs.length) settings.faqs = JSON.parse(JSON.stringify(DEFAULT_FAQS));
+delete settings.giveawayVideoUrl; delete settings.giveawayLink;
+delete settings.giveawayClaimed; delete settings.giveawayTotal;
 if(!Array.isArray(settings.coupons)) settings.coupons = [];
-settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
-settings.giveawayTotal = Math.max(1, Number(settings.giveawayTotal) || 300);
 if(!settings.deliveryText) settings.deliveryText = DEFAULT_SETTINGS.deliveryText;
 if(!settings.returnText) settings.returnText = DEFAULT_SETTINGS.returnText;
 var cart = lsGet(LS.cart, {});
@@ -2710,7 +2682,7 @@ function renderAds(){
   }catch(e){}
 }
 function marqueeHtml(){
-  var items = "<span>🚚 FREE DELIVERY — Poore India Mein</span><span>💵 Cash on Delivery Available</span><span>📱 UPI QR Se Bhi Payment</span><span>🎁 Pehle 300 Followers Ko FREE Toy</span>";
+  var items = "<span>🚚 FREE DELIVERY — Poore India Mein</span><span>💵 Cash on Delivery Available</span><span>📱 UPI QR Se Bhi Payment</span>";
   return '<div class="marquee-bar marquee-bottom" aria-label="Free delivery across India, Cash on Delivery and UPI QR payment available">'
     + '<div class="marquee-track animate-marquee">'
     + '<span class="dup">' + items + items + '</span><span class="dup" aria-hidden="true">' + items + items + '</span>'
@@ -2719,8 +2691,7 @@ function marqueeHtml(){
 
 function heroHtml(){
   /* Upar search bar (mic ke saath), phir neela-purple banner apne toys ki
-     photo ke saath — Free Delivery aur giveaway, koi nakli discount nahi. */
-  var total = Math.max(1, Number(settings.giveawayTotal) || 300);
+     photo ke saath — Free Delivery, koi nakli discount nahi. */
   return '<section class="wrap top-sec">'
     + '<div class="searchbox">' + icon("search",20)
     + '<input id="searchInput" type="search" list="searchSuggestions" placeholder="Search for toys…" aria-label="Toy search karo" value="'+esc(searchQ)+'">'
@@ -2733,7 +2704,6 @@ function heroHtml(){
     + '<div class="banner-text">'
     + '<h1 class="font-display">Best Toys<br><span>Big Smiles!</span></h1>'
     + '<p class="banner-offer">Poore India <span class="free-word">FREE</span> Delivery</p>'
-    + '<p class="banner-give">🎁 Pehle ' + total + ' followers ko toy bilkul FREE</p>'
     + '<button class="banner-btn" data-scroll="shop">Shop Now →</button>'
     + '</div>'
     + '</div></section>';
@@ -2790,36 +2760,6 @@ function pinHtml(){
     + '<button class="coupon-apply" type="submit">Check Karo</button></form>'
     + '<p class="pin-result hidden" id="pinResult" role="status"></p></div>'
     + '</section>';
-}
-function giveawayHtml(){
-  var steps = [
-    ["1","Follow Karo","Hamare page ko follow karo"],
-    ["2","Comment Mein LINK Likho","Video par comment karo: LINK"],
-    ["3","FREE Toy Ghar Aayega","Pehle 300 followers ko bilkul free, free delivery ke saath"]
-  ];
-  var total = Math.max(1, Number(settings.giveawayTotal) || 300);
-  var claimed = Math.min(total, Math.max(0, Number(settings.giveawayClaimed) || 0));
-  var pct = Math.round((claimed / total) * 100);
-  var followBtn = '<a class="btn-white" target="_blank" rel="noreferrer" href="'
-    + esc(settings.followUrl || DEFAULT_SETTINGS.followUrl) + '">❤️ Follow Karo</a>';
-  var videoBtn = settings.giveawayVideoUrl
-    ? '<a class="btn-ghostlight" target="_blank" rel="noreferrer" href="'+esc(settings.giveawayVideoUrl)+'">▶ Giveaway Video Dekho</a>'
-    : "";
-  return '<section id="giveaway" class="wrap giveaway"><div class="giveaway-box">'
-    + '<span class="wm" aria-hidden="true">' + icon("gift",176) + '</span>'
-    + '<p class="eyebrow">🎁 Grand Giveaway</p>'
-    + '<h2 class="font-display">Pehle ' + total + ' followers ko toy bilkul FREE!</h2>'
-    + '<p class="sub">Koi paisa nahi, delivery bhi free. Bas 2 chhote steps — jaldi karo, sirf pehle ' + total + ' logon ke liye hai.</p>'
-    + '<ol class="steps">' + steps.map(function(s){
-        return '<li class="step"><span class="step-num font-display">'+s[0]+'</span>'
-          + '<p class="t font-display">'+s[1]+'</p><p class="s">'+s[2]+'</p></li>';
-      }).join("") + '</ol>'
-    + '<div class="giveaway-actions">' + followBtn + videoBtn
-    + '<div class="spots"><p class="lab"><span>🎁 ' + claimed + ' / ' + total + ' spots bhare</span>'
-    + '<span>' + (total - claimed) + ' bache hain</span></p>'
-    + '<div class="spots-bar" role="progressbar" aria-valuenow="'+claimed+'" aria-valuemin="0" aria-valuemax="'+total+'" aria-label="Giveaway spots">'
-    + '<div class="spots-fill" style="width:'+pct+'%"></div></div></div>'
-    + '</div></div></section>';
 }
 function whyHtml(){
   var cards = [
@@ -3301,7 +3241,7 @@ function contactHtml(){
   return '<section class="wrap section" id="contact"><p class="eyebrow">Sampark Karo</p>'
     + '<h2 class="sec-h2 font-display">Koi sawaal hai? Baat karo 💬</h2>'
     + '<div class="contact-card"><p style="font-weight:600;color:var(--dim);line-height:1.65">'
-    + 'Toy, price, delivery ya giveaway — kisi bhi baat par sawaal ho to humse baat karo. '
+    + 'Toy, price ya delivery — kisi bhi baat par sawaal ho to humse baat karo. '
     + 'Order karne par hum khud call karke confirm bhi karte hain.</p>'
     + (btns ? '<div class="contact-btns">'+btns+'</div>'
             : '<p style="margin-top:14px;font-weight:800">📞 Contact details jald yahan add hongi. '
@@ -3347,7 +3287,6 @@ function footerHtml(){
     + icon("rupee",16) + 'Cash on Delivery + UPI</p></div>'
     + '<div class="footer-links">'
     + '<button data-scroll="shop">Saare Toys Dekho</button>'
-    + '<button data-scroll="giveaway">🎁 Giveaway — Pehle 300 Followers</button>'
     + '<button data-scroll="reviews">⭐ Customer Reviews</button>'
     + '<button id="footerOrders">📦 Mere Orders</button>'
     + '<button data-scroll="track">🔍 Order ID Se Track Karo</button>'
@@ -3370,7 +3309,7 @@ function footerHtml(){
 function renderHome(){
   checkoutStartTracked = false;
   document.getElementById("viewRoot").innerHTML =
-    '<main id="top" class="home">' + heroHtml() + shopHtml() + recentHtml() + marqueeHtml() + trustHtml() + pinHtml() + giveawayHtml() + whyHtml() + reviewsHtml() + trackHtml() + faqHtml() + contactHtml() + privacyHtml() + adSlotHtml("footer") + footerHtml() + '</main>';
+    '<main id="top" class="home">' + heroHtml() + shopHtml() + recentHtml() + marqueeHtml() + trustHtml() + pinHtml() + whyHtml() + reviewsHtml() + trackHtml() + faqHtml() + contactHtml() + privacyHtml() + adSlotHtml("footer") + footerHtml() + '</main>';
   renderAds();
   Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function(b){
     b.addEventListener("click", function(){ scrollToId(b.getAttribute("data-scroll")); });
@@ -6086,12 +6025,7 @@ function adminSettings(){
     + '<div class="field"><label>Email (optional)</label><input class="input" id="setEmail" inputmode="email" placeholder="e.g. shop@gmail.com" value="'+esc(settings.email||"")+'"></div>'
     + '<div class="field"><label>Shop Address (optional)</label><textarea class="input" id="setAddress" rows="2" placeholder="Dukaan ka pata, sheher, PIN">'+esc(settings.address||"")+'</textarea></div>'
     + '<div class="field"><label>Follow Link — Instagram/YouTube page (optional)</label><input class="input" id="setFollow" placeholder="https://…" value="'+esc(settings.followUrl||"")+'">'
-    + '<p class="help">Link doge to Giveaway aur Contact mein "Follow Karo" button chalu ho jayega.</p></div>'
-    + '<div class="field"><label>Giveaway Video Link (optional)</label><input class="input" id="setGiveVideo" placeholder="https://… video ka link" value="'+esc(settings.giveawayVideoUrl||"")+'">'
-    + '<p class="help">Jis video par LINK comment karna hai, uska link — Giveaway section mein button dikhega.</p></div>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'
-    + '<div class="field"><label>Giveaway spots bhare (abhi tak)</label><input class="input" id="setClaimed" inputmode="numeric" value="'+esc(settings.giveawayClaimed||0)+'"></div>'
-    + '<div class="field"><label>Giveaway kul spots</label><input class="input" id="setTotalSpots" inputmode="numeric" value="'+esc(settings.giveawayTotal||300)+'"></div></div>'
+    + '<p class="help">Link doge to Contact mein "Follow Karo" button chalu ho jayega.</p></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'
     + '<div class="field"><label>Delivery kitne din mein — kam se kam</label><input class="input" id="setDelMin" inputmode="numeric" value="'+esc(deliveryDays().min)+'"></div>'
     + '<div class="field"><label>Delivery kitne din mein — zyada se zyada</label><input class="input" id="setDelMax" inputmode="numeric" value="'+esc(deliveryDays().max)+'"></div></div>'
@@ -6123,9 +6057,6 @@ function adminSettings(){
     settings.email = document.getElementById("setEmail").value.trim();
     settings.address = document.getElementById("setAddress").value.trim();
     settings.followUrl = document.getElementById("setFollow").value.trim();
-    settings.giveawayVideoUrl = document.getElementById("setGiveVideo").value.trim();
-    settings.giveawayClaimed = Math.max(0, Number(document.getElementById("setClaimed").value) || 0);
-    settings.giveawayTotal = Math.max(1, Number(document.getElementById("setTotalSpots").value) || 300);
     settings.deliveryMinDays = Number(document.getElementById("setDelMin").value);
     settings.deliveryMaxDays = Number(document.getElementById("setDelMax").value);
     var _sd = deliveryDays();
@@ -6278,7 +6209,6 @@ function openMenu(){
         activeProducts().forEach(function(p){ if(p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
         return cats.slice(0,3).join(", ") || "sab toys yahan";
       })()), "")
-    + menuItemHtml("giveaway","gift","FREE Giveaway 🎁","Pehle 300 followers ko free toy", "")
     + menuItemHtml("reviews","star","Customer Reviews","Customers ne kya kaha", "")
     + '<p class="menu-sec">Madad</p>'
     + menuItemHtml("track","truck","Order Track Karo","Sirf Order ID se status dekho", "")
@@ -6602,12 +6532,14 @@ function normalizeSettings(){
   if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(settings.upiId || "").trim())) settings.upiId = DEFAULT_SETTINGS.upiId;
   else settings.upiId = String(settings.upiId).trim();
   if(!Array.isArray(settings.faqs) || !settings.faqs.length) settings.faqs = cloudClone(DEFAULT_FAQS);
+  /* Giveaway band — purana giveaway FAQ/fields customer tak na pahunche. */
+  settings.faqs = settings.faqs.filter(function(f){ return !/giveaway|pehle\s*300/i.test(String((f&&f.q)||"") + " " + String((f&&f.a)||"")); });
+  if(!settings.faqs.length) settings.faqs = cloudClone(DEFAULT_FAQS);
+  delete settings.giveawayVideoUrl; delete settings.giveawayLink;
+  delete settings.giveawayClaimed; delete settings.giveawayTotal;
   if(!Array.isArray(settings.coupons)) settings.coupons = [];
-  settings.giveawayClaimed = Math.max(0, Number(settings.giveawayClaimed) || 0);
-  settings.giveawayTotal = Math.max(1, Number(settings.giveawayTotal) || 300);
   if(!settings.followUrl && settings.followLink) settings.followUrl = settings.followLink;
   if(!settings.followUrl) settings.followUrl = DEFAULT_SETTINGS.followUrl;
-  if(!settings.giveawayVideoUrl && settings.giveawayLink) settings.giveawayVideoUrl = settings.giveawayLink;
   if(!settings.deliveryText) settings.deliveryText = DEFAULT_SETTINGS.deliveryText;
   if(!settings.returnText) settings.returnText = DEFAULT_SETTINGS.returnText;
   var _dd = deliveryDays();
